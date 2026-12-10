@@ -47,16 +47,33 @@ public enum SelfTest {
             report["cursor"] = "no display to test on"
         }
 
-        // Vision: an empty frame must give "no face", quickly and without an error.
+        // Vision: an empty frame must give "no face"; the sample face must be
+        // found, looking roughly straight ahead; and a frame must be cheap.
+        let analyzer = FaceAnalyzer()
         if let image = blankImage() {
-            let analyzer = FaceAnalyzer()
-            let started = DispatchTime.now().uptimeNanoseconds
-            let sample = analyzer.analyze(cgImage: image, time: 0)
-            let finished = DispatchTime.now().uptimeNanoseconds
-            report["visionEmptyFrameMilliseconds"] = Double(finished - started) / 1_000_000
-            if sample != nil { failures.append("a face was reported in an empty frame") }
+            if analyzer.analyze(cgImage: image, time: 0) != nil {
+                failures.append("a face was reported in an empty frame")
+            }
         } else {
             failures.append("could not create a test frame")
+        }
+        if let face = SampleFace.image() {
+            if let sample = analyzer.analyze(cgImage: face, time: 0) {
+                report["visionSampleFaceYawDegrees"] = (sample[.yaw] * 180 / Double.pi).rounded()
+                if abs(sample[.yaw]) > 0.35 { failures.append("the sample face was measured as turned away") }
+                let runs = 15
+                let started = DispatchTime.now().uptimeNanoseconds
+                for _ in 0..<runs { _ = analyzer.analyze(cgImage: face, time: 0) }
+                let each = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000 / Double(runs)
+                report["visionMillisecondsPerFrame"] = (each * 10).rounded() / 10
+                // What that costs at the resting rate of 10 frames a second,
+                // before frames in which nothing moved are skipped.
+                report["visionPercentOfOneCoreAt10PerSecond"] = (each * 10 / 10).rounded()
+            } else {
+                failures.append("no face was found in the sample picture")
+            }
+        } else {
+            failures.append("the sample picture could not be read")
         }
 
         report["cameras"] = CameraManager.devices().map { $0.name }

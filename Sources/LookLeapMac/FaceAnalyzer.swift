@@ -11,6 +11,10 @@ public final class FaceAnalyzer {
     private let rectangles = VNDetectFaceRectanglesRequest()
     private let landmarks = VNDetectFaceLandmarksRequest()
 
+    /// Where the face was in the frame analysed last (Vision's normalised
+    /// coordinates, origin at the bottom-left), or nil when none was found.
+    public private(set) var lastFaceBox: CGRect?
+
     public init() {
         // Revision 3 reports yaw, pitch and roll as continuous angles.
         let wanted = VNDetectFaceRectanglesRequestRevision3
@@ -35,6 +39,7 @@ public final class FaceAnalyzer {
     }
 
     private func analyze(handler: VNImageRequestHandler, imageSize: CGSize, time: TimeInterval) -> FaceSample? {
+        lastFaceBox = nil
         do {
             try handler.perform([rectangles])
         } catch {
@@ -49,6 +54,7 @@ public final class FaceAnalyzer {
             if a > b { largest = face }
         }
 
+        lastFaceBox = largest.boundingBox
         landmarks.inputFaceObservations = [largest]
         do {
             try handler.perform([landmarks])

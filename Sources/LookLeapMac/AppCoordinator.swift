@@ -193,12 +193,14 @@ public final class AppCoordinator: NSObject {
 
         if let calibration = calibration {
             calibration.handle(sample: sample)
+            camera.setStillFrameReuse(false)
             camera.setAnalysisInterval(LookLeapEngine.activeInterval)
             updatePreview(time)
             return
         }
         guard settings.enabled else {
             // Only the live preview is open.
+            camera.setStillFrameReuse(false)
             camera.setAnalysisInterval(1.0 / 10.0)
             updatePreview(time)
             return
@@ -224,6 +226,11 @@ public final class AppCoordinator: NSObject {
             }
         }
         camera.setAnalysisInterval(output.nextInterval)
+        // While the user rests on the cursor's own display (or is away), a
+        // frame in which nothing moved does not need analysing again.
+        let resting = output.jump == nil && output.pendingScreen == nil
+            && (output.hold == .alreadyThere || output.hold == .noFace || output.hold == .lookingAway)
+        camera.setStillFrameReuse(resting && !preview.isVisible)
         let statusChanged = output.status != lastOutput?.status
         lastOutput = output
         if statusChanged { menu?.refresh() }
@@ -352,7 +359,9 @@ public final class AppCoordinator: NSObject {
         lastPreviewUpdate = time
         var lines: [String] = []
         let cameraName = CameraManager.devices().first { $0.id == camera.activeDeviceID }?.name ?? "none"
-        lines.append("Camera: \(cameraName)   \(frameTimes.count / 2) frames/s analysed")
+        let counts = camera.frameCounts
+        lines.append("Camera: \(cameraName)   \(frameTimes.count / 2) readings/s")
+        lines.append("Frames analysed: \(counts.analysed)   answered without analysis (nothing moved): \(counts.reused)")
         if let s = lastSample {
             let degrees = 180 / Double.pi
             lines.append(String(

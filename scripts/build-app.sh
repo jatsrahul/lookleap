@@ -26,6 +26,23 @@ cp "$BINARY" "$APP/Contents/MacOS/LookLeap"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Resources/Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+# The icon: one PNG turned into the sizes macOS wants. A failure here only costs the icon.
+ICONSET="build/AppIcon.iconset"
+rm -rf "$ICONSET"
+mkdir -p "$ICONSET"
+if {
+    for SIZE in 16 32 128 256 512; do
+        sips -z "$SIZE" "$SIZE" Resources/AppIcon.png --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
+        sips -z "$((SIZE * 2))" "$((SIZE * 2))" Resources/AppIcon.png --out "$ICONSET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null
+    done
+    iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+} 2>/dev/null; then
+    :
+else
+    echo "note: the app icon could not be made; continuing without it"
+fi
+rm -rf "$ICONSET"
+
 # Ad-hoc signature: required on Apple silicon, and it lets the updater detect a damaged download.
 codesign --force --sign - --identifier com.jatsrahul.lookleap "$APP"
 codesign --verify --deep --strict "$APP"

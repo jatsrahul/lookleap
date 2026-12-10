@@ -1,6 +1,8 @@
 import CoreGraphics
-import LookLeapCore
+import CoreVideo
 import ImageIO
+import LookLeapCore
+import Vision
 import XCTest
 @testable import LookLeapMac
 
@@ -106,6 +108,122 @@ final class FaceAnalyzerTests: XCTestCase {
         let each = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000 / Double(runs)
         print(String(format: "VISION milliseconds per frame=%.2f", each))
         XCTAssertLessThan(each, 100, "one frame must be analysed well within the fastest analysis interval")
+    }
+}
+
+final class VisionCostTests: XCTestCase {
+    private func milliseconds(runs: Int = 10, _ body: () throws -> Void) rethrows -> Double {
+        let started = DispatchTime.now().uptimeNanoseconds
+        for _ in 0..<runs { try body() }
+        return Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000 / Double(runs)
+    }
+
+    /// Not a pass/fail test of speed: it records where the time of one frame
+    /// goes, and whether the landmark request alone already reports the head
+    /// angles, so that the analysis can be made cheaper with evidence.
+    func testWhereTheTimeOfOneFrameGoes() throws {
+        let image = try fixture("face-image-left")
+        func handler() -> VNImageRequestHandler {
+            VNImageRequestHandler(cgImage: image, orientation: .up, options: [:])
+        }
+        let find = VNDetectFaceRectanglesRequest()
+        find.revision = VNDetectFaceRectanglesRequestRevision3
+        try handler().perform([find])
+        let face = try XCTUnwrap(find.results?.first)
+        let findTime = try milliseconds { try handler().perform([find]) }
+
+        let marks = VNDetectFaceLandmarksRequest()
+        marks.inputFaceObservations = [face]
+        try handler().perform([marks])
+        let marksTime = try milliseconds { try handler().perform([marks]) }
+        let given = try XCTUnwrap(marks.results?.first)
+
+        let alone = VNDetectFaceLandmarksRequest()
+        try handler().perform([alone])
+        let aloneTime = try milliseconds { try handler().perform([alone]) }
+        let unaided = try XCTUnwrap(alone.results?.first)
+
+        func angles(_ o: VNFaceObservation) -> String {
+            String(format: "yaw=%@ pitch=%@",
+                   o.yaw.map { String(format: "%+.3f", $0.doubleValue) } ?? "nil",
+                   o.pitch.map { String(format: "%+.3f", $0.doubleValue) } ?? "nil")
+        }
+        print(String(format: "COST find-face=%.1fms landmarks-given-face=%.1fms landmarks-alone=%.1fms", findTime, marksTime, aloneTime))
+        print("COST angles find-face: \(angles(face))")
+        print("COST angles landmarks-given-face: \(angles(given))")
+        print("COST angles landmarks-alone: \(angles(unaided))  revision=\(alone.revision)")
+        print("COST find-face revision=\(find.revision) supported=\(Array(VNDetectFaceRectanglesRequest.supportedRevisions))")
+    }
+}
+
+final class FrameGateTests: XCTestCase {
+    /// A BGRA frame holding `image`, optionally shifted sideways and with noise added.
+    private func frame(_ image: CGImage, shift: Int = 0, noise: Int = 0) throws -> CVPixelBuffer {
+        var made: CVPixelBuffer?
+        let attributes: [String: Any] = [
+            kCVPixelBufferCGImageCompatibilityKey as String: true,
+            kCVPixelBufferCGBitmapContextCompatibilityKey as String: true,
+        ]
+        CVPixelBufferCreate(kCFAllocatorDefault, 640, 480, kCVPixelFormatType_32BGRA, attributes as CFDictionary, &made)
+        let buffer = try XCTUnwrap(made)
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        let context = try XCTUnwrap(CGContext(
+            data: CVPixelBufferGetBaseAddress(buffer), width: 640, height: 480, bitsPerComponent: 8,
+            bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        ))
+        context.draw(image, in: CGRect(x: shift, y: 0, width: 640, height: 480))
+        if noise > 0, let base = CVPixelBufferGetBaseAddress(buffer) {
+            var rng = SystemRandomNumberGenerator()
+            let bytes = base.assumingMemoryBound(to: UInt8.self)
+            let count = CVPixelBufferGetBytesPerRow(buffer) * 480
+            for i in 0..<count {
+                let value = Int(bytes[i]) + Int.random(in: -noise...noise, using: &rng)
+                bytes[i] = UInt8(min(max(value, 0), 255))
+            }
+        }
+        return buffer
+    }
+
+    private let faceBox = CGRect(x: 0.33, y: 0.3, width: 0.34, height: 0.5)
+
+    func testTheSameSceneIsNotAnalysedTwice() throws {
+        let gate = FrameGate()
+        let centre = try fixture("face-centre")
+        gate.remember(try frame(centre), faceBox: faceBox, at: 10)
+        XCTAssertTrue(gate.isUnchanged(try frame(centre), at: 10.1))
+        XCTAssertTrue(gate.isUnchanged(try frame(centre, noise: 3), at: 10.2), "camera noise is not movement")
+    }
+
+    func testAnyRealMovementIsAnalysed() throws {
+        let gate = FrameGate()
+        let centre = try fixture("face-centre")
+        gate.remember(try frame(centre), faceBox: faceBox, at: 10)
+        XCTAssertFalse(gate.isUnchanged(try frame(try fixture("face-image-left")), at: 10.1), "a head turn")
+        XCTAssertFalse(gate.isUnchanged(try frame(centre, shift: 6), at: 10.1), "a small shift of the head")
+    }
+
+    func testAnOldReferenceIsNotTrusted() throws {
+        let gate = FrameGate()
+        let centre = try fixture("face-centre")
+        XCTAssertFalse(gate.isUnchanged(try frame(centre), at: 1), "nothing remembered yet")
+        gate.remember(try frame(centre), faceBox: nil, at: 10)
+        XCTAssertTrue(gate.isUnchanged(try frame(centre), at: 10.9))
+        XCTAssertFalse(gate.isUnchanged(try frame(centre), at: 11.2), "older than a second")
+        gate.reset()
+        XCTAssertFalse(gate.isUnchanged(try frame(centre), at: 11.3))
+    }
+
+    func testGridComparison() {
+        let a = [UInt8](repeating: 100, count: 200)
+        var b = a
+        XCTAssertFalse(FrameGate.differs(a, b, meanLimit: 1.5, bigStep: 8, bigCountLimit: 2))
+        b[0] = 160; b[1] = 160; b[2] = 160
+        XCTAssertTrue(FrameGate.differs(a, b, meanLimit: 1.5, bigStep: 8, bigCountLimit: 2), "three cells changed a lot")
+        let brighter = [UInt8](repeating: 103, count: 200)
+        XCTAssertTrue(FrameGate.differs(a, brighter, meanLimit: 1.5, bigStep: 8, bigCountLimit: 2), "the whole picture changed")
+        XCTAssertTrue(FrameGate.differs(a, [1, 2, 3], meanLimit: 1.5, bigStep: 8, bigCountLimit: 2), "different sizes")
     }
 }
 
@@ -218,5 +336,12 @@ final class PlatformTests: XCTestCase {
 
     func testSelfTestPasses() {
         XCTAssertEqual(SelfTest.run(), 0)
+    }
+
+    func testTheBuiltInSamplePictureCanBeRead() throws {
+        let image = try XCTUnwrap(SampleFace.image())
+        XCTAssertEqual(image.width, 320)
+        XCTAssertEqual(image.height, 240)
+        XCTAssertNotNil(FaceAnalyzer().analyze(cgImage: image, time: 0))
     }
 }

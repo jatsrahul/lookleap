@@ -38,9 +38,15 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
     private let sessionQueue = DispatchQueue(label: "com.jatsrahul.lookleap.session")
     private let videoQueue = DispatchQueue(label: "com.jatsrahul.lookleap.video", qos: .userInitiated)
     private let analyzer = FaceAnalyzer()
+    private let gate = FrameGate()
     private let lock = NSLock()
     private var interval: TimeInterval = 0.1
     private var nextAnalysis: TimeInterval = 0
+    private var gateEnabled = false
+    // Touched only on the video queue.
+    private var lastSample: FaceSample?
+    private var analysed = 0
+    private var reused = 0
     private var observers: [NSObjectProtocol] = []
 
     public override init() {
@@ -120,6 +126,23 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         lock.unlock()
     }
 
+    /// Lets the camera skip face analysis for frames in which nothing moved,
+    /// repeating the last reading instead. Off during calibration and while a
+    /// look is being confirmed, when every frame has to be measured afresh.
+    public func setStillFrameReuse(_ enabled: Bool) {
+        lock.lock()
+        gateEnabled = enabled
+        lock.unlock()
+    }
+
+    /// How many frames were analysed and how many were answered from the last
+    /// analysis since the camera started.
+    public var frameCounts: (analysed: Int, reused: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        return (analysed, reused)
+    }
+
     /// Opens `deviceID` and starts delivering readings. Safe to call again
     /// with another camera.
     public func start(deviceID: String, completion: @escaping (Result<Void, Failure>) -> Void) {
@@ -177,6 +200,11 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         session.addInput(input)
         let output = AVCaptureVideoDataOutput()
         output.alwaysDiscardsLateVideoFrames = true
+        // Brightness in its own plane makes the still-frame check cheap.
+        let wanted = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+        if output.availableVideoPixelFormatTypes.contains(wanted) {
+            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: wanted]
+        }
         output.setSampleBufferDelegate(self, queue: videoQueue)
         guard session.canAddOutput(output) else {
             session.commitConfiguration()
@@ -187,7 +215,13 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         lowerFrameRate(of: device)
         lock.lock()
         nextAnalysis = 0
+        analysed = 0
+        reused = 0
         lock.unlock()
+        videoQueue.async { [weak self] in
+            self?.gate.reset()
+            self?.lastSample = nil
+        }
         return .success(())
     }
 
@@ -219,9 +253,28 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         lock.lock()
         let due = now >= nextAnalysis
         if due { nextAnalysis = now + interval * 0.9 }
+        let mayReuse = gateEnabled
         lock.unlock()
         guard due, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let sample = analyzer.analyze(pixelBuffer: pixelBuffer, time: now)
+
+        var sample: FaceSample?
+        if mayReuse, gate.isUnchanged(pixelBuffer, at: now) {
+            // Nothing moved: the last reading still holds.
+            if var repeated = lastSample {
+                repeated.time = now
+                sample = repeated
+            }
+            lock.lock()
+            reused += 1
+            lock.unlock()
+        } else {
+            sample = analyzer.analyze(pixelBuffer: pixelBuffer, time: now)
+            lastSample = sample
+            gate.remember(pixelBuffer, faceBox: analyzer.lastFaceBox, at: now)
+            lock.lock()
+            analysed += 1
+            lock.unlock()
+        }
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.isRunning else { return }
             self.onReading?(sample, now)
