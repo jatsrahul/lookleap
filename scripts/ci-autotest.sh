@@ -8,9 +8,12 @@
 #
 # 1. The scripted journey: the app treats the two halves of the display as two
 #    displays, reads recorded footage in place of the camera, opens its control
-#    panel, calibrates, plays the scenario and checks every cursor jump. It
-#    leaves report.json, summary.txt and pictures of its own windows in the
-#    output folder. A watchdog stops it after 180 seconds.
+#    panel, calibrates, plays the scenario and checks every cursor jump. Then
+#    its second part, the eye features: it switches them on, calibrates again
+#    with nine dots per display, replays two steps and plays the blink footage.
+#    It leaves report.json, summary.txt and pictures of its own windows in the
+#    output folder. The app ends the run itself after 165 seconds at the
+#    latest; a watchdog stops it after 180.
 # 2. A picture of the whole screen with the control panel open, as a user
 #    would see it (screen-panel.jpg).
 #
@@ -26,6 +29,7 @@ fi
 cd "$(dirname "$0")/.."
 BINARY="build/LookLeap.app/Contents/MacOS/LookLeap"
 CLIPS="Tests/LookLeapMacTests/Fixtures/clips"
+BLINK="Tests/LookLeapMacTests/Fixtures/blink"
 if [ ! -x "$BINARY" ]; then
     echo "error: $BINARY is missing. Run scripts/build-app.sh first." >&2
     exit 1
@@ -39,7 +43,7 @@ pkill -x LookLeap 2>/dev/null || true
 sleep 1
 
 # 1. The scripted journey.
-"$BINARY" --test-layout split --replay "$CLIPS" --autotest "$OUT" > "$OUT/autotest.log" 2>&1 &
+"$BINARY" --test-layout split --replay "$CLIPS" --blink-clips "$BLINK" --autotest "$OUT" > "$OUT/autotest.log" 2>&1 &
 APP=$!
 LEFT=180
 STOPPED=0

@@ -11,7 +11,7 @@ import XCTest
 //
 //     LOOKLEAP_GOLDEN_OUT=/some/directory swift test --filter GoldenExport
 
-/// One engine step, written as a row of eleven values in the order of
+/// One engine step, written as a row of twelve values in the order of
 /// `GoldenFile.columns`. Rows instead of named values keep two minutes of
 /// steps under the size limit.
 private struct GoldenStep: Codable {
@@ -27,8 +27,13 @@ private struct GoldenStep: Codable {
     var best: String?
     var bestDistance: Double?
     var separation: Double?
-    /// The number of dots in the model after a dot was learned in this step.
+    /// The number of dots in the model after something was learned in this
+    /// step. Learning no longer adds dots, so this is the number the
+    /// calibration made; it is kept to show that the model is left alone.
     var learnedDots: Int?
+    /// The learned shift after something was learned in this step: six
+    /// values, or an empty list when the step dropped the shift.
+    var learnedShift: [Double]?
     /// The engine's statistics after the step. Not written per step: the last
     /// kept step's count goes to the end of the file.
     var stats = JumpStats()
@@ -45,6 +50,7 @@ private struct GoldenStep: Codable {
         bestDistance = output.classification?.bestDistance
         separation = output.classification?.separation
         learnedDots = output.learnedProfile?.model.targets.count
+        learnedShift = output.learnedProfile.map { $0.learnedShift ?? [] }
         self.stats = stats
     }
 
@@ -78,6 +84,7 @@ private struct GoldenStep: Codable {
         try row.encode(bestDistance.flatMap(GoldenStep.seconds))
         try row.encode(separation.flatMap(GoldenStep.seconds))
         try row.encode(learnedDots)
+        try row.encode(learnedShift)
     }
 
     init(from decoder: Decoder) throws {
@@ -107,6 +114,7 @@ private struct GoldenStep: Codable {
         bestDistance = try row.decode(Double?.self)
         separation = try row.decode(Double?.self)
         learnedDots = try row.decode(Int?.self)
+        learnedShift = try row.decode([Double]?.self)
     }
 }
 
@@ -131,8 +139,12 @@ private struct GoldenCalibration: Codable {
 
 private struct GoldenEnd: Codable {
     var stats: JumpStats
-    /// Dots in the model when the session ended: calibration dots plus learned ones.
+    /// Dots in the model when the session ended.
     var dots: Int
+    /// The learned shift when the session ended; left out when there was none.
+    var shift: [Double]?
+    /// How often something was learned during the session.
+    var lessons: Int
 }
 
 private struct GoldenFile: Codable {
@@ -155,7 +167,8 @@ private struct GoldenFile: Codable {
         "hand [seconds since mouse move, seconds since key, button down] (null: idle; a null inside: never)",
         "jump [display, x, y] (null: none)", "hold reason (null: jumped)", "status",
         "best display (null: no face)", "bestDistance", "separation",
-        "dots in the model after learning one in this step (null: nothing learned)",
+        "dots in the model after something was learned in this step (null: nothing learned)",
+        "the learned shift after something was learned in this step (null: nothing learned; []: the shift was dropped)",
     ]
 }
 
@@ -178,15 +191,31 @@ final class GoldenExport: XCTestCase {
         // session makes all of that happen: one frame in ten is lost, the
         // posture changes after twenty seconds, and the person moves the
         // cursor by hand when it has not come within a second and a half.
+        // Two minutes are too short for the engine to learn from it: it hears
+        // two corrections by hand and is still waiting for them to agree.
         var changed = Desk.twoSideBySide
         changed.name = "changed_posture"
         changed.dropout = 0.1
         changed.postureShift = (after: 20, azimuth: 9)
         try export(changed, handAfter: 1.5, to: directory)
+
+        // A fourth session records learning itself, both ways. The same desk
+        // and the same change of posture, which is undone after seventy
+        // seconds. In this session (the seed was chosen for it) the engine
+        // learns a shift after 65 seconds and drops it again after 100.
+        var thereAndBack = changed
+        thereAndBack.name = "posture_there_and_back"
+        thereAndBack.postureShiftEnds = 70
+        let end = try export(thereAndBack, seed: 5, handAfter: 1.5, to: directory)
+        XCTAssertEqual(end.lessons, 2, "a shift learned, and the shift dropped")
+        XCTAssertNil(end.shift, "back at the calibration when the session ends")
     }
 
-    private func export(_ desk: Desk, handAfter: Double? = nil, to directory: URL) throws {
-        let seed: UInt64 = 2026
+    /// Writes one session and returns how it ended.
+    @discardableResult
+    private func export(
+        _ desk: Desk, seed: UInt64 = 2026, handAfter: Double? = nil, to directory: URL
+    ) throws -> GoldenEnd {
         let minutes = 2.0
         let settings = LookLeapSettings()
         XCTAssertTrue(settings.learnFromMouse, "the sessions are recorded with learning on")
@@ -203,12 +232,14 @@ final class GoldenExport: XCTestCase {
             handAfter: handAfter, observer: observer
         )
         guard let recorded = recorder, case .success(let fit) = GazeModel.train(recorder: recorded) else {
-            return XCTFail("calibration failed for \(desk.name)")
+            XCTFail("calibration failed for \(desk.name)")
+            return GoldenEnd(stats: JumpStats(), dots: 0, shift: nil, lessons: 0)
         }
 
         func file(keeping count: Int) -> GoldenFile {
             let kept = Array(steps.prefix(count))
             let learnedDots = kept.compactMap { $0.learnedDots }.last
+            let shifts = kept.compactMap { $0.learnedShift }
             return GoldenFile(
                 about: "A recorded LookLeap session. Train a model from `calibration`, make a profile for "
                     + "`layout` and `cameraID`, start an engine with `settings` and feed it `steps` in order: "
@@ -226,7 +257,10 @@ final class GoldenExport: XCTestCase {
                 ),
                 columns: GoldenFile.columns,
                 steps: kept,
-                end: GoldenEnd(stats: kept.last?.stats ?? JumpStats(), dots: learnedDots ?? fit.model.targets.count)
+                end: GoldenEnd(
+                    stats: kept.last?.stats ?? JumpStats(), dots: learnedDots ?? fit.model.targets.count,
+                    shift: shifts.last.flatMap { $0.isEmpty ? nil : $0 }, lessons: shifts.count
+                )
             )
         }
 
@@ -245,10 +279,11 @@ final class GoldenExport: XCTestCase {
         let back = try JSONDecoder().decode(GoldenFile.self, from: Data(contentsOf: url))
         try replay(back)
         print(String(
-            format: "GOLDEN %@: %d of %d steps, %.1f s, %d bytes, jumps=%d learned dots=%d",
+            format: "GOLDEN %@: %d of %d steps, %.1f s, %d bytes, jumps=%d by hand=%d lessons=%d",
             url.lastPathComponent as NSString, count, steps.count, back.seconds, text.utf8.count,
-            back.end.stats.jumps, back.end.dots - back.training.dots
+            back.end.stats.jumps, back.end.stats.manualCrossings, back.end.lessons
         ))
+        return back.end
     }
 
     /// The file as text: one value per line at the top, one step per line.
@@ -304,9 +339,11 @@ final class GoldenExport: XCTestCase {
                 && out.classification?.bestDistance == step.bestDistance
                 && out.classification?.separation == step.separation
                 && out.learnedProfile?.model.targets.count == step.learnedDots
+                && out.learnedProfile.map({ $0.learnedShift ?? [] }) == step.learnedShift
             if !same { return XCTFail("\(file.desk): step \(index) at \(step.time) s does not replay") }
         }
         XCTAssertEqual(engine.stats, file.end.stats)
         XCTAssertEqual(engine.profile?.model.targets.count, file.end.dots)
+        XCTAssertEqual(engine.profile?.learnedShift, file.end.shift)
     }
 }
