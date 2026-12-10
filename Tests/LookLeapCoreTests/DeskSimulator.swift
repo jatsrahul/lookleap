@@ -239,8 +239,6 @@ struct SimResult {
     var looks: [(start: Double, followed: Bool)] = []
     /// Times the person gave up waiting and moved the cursor across by hand.
     var handMoves = 0
-    /// Dots the engine learned during the session.
-    var learnedDots = 0
     /// Times the engine learned anything at all (it handed out a profile to save).
     var lessons = 0
     /// Times the person carried the cursor to another display without looking there.
@@ -478,7 +476,7 @@ enum DeskSimulator {
                 sample: sample, now: t,
                 environment: EngineContext(layout: layout, cursor: cursor, activity: activity)
             )
-            if out.learnedProfile != nil { result.lessons += 1; result.learnedDots += 1 }
+            if out.learnedProfile != nil { result.lessons += 1 }
             observer?.stepped(sample, t, EngineContext(layout: layout, cursor: cursor, activity: activity), out, engine.stats)
             if let jump = out.jump {
                 cursor = jump.point

@@ -4,8 +4,8 @@ import SwiftUI
 
 // The control panel that opens under the eye in the menu bar: a coloured
 // header that shows the state at a glance, cards for calibration, camera,
-// speed, edge behaviour, options and permissions, and a footer with the
-// running totals, the version and the update and quit buttons.
+// speed, edge behaviour, options, the eye features and permissions, and a
+// footer with the running totals, the version and the update and quit buttons.
 //
 // The views draw `PanelModel.state` and nothing else. Every control acts at
 // once by calling the coordinator; the coordinator then refreshes the model,
@@ -17,8 +17,9 @@ import SwiftUI
 enum PanelMetrics {
     static let width: CGFloat = 340
     static let headerHeight: CGFloat = 92
-    /// Room kept for the footer when working out how tall the middle may be.
-    static let footerAllowance: CGFloat = 104
+    /// Room kept for the footer when working out how tall the middle may be:
+    /// the totals, up to three lines of update message, and the buttons.
+    static let footerAllowance: CGFloat = 124
 }
 
 enum PanelPalette {
@@ -326,10 +327,7 @@ struct PanelOptionsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PanelSwitchRow(
-                title: "Return to where the cursor was",
-                isOn: setting({ $0.returnToLastPosition }, { $0.jumpTarget = $1 ? .lastPosition : .center })
-            )
+            PanelLandingControl(model: model, app: app)
             PanelSwitchRow(
                 title: "Show a ring where the cursor lands",
                 isOn: setting({ $0.showRing }, { $0.showJumpHighlight = $1 })
@@ -344,6 +342,35 @@ struct PanelOptionsCard: View {
             .font(.system(size: 13))
         }
         .panelCard()
+    }
+}
+
+/// Where the cursor lands on the display it jumps to: one of three choices,
+/// with a line under them that says what the chosen one does.
+struct PanelLandingControl: View {
+    @ObservedObject var model: PanelModel
+    let app: AppCoordinator
+
+    private var landing: Binding<JumpTarget> {
+        Binding<JumpTarget>(
+            get: { self.model.state.landing },
+            set: { value in self.app.setLanding(value) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(PanelText.landingLabel)
+                .font(.system(size: 13))
+            Picker(PanelText.landingLabel, selection: landing) {
+                Text(PanelText.title(of: .lastPosition)).tag(JumpTarget.lastPosition)
+                Text(PanelText.title(of: .center)).tag(JumpTarget.center)
+                Text(PanelText.title(of: .gaze)).tag(JumpTarget.gaze)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            PanelCaption(text: model.state.landingCaption)
+        }
     }
 }
 
@@ -405,6 +432,103 @@ struct PanelMoreOptions: View {
     }
 }
 
+// MARK: - Eyes (beta)
+
+/// A switch of the Eyes card with the line under it that says what it does.
+struct PanelEyesRow: View {
+    let title: String
+    let caption: String
+    let isOn: Binding<Bool>
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            PanelSwitchRow(title: title, isOn: isOn)
+            PanelCaption(text: caption)
+        }
+    }
+}
+
+/// A line in amber: something a switched-on feature still needs.
+struct PanelAmberLine: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12, weight: .medium))
+            .foregroundColor(PanelPalette.amber)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// "Needs a finer calibration" with the button that starts one.
+struct PanelFinerCalibrationLine: View {
+    let app: AppCoordinator
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            PanelAmberLine(text: PanelText.needsFinerCalibration)
+            Spacer(minLength: 8)
+            Button(PanelText.calibrateButton) { self.app.startCalibration() }
+                .controlSize(.small)
+                .fixedSize()
+        }
+    }
+}
+
+/// The features that go by where the eyes look and by blinks. Every one is
+/// a switch and is off until the user turns it on.
+struct PanelEyesCard: View {
+    @ObservedObject var model: PanelModel
+    let app: AppCoordinator
+
+    private var warpOnTouch: Binding<Bool> {
+        Binding<Bool>(
+            get: { self.model.state.warpOnTouch },
+            set: { on in self.app.setWarpOnTouch(on) }
+        )
+    }
+
+    /// Scrolling and sending windows need a permission, which the
+    /// coordinator asks for when one of them is switched on.
+    private var blinkScroll: Binding<Bool> {
+        Binding<Bool>(
+            get: { self.model.state.blinkScroll },
+            set: { on in self.app.setBlinkScroll(on) }
+        )
+    }
+
+    private var sendWindow: Binding<Bool> {
+        Binding<Bool>(
+            get: { self.model.state.sendWindow },
+            set: { on in self.app.setSendWindow(on) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            PanelCardTitle(text: PanelText.eyesTitle)
+            PanelEyesRow(
+                title: PanelText.warpOnTouchTitle, caption: PanelText.warpOnTouchCaption, isOn: warpOnTouch
+            )
+            PanelEyesRow(
+                title: PanelText.blinkScrollTitle, caption: PanelText.blinkScrollCaption, isOn: blinkScroll
+            )
+            PanelEyesRow(
+                title: PanelText.sendWindowTitle, caption: model.state.sendWindowCaption, isOn: sendWindow
+            )
+            if model.state.needsFinerCalibration {
+                PanelFinerCalibrationLine(app: app)
+            }
+            if model.state.needsWindowControl {
+                PanelAmberLine(text: PanelText.needsWindowControl)
+            }
+        }
+        .panelCard()
+    }
+}
+
+// MARK: - Permissions
+
 struct PanelPermissionsCard: View {
     @ObservedObject var model: PanelModel
     let app: AppCoordinator
@@ -454,8 +578,9 @@ struct PanelCameraPermissionRow: View {
 }
 
 /// "Window control" is LookLeap's own word for the permission that lets it
-/// bring another app's window to the front: macOS calls it Accessibility up
-/// to macOS 26 and something else in 27.
+/// bring another app's window to the front, move it to another display and
+/// scroll it: macOS calls it Accessibility up to macOS 26 and something else
+/// in 27.
 struct PanelWindowControlRow: View {
     let control: PanelWindowControl
     let app: AppCoordinator
@@ -499,6 +624,7 @@ struct PanelBody: View {
             PanelSpeedCard(model: model, app: app)
             PanelEdgeCard(model: model, app: app)
             PanelOptionsCard(model: model, app: app)
+            PanelEyesCard(model: model, app: app)
             PanelPermissionsCard(model: model, app: app)
         }
         .padding(14)
@@ -512,34 +638,37 @@ struct PanelFooter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             PanelCaption(text: model.state.statsLine)
+            // How the update check stands, on lines of its own across the
+            // whole panel. Beside the buttons a long message used to squeeze
+            // them until their names were cut short.
+            if !model.state.updateLine.isEmpty {
+                PanelUpdateMessage(text: model.state.updateLine)
+            }
             HStack(alignment: .center, spacing: 8) {
-                PanelVersionText(version: model.state.versionLine, update: model.state.updateLine)
+                PanelCaption(text: model.state.versionLine)
                 Spacer(minLength: 8)
+                // The buttons are always as wide as their names.
                 PanelUpdateButton(model: model, app: app)
+                    .fixedSize()
                 Button("Quit") { self.app.quit() }
+                    .fixedSize()
             }
         }
         .padding(14)
     }
 }
 
-/// "LookLeap 0.2.0" and, under it, how the update check stands.
-struct PanelVersionText: View {
-    let version: String
-    let update: String
+/// How the update check stands: "Up to date", or why it failed.
+struct PanelUpdateMessage: View {
+    let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            PanelCaption(text: version)
-            if !update.isEmpty {
-                Text(update)
-                    .font(.system(size: 11))
-                    .foregroundColor(Color.secondary)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .help(update)
-            }
-        }
+        Text(text)
+            .font(.system(size: 11))
+            .foregroundColor(Color.secondary)
+            .lineLimit(3)
+            .fixedSize(horizontal: false, vertical: true)
+            .help(text)
     }
 }
 
@@ -577,6 +706,31 @@ struct PanelView: View {
             .frame(maxHeight: CGFloat(model.state.maxBodyHeight))
             Divider()
             PanelFooter(model: model, app: app)
+        }
+        .frame(width: PanelMetrics.width)
+        .background(Color(nsColor: NSColor.windowBackgroundColor))
+        .tint(PanelPalette.teal)
+    }
+}
+
+/// Only for the automated run's picture: the header and the cards the eye
+/// features changed (where the cursor lands, the Eyes card, the permissions),
+/// drawn by the panel's own views from the panel's own state. In the real
+/// panel these cards sit below the fold on a small screen, where a picture
+/// of the panel cannot show them.
+struct PanelEyesCards: View {
+    @ObservedObject var model: PanelModel
+    let app: AppCoordinator
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PanelHeader(model: model, app: app)
+            VStack(alignment: .leading, spacing: 10) {
+                PanelOptionsCard(model: model, app: app)
+                PanelEyesCard(model: model, app: app)
+                PanelPermissionsCard(model: model, app: app)
+            }
+            .padding(14)
         }
         .frame(width: PanelMetrics.width)
         .background(Color(nsColor: NSColor.windowBackgroundColor))

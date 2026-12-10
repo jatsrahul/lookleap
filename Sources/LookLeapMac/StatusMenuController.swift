@@ -149,6 +149,27 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         wholePanelWindow = nil
     }
 
+    /// Shows the header and the cards the eye features changed in a plain
+    /// window of their own, like `showWholePanel`, and returns the view.
+    /// `closeWholePanel` closes it again.
+    func showEyesCards() -> NSView? {
+        closeWholePanel()
+        let tall = PanelModel()
+        tall.state = currentState()
+        let controller = NSHostingController(rootView: PanelEyesCards(model: tall, app: app))
+        let size = controller.view.fittingSize
+        guard size.width >= 100, size.height >= 100 else { return nil }
+        let top = NSScreen.screens.first?.frame.maxY ?? size.height
+        let frame = NSRect(x: 0, y: top - size.height, width: size.width, height: size.height)
+        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentViewController = controller
+        window.setFrame(frame, display: true)
+        window.orderFrontRegardless()
+        wholePanelWindow = window
+        return controller.view
+    }
+
     // MARK: The model
 
     private func fillModel() {
@@ -193,7 +214,8 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         state.speedCaption = PanelText.speedCaption(settings.responsiveness)
         state.sensitivity = settings.sensitivity
 
-        state.returnToLastPosition = settings.jumpTarget == .lastPosition
+        state.landing = settings.jumpTarget
+        state.landingCaption = PanelText.landingCaption(settings.jumpTarget)
         state.showRing = settings.showJumpHighlight
         state.ignoreLookingAway = settings.ignoreLookingAway
         state.focusWindow = settings.focusWindowAfterJump
@@ -203,10 +225,26 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         state.learnFromMouse = settings.learnFromMouse
         state.checkForUpdates = settings.checkForUpdates
 
+        let windowControlAllowed = PermissionCenter.accessibilityGranted
+        state.warpOnTouch = settings.warpOnTouch
+        state.blinkScroll = settings.blinkScroll
+        state.sendWindow = settings.sendWindowHotkey
+        state.sendWindowCaption = PanelText.sendWindowCaption(
+            shortcut: HotKey.sendWindowDisplayName,
+            taken: settings.sendWindowHotkey && !app.sendWindowRegistered
+        )
+        state.needsFinerCalibration = PanelText.asksForFinerCalibration(
+            settings: settings, profile: app.currentProfile
+        )
+        state.needsWindowControl = PanelText.asksForWindowControl(
+            settings: settings, allowed: windowControlAllowed
+        )
+
         state.cameraPermission = app.cameraPermission
-        if PermissionCenter.accessibilityGranted {
+        if windowControlAllowed {
             state.windowControl = .allowed
-        } else if settings.focusWindowAfterJump {
+        } else if settings.focusWindowAfterJump || settings.blinkScroll || settings.sendWindowHotkey {
+            // An option that controls other apps' windows is on.
             state.windowControl = .needed
         } else {
             state.windowControl = .notNeeded

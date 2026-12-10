@@ -55,8 +55,9 @@ struct ReplayFrame {
 /// hands it to `deliver`, which leads into the same path camera frames take.
 /// What is played: while a calibration is on, the stretch of footage in which
 /// the person looks at the screen being calibrated; otherwise the playlist
-/// set with `play`. With nothing to play no frame is delivered, like a camera
-/// that sends none. Everything here runs on the main thread.
+/// set with `play`, which may bring a rate of its own (the blink footage has
+/// 24 pictures a second). With nothing to play no frame is delivered, like a
+/// camera that sends none. Everything here runs on the main thread.
 final class ReplaySource {
     /// What the footage goes by wherever a camera's ID or name is expected.
     static let cameraID = "replay-footage"
@@ -72,6 +73,11 @@ final class ReplaySource {
     /// Asked before every frame: the number of the screen (1 = leftmost) whose
     /// calibration footage should be shown now, or nil when no calibration is on.
     var calibrationScreen: (() -> Int?)?
+    /// Asked before every calibration frame, when set: other footage to show
+    /// for the dot on display in place of its screen's own stretch, or nil
+    /// for the usual one. The automated run uses it to let a second person
+    /// "look at" some of a screen's dots.
+    var calibrationStandIn: (() -> [URL]?)?
     /// Called just before a frame is handed on.
     var onFrameShown: ((ReplayFrame) -> Void)?
     /// Called once a frame has been dealt with: analysed or dropped, and its
@@ -84,6 +90,8 @@ final class ReplaySource {
     private(set) var unreadableFrames: [String] = []
 
     private var timer: Timer?
+    /// Frames a second the timer runs at: the scenario's, or the playlist's own.
+    private var rate: Double
     private var playlist: [ReplayFrame] = []
     private var position = 0
     private var loops = false
@@ -96,6 +104,7 @@ final class ReplaySource {
     init(folder: URL, scenario: Scenario) {
         self.folder = folder
         self.scenario = scenario
+        self.rate = ReplaySource.usableRate(scenario.framesPerSecond)
         for (number, stretch) in scenario.calibration {
             calibrationFrames[number] = Scenario.frameURLs(of: stretch, in: folder)
         }
@@ -107,9 +116,13 @@ final class ReplaySource {
     /// jump belongs to this frame, however long the analysis took.
     var tagInFlight: Int? { inFlight.first?.tag }
 
+    /// A rate that a timer can run at; ten a second when none is given.
+    private static func usableRate(_ wanted: Double) -> Double {
+        wanted > 0 ? wanted : 10
+    }
+
     func start() {
         guard timer == nil else { return }
-        let rate = scenario.framesPerSecond > 0 ? scenario.framesPerSecond : 10
         let timer = Timer(timeInterval: 1.0 / rate, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
@@ -121,11 +134,21 @@ final class ReplaySource {
     }
 
     /// Sets what is played while no calibration is on. `loop` starts again
-    /// from the first frame after the last.
-    func play(_ frames: [ReplayFrame], loop: Bool) {
+    /// from the first frame after the last. `framesPerSecond` is the rate of
+    /// this footage when it is not the scenario's.
+    func play(_ frames: [ReplayFrame], loop: Bool, framesPerSecond: Double? = nil) {
         playlist = frames
         position = 0
         loops = loop
+        let wanted = ReplaySource.usableRate(framesPerSecond ?? scenario.framesPerSecond)
+        if wanted != rate {
+            rate = wanted
+            // A running timer keeps its old beat; start a new one.
+            if timer != nil {
+                stop()
+                start()
+            }
+        }
     }
 
     /// Every step of the scenario, one after the other. With `--replay` alone
@@ -146,11 +169,19 @@ final class ReplaySource {
 
         let frame: ReplayFrame
         if let number = screen {
-            guard let frames = calibrationFrames[number], !frames.isEmpty else { return }
+            var frames = calibrationFrames[number] ?? []
+            var footage = number
+            if let other = calibrationStandIn?(), !other.isEmpty {
+                // Other footage for this dot, with a number of its own so
+                // that it too starts from its beginning.
+                frames = other
+                footage = -number
+            }
+            guard !frames.isEmpty else { return }
             // Each screen's stretch starts from its beginning and then keeps
             // going round for as long as that screen's dots last.
-            if number != calibrationNumber {
-                calibrationNumber = number
+            if footage != calibrationNumber {
+                calibrationNumber = footage
                 calibrationPosition = 0
             }
             frame = ReplayFrame(

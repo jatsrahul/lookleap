@@ -109,6 +109,20 @@ public enum ScreenProvider {
         let primaryHeight = Double(CGDisplayBounds(CGMainDisplayID()).height)
         return NSPoint(x: p.x, y: primaryHeight - p.y)
     }
+
+    /// The part of `screen` that windows may use: the display without the
+    /// menu bar and the Dock, in global display coordinates. For one half of
+    /// a split test layout it is that half's share of it.
+    public static func visibleFrame(of screen: ScreenInfo) -> ScreenRect? {
+        guard let visible = nsScreen(withID: screen.id)?.visibleFrame else { return nil }
+        let primaryHeight = Double(CGDisplayBounds(CGMainDisplayID()).height)
+        let usable = ScreenRect(
+            x: Double(visible.origin.x),
+            y: primaryHeight - Double(visible.origin.y) - Double(visible.height),
+            width: Double(visible.width), height: Double(visible.height)
+        )
+        return WindowPlacement.overlap(usable, screen.frame)
+    }
 }
 
 // MARK: - Cursor
@@ -135,22 +149,41 @@ public enum CursorController {
         return result == .success
     }
 
-    /// What the user's hands are doing. These counters are kept by the system
-    /// and need no permission; no key or click content is ever read.
-    public static func activity() -> HandActivity {
+    /// The system's counters of how long ago the hands last did something.
+    /// They are kept by the system and need no permission; no key or click
+    /// content is ever read.
+    ///
+    /// Every counter is read from the state of the whole session, which also
+    /// counts events that apps post. `withHardwareScroll` reads the scroll
+    /// counter a second time from the devices alone: LookLeap's own scroll
+    /// events are in the first reading and not in the second, which is how
+    /// `OwnInput` tells them from a hand on the wheel.
+    static func counters(withHardwareScroll: Bool) -> HandCounters {
         let state = CGEventSourceStateID.combinedSessionState
         func since(_ type: CGEventType) -> Double {
             CGEventSource.secondsSinceLastEventType(state, eventType: type)
         }
-        let moved = min(since(.mouseMoved), since(.leftMouseDragged), since(.rightMouseDragged),
-                        since(.otherMouseDragged), since(.scrollWheel))
+        let pointer = min(since(.mouseMoved), since(.leftMouseDragged), since(.rightMouseDragged),
+                          since(.otherMouseDragged))
         let down = CGEventSource.buttonState(state, button: .left)
             || CGEventSource.buttonState(state, button: .right)
             || CGEventSource.buttonState(state, button: .center)
-        return HandActivity(
-            secondsSinceMouseMove: moved,
-            secondsSinceKey: since(.keyDown),
-            mouseButtonDown: down
+        var hardware: Double?
+        if withHardwareScroll {
+            hardware = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .scrollWheel)
+        }
+        return HandCounters(
+            pointer: pointer, scroll: since(.scrollWheel), hardwareScroll: hardware,
+            key: since(.keyDown), buttonDown: down
+        )
+    }
+
+    /// What the user's hands are doing, as the system counts it: any input,
+    /// whoever made it. The app's own jumps and scrolling are taken out by
+    /// `AssistActions.handActivity`, which knows when they happened.
+    public static func activity() -> HandActivity {
+        OwnInput.activity(
+            counters(withHardwareScroll: false), sinceOwnWarp: .infinity, sinceOwnScroll: .infinity
         )
     }
 
@@ -207,8 +240,9 @@ public enum PermissionCenter {
         }
     }
 
-    /// Control of other apps' windows is needed only for "also bring the
-    /// window to the front".
+    /// Control of other apps' windows is needed for "also bring the window
+    /// to the front", for "scroll with a double blink" (scroll events may
+    /// only be posted with it) and for "send window". Nothing else uses it.
     public static var accessibilityGranted: Bool { AXIsProcessTrusted() }
 
     /// Adds the app to the system's list for this permission and shows the

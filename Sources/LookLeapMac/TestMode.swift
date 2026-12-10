@@ -9,11 +9,14 @@ import LookLeapCore
 ///   --test-layout split   report the two halves of the main display as two displays
 ///   --replay <folder>     recorded footage in place of the camera
 ///   --autotest <folder>   drive the whole user journey, write pictures and a report, exit
+///   --blink-clips <folder> where the blink footage for the journey's second part is
+///                          (without it: the folder "blink" beside the clips folder)
 ///   --show-panel          open the control panel right after launch
 public struct LaunchOptions: Equatable {
     public var splitLayout = false
     public var replayFolder: String?
     public var autotestFolder: String?
+    public var blinkFolder: String?
     public var showPanel = false
     /// What is wrong with the command line, in words; empty when it is fine.
     public var problems: [String] = []
@@ -22,7 +25,15 @@ public struct LaunchOptions: Equatable {
 
     /// True when any developer switch was given.
     public var isActive: Bool {
-        splitLayout || replayFolder != nil || autotestFolder != nil || showPanel
+        splitLayout || replayFolder != nil || autotestFolder != nil || blinkFolder != nil || showPanel
+    }
+
+    /// The folder with the blink footage: the one named on the command
+    /// line, or "blink" beside the clips folder. Nil without `--replay`.
+    public var resolvedBlinkFolder: String? {
+        if let folder = blinkFolder { return folder }
+        guard let clips = replayFolder else { return nil }
+        return URL(fileURLWithPath: clips).deletingLastPathComponent().appendingPathComponent("blink").path
     }
 
     /// Reads the switches from a full argument list (the first entry is the
@@ -55,6 +66,13 @@ public struct LaunchOptions: Equatable {
                     index += 1
                 } else {
                     options.problems.append("--autotest must be followed by the folder for its results")
+                }
+            case "--blink-clips":
+                if let folder = next, !folder.hasPrefix("--") {
+                    options.blinkFolder = folder
+                    index += 1
+                } else {
+                    options.problems.append("--blink-clips must be followed by the folder that holds the blink footage")
                 }
             case "--show-panel":
                 options.showPanel = true
