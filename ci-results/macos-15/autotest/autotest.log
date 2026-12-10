@@ -1,0 +1,28 @@
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+SCENARIO look at screen 1 and stay: expect=1 jumps=[1@0.3s] end=1 PASS
+SCENARIO turn to screen 2: expect=2 jumps=[2@2.6s] end=2 PASS
+SCENARIO turn back to screen 1: expect=1 jumps=[] end=2 FAIL
+SCENARIO look down at a phone: nothing may move: expect=stay jumps=[] end=2 PASS
+SCENARIO up from the phone to screen 2: expect=2 jumps=[] end=2 PASS
+SCENARIO to screen 1 again: expect=1 jumps=[1@1.8s] end=1 PASS
+SCENARIO one-frame glance at screen 2: nothing may move: expect=stay jumps=[] end=1 PASS
+SCENARIO still on screen 1: expect=stay jumps=[] end=1 PASS
+SCENARIO straight at the camera, between the screens (reported, not judged): expect=any jumps=[] end=1 PASS
+SCENARIO finish on screen 2: expect=2 jumps=[2@1.1s] end=2 PASS
+LookLeap end-to-end run: FAIL
+LookLeap 0.2.0 on macOS Version 15.8.2 (Build 24H232)
+Calibration: Excellent, 100% (features: head)
+SCENARIO look at screen 1 and stay: expect=1 jumps=[1@0.3s] end=1 PASS
+SCENARIO turn to screen 2: expect=2 jumps=[2@2.6s] end=2 PASS
+SCENARIO turn back to screen 1: expect=1 jumps=[] end=2 FAIL
+SCENARIO look down at a phone: nothing may move: expect=stay jumps=[] end=2 PASS
+SCENARIO up from the phone to screen 2: expect=2 jumps=[] end=2 PASS
+SCENARIO to screen 1 again: expect=1 jumps=[1@1.8s] end=1 PASS
+SCENARIO one-frame glance at screen 2: nothing may move: expect=stay jumps=[] end=1 PASS
+SCENARIO still on screen 1: expect=stay jumps=[] end=1 PASS
+SCENARIO straight at the camera, between the screens (reported, not judged): expect=any jumps=[] end=1 PASS
+SCENARIO finish on screen 2: expect=2 jumps=[2@1.1s] end=2 PASS
+Totals: 4 jumps · 0 undone
+One analysis took 93 ms; the run took 56 s
+Pictures: panel-before.png, calibration-intro.png, calibration-dot-left.png, calibration-dot-right.png, calibration-result.png, live-preview.png, panel-after.png, panel-whole.png
+

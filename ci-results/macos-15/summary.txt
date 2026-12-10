@@ -1,5 +1,9 @@
-tests: success
+tests: failure
 app: success
 selftest: success
 launch: success
-	 Executed 94 tests, with 0 failures (0 unexpected) in 8.178 (8.183) seconds
+signing: success
+end-to-end: failure
+test cases passed: 110
+test cases failed: 1
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/ScenarioTests.swift:149: error: -[LookLeapMacTests.ScenarioTests testTheFootageDrivesTheEngineThroughTheScenario] : XCTAssertTrue failed - steps that did not go as scenario.json says: ["up from the phone to screen 2"]
