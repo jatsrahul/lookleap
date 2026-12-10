@@ -27,6 +27,11 @@ The script builds the app on your Mac (about a minute the first time), copies it
 Applications folder and starts it. If the developer tools are missing it tells you the one
 command that installs them (`xcode-select --install`).
 
+No developer tools? Download `LookLeap-<version>.zip` from the repository's Releases page, unzip
+it and move LookLeap to Applications. Because the app is not signed with a paid Apple certificate,
+macOS blocks the first launch: open **System Settings > Privacy & Security**, scroll to the
+message about LookLeap and click **Open Anyway**. This is needed once.
+
 To remove it: `./uninstall.sh` (add `--purge` to delete the settings as well).
 
 ## First run
@@ -77,7 +82,10 @@ The camera is what costs power, so LookLeap switches it off whenever watching co
 - nobody has been in view for a minute (it comes back at your next keystroke or mouse move);
 - you switched LookLeap off, or chose to keep the camera off on battery.
 
-While it is watching it analyses about 10 small frames a second, rising to 20 only while a look is being confirmed, and half that in Low Power Mode.
+While it is watching it analyses about 10 small frames a second, rising to 20 only while a look is
+being confirmed, and half that in Low Power Mode. A frame in which nothing moved is not analysed
+again. Face analysis is never allowed more than a fifth of one processor core at rest: on a slow
+Mac LookLeap analyses fewer frames rather than use more power.
 
 ## Permissions
 
@@ -118,6 +126,12 @@ See [docs/TESTING.md](docs/TESTING.md).
 ## Windows
 
 Not built yet. The plan is in [docs/PRD-windows.md](docs/PRD-windows.md).
+
+## Credit
+
+The switching rules (a short dwell, the hand always wins, a cooldown) follow the ones worked out
+by the open-source [eye-tracker](https://github.com/bugraskl/eye-tracker) project by Buğra Şıkel.
+No code from it is used here.
 
 ## Licence
 
