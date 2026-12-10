@@ -1,5 +1,5 @@
 {
-  "analysisMillisecondsPerFrame" : 92.540000000000006,
+  "analysisMillisecondsPerFrame" : 102.431,
   "appVersion" : "0.2.0",
   "calibration" : {
     "accuracy" : 1,
@@ -33,7 +33,7 @@
       "name" : "Right half"
     }
   ],
-  "durationSeconds" : 56.119,
+  "durationSeconds" : 55.682000000000002,
   "exitCode" : 1,
   "pictures" : [
     "panel-before.png",
@@ -53,7 +53,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 0.32100000000000001,
+      "firstJumpDelay" : 0.109,
       "frames" : 46,
       "index" : 1,
       "judged" : true,
@@ -65,7 +65,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 0.32100000000000001,
+          "seconds" : 0.109,
           "sentTo" : [
             256,
             384
@@ -79,7 +79,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 2.5819999999999999,
+      "firstJumpDelay" : 2.129,
       "frames" : 33,
       "index" : 2,
       "judged" : true,
@@ -91,7 +91,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 2.5819999999999999,
+          "seconds" : 2.129,
           "sentTo" : [
             768,
             384
@@ -132,22 +132,22 @@
     },
     {
       "endScreen" : 2,
-      "expect" : "2",
+      "expect" : "any",
       "firstJumpDelay" : null,
       "frames" : 26,
       "index" : 5,
-      "judged" : true,
+      "judged" : false,
       "jumps" : [
 
       ],
-      "name" : "up from the phone to screen 2",
+      "name" : "up from the phone towards screen 2 (reported, not judged)",
       "pass" : true,
       "played" : true
     },
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 1.762,
+      "firstJumpDelay" : 1.008,
       "frames" : 29,
       "index" : 6,
       "judged" : true,
@@ -159,7 +159,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 1.762,
+          "seconds" : 1.008,
           "sentTo" : [
             256,
             384
@@ -215,7 +215,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 1.0740000000000001,
+      "firstJumpDelay" : 0.34399999999999997,
       "frames" : 20,
       "index" : 10,
       "judged" : true,
@@ -227,7 +227,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 1.0740000000000001,
+          "seconds" : 0.34399999999999997,
           "sentTo" : [
             768,
             384

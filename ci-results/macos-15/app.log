@@ -6,7 +6,7 @@ Building for production...
 [7/9] Compiling LookLeap main.swift
 [7/9] Write Objects.LinkFileList
 [8/9] Linking LookLeap
-Build of product 'LookLeap' complete! (17.25s)
+Build of product 'LookLeap' complete! (18.04s)
 build/LookLeap.app: replacing existing signature
 Signed with an ad hoc signature
 Built build/LookLeap.app (version 0.2.0, build 1)
