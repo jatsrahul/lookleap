@@ -1,0 +1,160 @@
+{
+ "about": "Two short clips of computer-generated people blinking (not real persons), 24 pictures a second, cropped to the head. They check that the app can tell closed eyes from open ones, with and without glasses. Frame fNNN is picture number NNN of the original eight-second clip. 'closed' and 'open' list the frame ranges in which the eyes are plainly closed or plainly open, judged by eye from the pictures; frames in between are half-way. 'windowsOpenness' is what the Windows face analysis measured for each frame (eye height divided by eye width, both eyes averaged).",
+ "framesPerSecond": 24,
+ "clips": {
+  "plain": {
+   "from": 97,
+   "to": 144,
+   "closed": [
+    [
+     111,
+     113
+    ],
+    [
+     118,
+     121
+    ],
+    [
+     135,
+     138
+    ]
+   ],
+   "open": [
+    [
+     97,
+     109
+    ],
+    [
+     123,
+     133
+    ],
+    [
+     140,
+     144
+    ]
+   ],
+   "windowsOpenness": [
+    0.253,
+    0.253,
+    0.256,
+    0.259,
+    0.256,
+    0.259,
+    0.256,
+    0.255,
+    0.258,
+    0.259,
+    0.256,
+    0.256,
+    0.26,
+    0.256,
+    0.07,
+    0.065,
+    0.079,
+    0.146,
+    0.218,
+    0.233,
+    0.233,
+    0.066,
+    0.063,
+    0.064,
+    0.069,
+    0.172,
+    0.207,
+    0.227,
+    0.236,
+    0.247,
+    0.25,
+    0.255,
+    0.254,
+    0.257,
+    0.258,
+    0.257,
+    0.256,
+    0.254,
+    0.066,
+    0.065,
+    0.071,
+    0.096,
+    0.145,
+    0.208,
+    0.218,
+    0.226,
+    0.238,
+    0.241
+   ],
+   "what": "eyes open; a quick double blink (closed from frame 111 and again from 118, 0.29 s apart); eyes open; one more blink at 135"
+  },
+  "glasses": {
+   "from": 1,
+   "to": 48,
+   "closed": [
+    [
+     17,
+     24
+    ],
+    [
+     31,
+     44
+    ]
+   ],
+   "open": [
+    [
+     1,
+     15
+    ]
+   ],
+   "windowsOpenness": [
+    0.289,
+    0.286,
+    0.291,
+    0.29,
+    0.29,
+    0.29,
+    0.293,
+    0.292,
+    0.288,
+    0.292,
+    0.29,
+    0.293,
+    0.293,
+    0.292,
+    0.295,
+    0.284,
+    0.038,
+    0.036,
+    0.035,
+    0.037,
+    0.039,
+    0.04,
+    0.041,
+    0.063,
+    0.09,
+    0.169,
+    0.2,
+    0.216,
+    0.219,
+    0.218,
+    0.042,
+    0.038,
+    0.04,
+    0.045,
+    0.048,
+    0.076,
+    0.068,
+    0.038,
+    0.04,
+    0.039,
+    0.043,
+    0.048,
+    0.043,
+    0.058,
+    0.117,
+    0.165,
+    0.199,
+    0.211
+   ],
+   "what": "thin-framed glasses; eyes open; a long closure (17 to 24); half open; a second long closure (31 to 44)"
+  }
+ }
+}
