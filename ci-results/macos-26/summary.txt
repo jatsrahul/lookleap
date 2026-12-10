@@ -1,0 +1,5 @@
+tests: success
+app: success
+selftest: success
+launch: success
+	 Executed 94 tests, with 0 failures (0 unexpected) in 8.174 (8.193) seconds

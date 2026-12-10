@@ -1,0 +1,358 @@
+Building for debugging...
+[0/15] /Users/runner/work/lookleap/lookleap/.build/arm64-apple-macosx/debug/LookLeapPackageTests.derived/runner.swift
+[1/15] Write sources
+[5/15] Write LookLeap-entitlement.plist
+[5/15] Copying Fixtures
+[7/15] Write sources
+[9/15] Write swift-version-7974D3F7F03D5E95.txt
+[11/26] Compiling LookLeapCore OneEuroFilter.swift
+[12/26] Compiling LookLeapCore PowerPolicy.swift
+[13/28] Compiling LookLeapCore SwitchDecider.swift
+[14/28] Compiling LookLeapCore Updates.swift
+[15/28] Compiling LookLeapCore ProfileStore.swift
+[16/28] Compiling LookLeapCore Settings.swift
+[17/28] Compiling LookLeapCore Calibration.swift
+[18/28] Compiling LookLeapCore CursorMemory.swift
+[19/28] Compiling LookLeapCore Engine.swift
+[20/28] Emitting module LookLeapCore
+[21/28] Compiling LookLeapCore FaceSample.swift
+[22/28] Compiling LookLeapCore GazeModel.swift
+[23/28] Compiling LookLeapCore Geometry.swift
+[24/44] Compiling LookLeapMac SampleFace.swift
+[25/44] Compiling LookLeapMac SelfTest.swift
+[26/46] Compiling LookLeapMac Overlays.swift
+[27/46] Compiling LookLeapMac Platform.swift
+[28/46] Compiling LookLeapMac AppCoordinator.swift
+[29/46] Compiling LookLeapMac CalibrationController.swift
+[30/46] Compiling LookLeapMac CameraManager.swift
+[31/46] Emitting module LookLeapMac
+[32/46] Compiling LookLeapMac FaceAnalyzer.swift
+[33/46] Compiling LookLeapMac FrameGate.swift
+[34/46] Compiling LookLeapMac HotKey.swift
+[35/46] Compiling LookLeapMac StatusMenuController.swift
+[36/46] Compiling LookLeapMac Updater.swift
+[37/51] Emitting module LookLeap
+[38/51] Compiling LookLeap main.swift
+[38/51] Write Objects.LinkFileList
+[39/51] Linking LookLeap
+[40/51] Applying LookLeap
+[42/51] Compiling LookLeapCoreTests SimulationTests.swift
+[43/51] Compiling LookLeapCoreTests PolicyTests.swift
+[44/51] Compiling LookLeapCoreTests DeskSimulator.swift
+[45/51] Compiling LookLeapMacTests resource_bundle_accessor.swift
+[46/51] Emitting module LookLeapCoreTests
+[47/51] Compiling LookLeapCoreTests CoreTests.swift
+[48/51] Emitting module LookLeapMacTests
+[49/51] Compiling LookLeapMacTests MacTests.swift
+[50/53] Emitting module LookLeapPackageTests
+[51/53] Compiling LookLeapPackageTests runner.swift
+[51/53] Write Objects.LinkFileList
+[52/53] Linking LookLeapPackageTests
+Build complete! (18.63s)
+Test Suite 'All tests' started at 2026-12-10 19:32:45.821.
+Test Suite 'LookLeapPackageTests.xctest' started at 2026-12-10 19:32:45.825.
+Test Suite 'CalibrationTests' started at 2026-12-10 19:32:45.825.
+Test Case '-[LookLeapCoreTests.CalibrationTests testGrades]' started.
+Test Case '-[LookLeapCoreTests.CalibrationTests testGrades]' passed (0.002 seconds).
+Test Case '-[LookLeapCoreTests.CalibrationTests testNonFiniteSamplesAreIgnored]' started.
+Test Case '-[LookLeapCoreTests.CalibrationTests testNonFiniteSamplesAreIgnored]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CalibrationTests testPlanWalksLeftToRightWithFiveDotsPerScreen]' started.
+Test Case '-[LookLeapCoreTests.CalibrationTests testPlanWalksLeftToRightWithFiveDotsPerScreen]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CalibrationTests testSummaryIgnoresABlink]' started.
+Test Case '-[LookLeapCoreTests.CalibrationTests testSummaryIgnoresABlink]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CalibrationTests testTrainingNeedsEveryDot]' started.
+Test Case '-[LookLeapCoreTests.CalibrationTests testTrainingNeedsEveryDot]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CalibrationTests testTrainingRejectsScreensThatLookAlike]' started.
+Test Case '-[LookLeapCoreTests.CalibrationTests testTrainingRejectsScreensThatLookAlike]' passed (0.001 seconds).
+Test Suite 'CalibrationTests' passed at 2026-12-10 19:32:45.831.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'CursorMemoryTests' started at 2026-12-10 19:32:45.831.
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testAnEdgePositionIsPulledInside]' started.
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testAnEdgePositionIsPulledInside]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testFirstVisitLandsInTheCentre]' started.
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testFirstVisitLandsInTheCentre]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testPositionFollowsAScreenThatMoved]' started.
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testPositionFollowsAScreenThatMoved]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testReturnsToTheLastPositionOnEachScreen]' started.
+Test Case '-[LookLeapCoreTests.CursorMemoryTests testReturnsToTheLastPositionOnEachScreen]' passed (0.000 seconds).
+Test Suite 'CursorMemoryTests' passed at 2026-12-10 19:32:45.832.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'DisplayAndCursorTests' started at 2026-12-10 19:32:45.832.
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testCoordinateConversionForThePrimaryDisplay]' started.
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testCoordinateConversionForThePrimaryDisplay]' passed (0.020 seconds).
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testHandActivityCountersAreReadable]' started.
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testHandActivityCountersAreReadable]' passed (0.001 seconds).
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testMovesTheCursorAndReadsItBack]' started.
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testMovesTheCursorAndReadsItBack]' passed (0.210 seconds).
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testReadsTheDisplayArrangement]' started.
+Test Case '-[LookLeapMacTests.DisplayAndCursorTests testReadsTheDisplayArrangement]' passed (0.001 seconds).
+Test Suite 'DisplayAndCursorTests' passed at 2026-12-10 19:32:46.064.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.231 (0.232) seconds
+Test Suite 'EngineTests' started at 2026-12-10 19:32:46.064.
+Test Case '-[LookLeapCoreTests.EngineTests testAnalysisSpeedsUpWhileALookIsPending]' started.
+Test Case '-[LookLeapCoreTests.EngineTests testAnalysisSpeedsUpWhileALookIsPending]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.EngineTests testJumpsAfterTheDwellAndComesBackToWhereTheCursorWas]' started.
+Test Case '-[LookLeapCoreTests.EngineTests testJumpsAfterTheDwellAndComesBackToWhereTheCursorWas]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.EngineTests testNoCalibrationOrAnotherArrangementAsksForCalibration]' started.
+Test Case '-[LookLeapCoreTests.EngineTests testNoCalibrationOrAnotherArrangementAsksForCalibration]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.EngineTests testNoFaceReportsNoFaceAndSlowsDown]' started.
+Test Case '-[LookLeapCoreTests.EngineTests testNoFaceReportsNoFaceAndSlowsDown]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.EngineTests testOneScreenMeansNothingToDo]' started.
+Test Case '-[LookLeapCoreTests.EngineTests testOneScreenMeansNothingToDo]' passed (0.000 seconds).
+Test Suite 'EngineTests' passed at 2026-12-10 19:32:46.068.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'FaceAnalyzerTests' started at 2026-12-10 19:32:46.068.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testAnalysisIsFastEnough]' started.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testAnalysisIsFastEnough]' passed (1.429 seconds).
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testAnEmptyFrameHasNoFace]' started.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testAnEmptyFrameHasNoFace]' passed (0.045 seconds).
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testFindsTheFaceInEveryFixture]' started.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testFindsTheFaceInEveryFixture]' passed (0.139 seconds).
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testNoseOffsetFollowsTheHeadTurn]' started.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testNoseOffsetFollowsTheHeadTurn]' passed (0.173 seconds).
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testStillImagesCalibrateAndClassify]' started.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testStillImagesCalibrateAndClassify]' passed (0.123 seconds).
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testVisionYawFollowsTheHeadTurn]' started.
+Test Case '-[LookLeapMacTests.FaceAnalyzerTests testVisionYawFollowsTheHeadTurn]' passed (0.166 seconds).
+Test Suite 'FaceAnalyzerTests' passed at 2026-12-10 19:32:48.144.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 2.076 (2.077) seconds
+Test Suite 'FrameGateTests' started at 2026-12-10 19:32:48.144.
+Test Case '-[LookLeapMacTests.FrameGateTests testAnOldReferenceIsNotTrusted]' started.
+Test Case '-[LookLeapMacTests.FrameGateTests testAnOldReferenceIsNotTrusted]' passed (0.003 seconds).
+Test Case '-[LookLeapMacTests.FrameGateTests testAnyRealMovementIsAnalysed]' started.
+Test Case '-[LookLeapMacTests.FrameGateTests testAnyRealMovementIsAnalysed]' passed (0.008 seconds).
+Test Case '-[LookLeapMacTests.FrameGateTests testGridComparison]' started.
+Test Case '-[LookLeapMacTests.FrameGateTests testGridComparison]' passed (0.001 seconds).
+Test Case '-[LookLeapMacTests.FrameGateTests testTheSameSceneIsNotAnalysedTwice]' started.
+Test Case '-[LookLeapMacTests.FrameGateTests testTheSameSceneIsNotAnalysedTwice]' passed (0.491 seconds).
+Test Suite 'FrameGateTests' passed at 2026-12-10 19:32:48.648.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.503 (0.504) seconds
+Test Suite 'GazeModelTests' started at 2026-12-10 19:32:48.648.
+Test Case '-[LookLeapCoreTests.GazeModelTests testAPoseThatComesInStepsIsLeftOut]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testAPoseThatComesInStepsIsLeftOut]' passed (0.022 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testCalibrationLeavesOutEyesThatAreAllNoise]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testCalibrationLeavesOutEyesThatAreAllNoise]' passed (0.022 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testCornersAndEdgesBelongToTheScreen]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testCornersAndEdgesBelongToTheScreen]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testDistanceGrowsWithTheOvershoot]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testDistanceGrowsWithTheOvershoot]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testDotsOnOneLineFallBackToNearestDot]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testDotsOnOneLineFallBackToNearestDot]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testFarFromEveryScreenCountsAsAway]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testFarFromEveryScreenCountsAsAway]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testFeaturesWithoutSignalAreLeftOut]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testFeaturesWithoutSignalAreLeftOut]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testFitNeedsTwoScreens]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testFitNeedsTwoScreens]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testModelSurvivesJSON]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testModelSurvivesJSON]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testOneDotPerScreenFallsBackToNearestDot]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testOneDotPerScreenFallsBackToNearestDot]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testTheBezelIsNobodys]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testTheBezelIsNobodys]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GazeModelTests testTheMiddleOfAScreenIsClearlyThatScreen]' started.
+Test Case '-[LookLeapCoreTests.GazeModelTests testTheMiddleOfAScreenIsClearlyThatScreen]' passed (0.000 seconds).
+Test Suite 'GazeModelTests' passed at 2026-12-10 19:32:48.698.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.048 (0.050) seconds
+Test Suite 'GeometryTests' started at 2026-12-10 19:32:48.698.
+Test Case '-[LookLeapCoreTests.GeometryTests testClampKeepsThePointInside]' started.
+Test Case '-[LookLeapCoreTests.GeometryTests testClampKeepsThePointInside]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GeometryTests testNegativeCoordinatesForAScreenLeftOfThePrimary]' started.
+Test Case '-[LookLeapCoreTests.GeometryTests testNegativeCoordinatesForAScreenLeftOfThePrimary]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GeometryTests testPointInAGapGoesToTheNearestScreen]' started.
+Test Case '-[LookLeapCoreTests.GeometryTests testPointInAGapGoesToTheNearestScreen]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GeometryTests testSharedEdgeBelongsToOneScreen]' started.
+Test Case '-[LookLeapCoreTests.GeometryTests testSharedEdgeBelongsToOneScreen]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.GeometryTests testSignatureIgnoresOrderButNotArrangement]' started.
+Test Case '-[LookLeapCoreTests.GeometryTests testSignatureIgnoresOrderButNotArrangement]' passed (0.000 seconds).
+Test Suite 'GeometryTests' passed at 2026-12-10 19:32:48.700.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'OneEuroFilterTests' started at 2026-12-10 19:32:48.700.
+Test Case '-[LookLeapCoreTests.OneEuroFilterTests testALongGapStartsAfresh]' started.
+Test Case '-[LookLeapCoreTests.OneEuroFilterTests testALongGapStartsAfresh]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.OneEuroFilterTests testSmoothsJitterAndFollowsATurn]' started.
+Test Case '-[LookLeapCoreTests.OneEuroFilterTests testSmoothsJitterAndFollowsATurn]' passed (0.000 seconds).
+Test Suite 'OneEuroFilterTests' passed at 2026-12-10 19:32:48.700.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'PlatformTests' started at 2026-12-10 19:32:48.701.
+Test Case '-[LookLeapMacTests.PlatformTests testAnUpdateMustBeThisAppAtTheClaimedVersion]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testAnUpdateMustBeThisAppAtTheClaimedVersion]' passed (0.004 seconds).
+Test Case '-[LookLeapMacTests.PlatformTests testChecksum]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testChecksum]' passed (0.000 seconds).
+Test Case '-[LookLeapMacTests.PlatformTests testPermissionAndPowerStateCanBeRead]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testPermissionAndPowerStateCanBeRead]' passed (0.105 seconds).
+Test Case '-[LookLeapMacTests.PlatformTests testSelfTestPasses]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testSelfTestPasses]' passed (1.003 seconds).
+Test Case '-[LookLeapMacTests.PlatformTests testSettingsLinksAreWellFormed]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testSettingsLinksAreWellFormed]' passed (0.001 seconds).
+Test Case '-[LookLeapMacTests.PlatformTests testSlowAnalysisMeansFewerFramesNotMoreProcessor]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testSlowAnalysisMeansFewerFramesNotMoreProcessor]' passed (0.000 seconds).
+Test Case '-[LookLeapMacTests.PlatformTests testTheBuiltInSamplePictureCanBeRead]' started.
+Test Case '-[LookLeapMacTests.PlatformTests testTheBuiltInSamplePictureCanBeRead]' passed (0.051 seconds).
+Test Suite 'PlatformTests' passed at 2026-12-10 19:32:49.866.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.164 (1.166) seconds
+Test Suite 'PowerPolicyTests' started at 2026-12-10 19:32:49.866.
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testBatteryPauseIsOptIn]' started.
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testBatteryPauseIsOptIn]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testCalibrationAndPreviewNeedTheCameraEvenWhenSwitchedOff]' started.
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testCalibrationAndPreviewNeedTheCameraEvenWhenSwitchedOff]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testCameraGoesOffWhenTheUserLeavesAndBackOnAtTheFirstKeystroke]' started.
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testCameraGoesOffWhenTheUserLeavesAndBackOnAtTheFirstKeystroke]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testCameraRunsOnlyWhenAJumpIsPossible]' started.
+Test Case '-[LookLeapCoreTests.PowerPolicyTests testCameraRunsOnlyWhenAJumpIsPossible]' passed (0.000 seconds).
+Test Suite 'PowerPolicyTests' passed at 2026-12-10 19:32:49.868.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SettingsTests' started at 2026-12-10 19:32:49.868.
+Test Case '-[LookLeapCoreTests.SettingsTests testBadValuesFallBackToDefaults]' started.
+Test Case '-[LookLeapCoreTests.SettingsTests testBadValuesFallBackToDefaults]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.SettingsTests testMissingAndUnknownKeysFallBackToDefaults]' started.
+Test Case '-[LookLeapCoreTests.SettingsTests testMissingAndUnknownKeysFallBackToDefaults]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.SettingsTests testTypingGraceFollowsWindowFocus]' started.
+Test Case '-[LookLeapCoreTests.SettingsTests testTypingGraceFollowsWindowFocus]' passed (0.000 seconds).
+Test Suite 'SettingsTests' passed at 2026-12-10 19:32:49.870.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'SimulationTests' started at 2026-12-10 19:32:49.870.
+Test Case '-[LookLeapCoreTests.SimulationTests testCameraOffCentre]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testCameraOffCentre]' passed (0.269 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testDifferentSeedsAgree]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testDifferentSeedsAgree]' passed (0.667 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testLaptopBelowMonitor]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testLaptopBelowMonitor]' passed (0.259 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testNoisyEyesBehindGlasses]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testNoisyEyesBehindGlasses]' passed (0.252 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testOneFrameInFiveLost]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testOneFrameInFiveLost]' passed (0.242 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testPersonWhoMovesMostlyTheirEyes]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testPersonWhoMovesMostlyTheirEyes]' passed (0.273 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testPoseInCoarseSteps]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testPoseInCoarseSteps]' passed (0.336 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testRelaxedSettingIsSlowerButNotWorse]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testRelaxedSettingIsSlowerButNotWorse]' passed (0.165 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testThreeScreens]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testThreeScreens]' passed (0.391 seconds).
+Test Case '-[LookLeapCoreTests.SimulationTests testTwoSideBySide]' started.
+Test Case '-[LookLeapCoreTests.SimulationTests testTwoSideBySide]' passed (0.255 seconds).
+Test Suite 'SimulationTests' passed at 2026-12-10 19:32:52.980.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 3.109 (3.110) seconds
+Test Suite 'StateFileTests' started at 2026-12-10 19:32:52.980.
+Test Case '-[LookLeapCoreTests.StateFileTests testADamagedFileGivesDefaults]' started.
+Test Case '-[LookLeapCoreTests.StateFileTests testADamagedFileGivesDefaults]' passed (0.002 seconds).
+Test Case '-[LookLeapCoreTests.StateFileTests testRoundTrip]' started.
+Test Case '-[LookLeapCoreTests.StateFileTests testRoundTrip]' passed (0.004 seconds).
+Test Suite 'StateFileTests' passed at 2026-12-10 19:32:52.986.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'SwitchDeciderTests' started at 2026-12-10 19:32:52.986.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testABlinkDoesNotRestartTheDwell]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testABlinkDoesNotRestartTheDwell]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testALongGapForgetsTheLook]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testALongGapForgetsTheLook]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testALookMustLastTheDwell]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testALookMustLastTheDwell]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testAShortGlanceDoesNothing]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testAShortGlanceDoesNothing]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testCarryingOnToAThirdScreenIsNotDelayed]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testCarryingOnToAThirdScreenIsNotDelayed]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testChangingTargetRestartsTheDwell]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testChangingTargetRestartsTheDwell]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testCooldownStopsPingPong]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testCooldownStopsPingPong]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testLookingAwayNeverJumps]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testLookingAwayNeverJumps]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testNoJumpDuringADrag]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testNoJumpDuringADrag]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testOffScreenFramesNeverSupportAJump]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testOffScreenFramesNeverSupportAJump]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testTheBezelIsIgnored]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testTheBezelIsIgnored]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testTheMouseAlwaysWins]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testTheMouseAlwaysWins]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testTypingGraceOnlyWhenAskedFor]' started.
+Test Case '-[LookLeapCoreTests.SwitchDeciderTests testTypingGraceOnlyWhenAskedFor]' passed (0.000 seconds).
+Test Suite 'SwitchDeciderTests' passed at 2026-12-10 19:32:52.990.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'UpdateTests' started at 2026-12-10 19:32:52.990.
+Test Case '-[LookLeapCoreTests.UpdateTests testChecksAtMostOnceADay]' started.
+Test Case '-[LookLeapCoreTests.UpdateTests testChecksAtMostOnceADay]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.UpdateTests testChecksumFile]' started.
+Test Case '-[LookLeapCoreTests.UpdateTests testChecksumFile]' passed (0.000 seconds).
+Test Case '-[LookLeapCoreTests.UpdateTests testIgnoresDraftsPrereleasesAndForeignDownloads]' started.
+Test Case '-[LookLeapCoreTests.UpdateTests testIgnoresDraftsPrereleasesAndForeignDownloads]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.UpdateTests testOnlyThisRepositorysReleaseDownloadsAreTrusted]' started.
+Test Case '-[LookLeapCoreTests.UpdateTests testOnlyThisRepositorysReleaseDownloadsAreTrusted]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.UpdateTests testReadsALatestReleaseAnswer]' started.
+Test Case '-[LookLeapCoreTests.UpdateTests testReadsALatestReleaseAnswer]' passed (0.001 seconds).
+Test Case '-[LookLeapCoreTests.UpdateTests testVersionsParseAndCompare]' started.
+Test Case '-[LookLeapCoreTests.UpdateTests testVersionsParseAndCompare]' passed (0.000 seconds).
+Test Suite 'UpdateTests' passed at 2026-12-10 19:32:52.994.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'VisionCostTests' started at 2026-12-10 19:32:52.994.
+Test Case '-[LookLeapMacTests.VisionCostTests testWhereTheTimeOfOneFrameGoes]' started.
+2026-12-10 19:32:53.553 xctest[1510:8677] FBBA: creating VNFaceBBoxAligner from VNFaceDetectorRevision2: VNFaceDetectorRevision2
+Test Case '-[LookLeapMacTests.VisionCostTests testWhereTheTimeOfOneFrameGoes]' passed (1.020 seconds).
+Test Suite 'VisionCostTests' passed at 2026-12-10 19:32:54.014.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.020 (1.020) seconds
+Test Suite 'LookLeapPackageTests.xctest' passed at 2026-12-10 19:32:54.014.
+	 Executed 94 tests, with 0 failures (0 unexpected) in 8.174 (8.189) seconds
+Test Suite 'All tests' passed at 2026-12-10 19:32:54.014.
+	 Executed 94 tests, with 0 failures (0 unexpected) in 8.174 (8.193) seconds
+CURSOR sent=ScreenPoint(x: 392.0, y: 304.0) landed=ScreenPoint(x: 392.0, y: 304.0)
+CURSOR sent=ScreenPoint(x: 662.0, y: 444.0) landed=ScreenPoint(x: 662.0, y: 444.0)
+DISPLAY Apple Virtual ScreenRect(x: 0.0, y: 0.0, width: 1024.0, height: 768.0) main=true id=EEBC8EBB-1747-4179-8CB3-7038F756154C
+VISION milliseconds per frame=53.13
+VISION face-image-left yaw=-0.743 pitch=+0.152 noseX=-0.217 noseY=-0.731 eyeX=-0.068 eyeY=+0.065 quality=0.74 faces=1
+VISION face-centre yaw=-0.000 pitch=+0.187 noseX=+0.007 noseY=-0.647 eyeX=+0.036 eyeY=+0.056 quality=0.85 faces=1
+VISION face-image-right yaw=+0.679 pitch=+0.052 noseX=+0.226 noseY=-0.808 eyeX=+0.080 eyeY=+0.096 quality=0.79 faces=1
+VISION face-image-left yaw=-0.743 pitch=+0.152 noseX=-0.217 noseY=-0.731 eyeX=-0.068 eyeY=+0.065 quality=0.74 faces=1
+VISION face-centre yaw=-0.000 pitch=+0.187 noseX=+0.007 noseY=-0.647 eyeX=+0.036 eyeY=+0.056 quality=0.85 faces=1
+VISION face-image-right yaw=+0.679 pitch=+0.052 noseX=+0.226 noseY=-0.808 eyeX=+0.080 eyeY=+0.096 quality=0.79 faces=1
+VISION face-image-left yaw=-0.743 pitch=+0.152 noseX=-0.217 noseY=-0.731 eyeX=-0.068 eyeY=+0.065 quality=0.74 faces=1
+VISION face-image-right yaw=+0.679 pitch=+0.052 noseX=+0.226 noseY=-0.808 eyeX=+0.080 eyeY=+0.096 quality=0.79 faces=1
+VISION model features=[0, 1, 2, 3] set=head
+VISION face-image-left yaw=-0.743 pitch=+0.152 noseX=-0.217 noseY=-0.731 eyeX=-0.068 eyeY=+0.065 quality=0.74 faces=1
+VISION face-centre yaw=-0.000 pitch=+0.187 noseX=+0.007 noseY=-0.647 eyeX=+0.036 eyeY=+0.056 quality=0.85 faces=1
+VISION face-image-right yaw=+0.679 pitch=+0.052 noseX=+0.226 noseY=-0.808 eyeX=+0.080 eyeY=+0.096 quality=0.79 faces=1
+PLATFORM camera=notAsked accessibility=true battery=false lowPower=false
+PLATFORM cameras=[]
+{
+  "cameraPermission" : "notAsked",
+  "cameras" : [
+
+  ],
+  "cursorLandedWithinPoints" : 0,
+  "cursorMoveMicroseconds" : 238.75,
+  "failures" : [
+
+  ],
+  "macOS" : "Version 26.7.2 (Build 25G332)",
+  "onBattery" : false,
+  "restingAnalysesPerSecondOnThisMac" : 3.8999999999999999,
+  "screens" : [
+    "Apple Virtual: 1024x768 at 0,0"
+  ],
+  "stateFile" : "\/Users\/runner\/Library\/Application Support\/LookLeap\/state.json",
+  "version" : "16.0.0",
+  "visionMillisecondsPerFrame" : 51.5,
+  "visionSampleFaceYawDegrees" : -0,
+  "windowControlPermission" : true
+}
+SIM camera_off_centre grade=excellent set=head followed=129/129 (100.0%) stray/h=0.0 transit=0 glanceJumps=0 p50=385ms p95=599ms
+SIM three_screens_seed1 grade=excellent set=head followed=75/77 (97.4%) stray/h=0.0 transit=5 glanceJumps=0 p50=429ms p95=622ms
+SIM three_screens_seed2 grade=excellent set=head followed=75/77 (97.4%) stray/h=0.0 transit=7 glanceJumps=0 p50=399ms p95=688ms
+SIM three_screens_seed3 grade=excellent set=head followed=69/71 (97.2%) stray/h=0.0 transit=3 glanceJumps=0 p50=441ms p95=966ms
+SIM laptop_below_monitor grade=excellent set=head followed=129/129 (100.0%) stray/h=0.0 transit=1 glanceJumps=0 p50=436ms p95=668ms
+SIM glasses_noisy_eyes grade=excellent set=head followed=127/128 (99.2%) stray/h=0.0 transit=0 glanceJumps=0 p50=390ms p95=653ms
+SIM frames_lost_20pct grade=excellent set=head followed=129/130 (99.2%) stray/h=0.0 transit=1 glanceJumps=0 p50=426ms p95=784ms
+SIM eyes_do_most grade=excellent set=head followed=123/128 (96.1%) stray/h=0.0 transit=0 glanceJumps=0 p50=407ms p95=1109ms
+SIM pose_in_steps grade=excellent set=head followed=126/129 (97.7%) stray/h=12.0 transit=7 glanceJumps=0 p50=452ms p95=970ms
+SIM relaxed_setting grade=excellent set=head followed=125/127 (98.4%) stray/h=0.0 transit=0 glanceJumps=0 p50=769ms p95=1043ms
+SIM three_screens grade=excellent set=head followed=126/129 (97.7%) stray/h=0.0 transit=6 glanceJumps=0 p50=437ms p95=791ms
+SIM two_side_by_side grade=excellent set=head followed=127/128 (99.2%) stray/h=0.0 transit=0 glanceJumps=0 p50=390ms p95=653ms
+COST find-face=39.1ms landmarks-given-face=11.2ms landmarks-alone=41.3ms
+COST angles find-face: yaw=-0.743 pitch=+0.152
+COST angles landmarks-given-face: yaw=-0.743 pitch=+0.152
+COST angles landmarks-alone: yaw=-0.785 pitch=nil  revision=3
+COST find-face revision=3 supported=[1, 2, 3]
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
