@@ -175,7 +175,8 @@ public final class AppCoordinator: NSObject {
                 self.lastFaceTime = AppInfo.now
                 self.engine.reset()
                 self.camera.setAnalysisInterval(
-                    self.calibration != nil ? LookLeapEngine.activeInterval : self.engine.idleInterval
+                    self.calibration != nil ? LookLeapEngine.activeInterval : self.engine.idleInterval,
+                    urgent: self.calibration != nil
                 )
             case .failure(let failure):
                 self.cameraError = failure.description
@@ -194,7 +195,7 @@ public final class AppCoordinator: NSObject {
         if let calibration = calibration {
             calibration.handle(sample: sample)
             camera.setStillFrameReuse(false)
-            camera.setAnalysisInterval(LookLeapEngine.activeInterval)
+            camera.setAnalysisInterval(LookLeapEngine.activeInterval, urgent: true)
             updatePreview(time)
             return
         }
@@ -225,7 +226,7 @@ public final class AppCoordinator: NSObject {
                 if settings.focusWindowAfterJump { WindowFocus.focusWindow(at: jump.point) }
             }
         }
-        camera.setAnalysisInterval(output.nextInterval)
+        camera.setAnalysisInterval(output.nextInterval, urgent: output.pendingScreen != nil)
         // While the user rests on the cursor's own display (or is away), a
         // frame in which nothing moved does not need analysing again.
         let resting = output.jump == nil && output.pendingScreen == nil
@@ -362,6 +363,7 @@ public final class AppCoordinator: NSObject {
         let counts = camera.frameCounts
         lines.append("Camera: \(cameraName)   \(frameTimes.count / 2) readings/s")
         lines.append("Frames analysed: \(counts.analysed)   answered without analysis (nothing moved): \(counts.reused)")
+        lines.append(String(format: "One analysis takes %.0f ms on this Mac", camera.analysisMilliseconds))
         if let s = lastSample {
             let degrees = 180 / Double.pi
             lines.append(String(

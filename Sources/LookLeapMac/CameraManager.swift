@@ -43,6 +43,16 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
     private var interval: TimeInterval = 0.1
     private var nextAnalysis: TimeInterval = 0
     private var gateEnabled = false
+    private var urgent = false
+    /// Smoothed time one face analysis takes on this Mac, in seconds.
+    private var analysisCost: TimeInterval = 0
+
+    /// The largest share of one processor core that face analysis may use:
+    /// a fifth while the user rests on a display, half for the fraction of a
+    /// second in which a look is being confirmed. On a slow Mac this makes
+    /// LookLeap analyse fewer frames rather than use more power.
+    static let restingDuty = 0.2
+    static let urgentDuty = 0.5
     // Touched only on the video queue.
     private var lastSample: FaceSample?
     private var analysed = 0
@@ -117,13 +127,32 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
 
     // MARK: Running
 
-    /// Sets how often a frame is analysed. Frames in between are dropped unread.
-    public func setAnalysisInterval(_ seconds: TimeInterval) {
+    /// Sets how often a frame is analysed. Frames in between are dropped
+    /// unread. `urgent` is true while a look is being confirmed or a
+    /// calibration dot is being measured.
+    public func setAnalysisInterval(_ seconds: TimeInterval, urgent: Bool = false) {
         lock.lock()
         interval = max(seconds, 1.0 / 30.0)
+        self.urgent = urgent
         // A shorter interval takes effect at once.
-        nextAnalysis = min(nextAnalysis, AppInfo.now + interval)
+        nextAnalysis = min(nextAnalysis, AppInfo.now + CameraManager.spacing(
+            interval: interval, cost: analysisCost, urgent: urgent
+        ))
         lock.unlock()
+    }
+
+    /// The time from one analysis to the next: the wanted interval, stretched
+    /// when analysis is so slow that the wanted rate would exceed its share
+    /// of the processor.
+    static func spacing(interval: TimeInterval, cost: TimeInterval, urgent: Bool) -> TimeInterval {
+        max(interval * 0.9, cost / (urgent ? urgentDuty : restingDuty))
+    }
+
+    /// How long one face analysis takes on this Mac, in milliseconds (0 until measured).
+    public var analysisMilliseconds: Double {
+        lock.lock()
+        defer { lock.unlock() }
+        return analysisCost * 1000
     }
 
     /// Lets the camera skip face analysis for frames in which nothing moved,
@@ -217,6 +246,7 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         nextAnalysis = 0
         analysed = 0
         reused = 0
+        analysisCost = 0
         lock.unlock()
         videoQueue.async { [weak self] in
             self?.gate.reset()
@@ -252,7 +282,9 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         let now = AppInfo.now
         lock.lock()
         let due = now >= nextAnalysis
-        if due { nextAnalysis = now + interval * 0.9 }
+        if due {
+            nextAnalysis = now + CameraManager.spacing(interval: interval, cost: analysisCost, urgent: urgent)
+        }
         let mayReuse = gateEnabled
         lock.unlock()
         guard due, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
@@ -269,10 +301,12 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
             lock.unlock()
         } else {
             sample = analyzer.analyze(pixelBuffer: pixelBuffer, time: now)
+            let took = AppInfo.now - now
             lastSample = sample
             gate.remember(pixelBuffer, faceBox: analyzer.lastFaceBox, at: now)
             lock.lock()
             analysed += 1
+            analysisCost = analysisCost == 0 ? took : 0.8 * analysisCost + 0.2 * took
             lock.unlock()
         }
         DispatchQueue.main.async { [weak self] in

@@ -338,6 +338,18 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(SelfTest.run(), 0)
     }
 
+    func testSlowAnalysisMeansFewerFramesNotMoreProcessor() {
+        // Fast Mac: 10 ms a frame. The wanted rate stands.
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0.010, urgent: false), 0.09, accuracy: 1e-9)
+        XCTAssertEqual(CameraManager.spacing(interval: 0.05, cost: 0.010, urgent: true), 0.045, accuracy: 1e-9)
+        // Slow Mac: 80 ms a frame. At rest no more than a fifth of a core, so 0.4 s apart.
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0.080, urgent: false), 0.4, accuracy: 1e-9)
+        // While a look is being confirmed, up to half a core, so 0.16 s apart.
+        XCTAssertEqual(CameraManager.spacing(interval: 0.05, cost: 0.080, urgent: true), 0.16, accuracy: 1e-9)
+        // Before anything was measured the wanted rate stands.
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0, urgent: false), 0.09, accuracy: 1e-9)
+    }
+
     func testTheBuiltInSamplePictureCanBeRead() throws {
         let image = try XCTUnwrap(SampleFace.image())
         XCTAssertEqual(image.width, 320)

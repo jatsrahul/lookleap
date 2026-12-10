@@ -66,9 +66,10 @@ public enum SelfTest {
                 for _ in 0..<runs { _ = analyzer.analyze(cgImage: face, time: 0) }
                 let each = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000 / Double(runs)
                 report["visionMillisecondsPerFrame"] = (each * 10).rounded() / 10
-                // What that costs at the resting rate of 10 frames a second,
-                // before frames in which nothing moved are skipped.
-                report["visionPercentOfOneCoreAt10PerSecond"] = (each * 10 / 10).rounded()
+                // The resting rate this Mac will be held to, so that analysis
+                // never takes more than a fifth of one processor core.
+                let spacing = CameraManager.spacing(interval: 0.1, cost: each / 1000, urgent: false)
+                report["restingAnalysesPerSecondOnThisMac"] = ((1 / spacing) * 10).rounded() / 10
             } else {
                 failures.append("no face was found in the sample picture")
             }
