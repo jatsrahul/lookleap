@@ -5,8 +5,9 @@ import LookLeapCore
 import Vision
 
 /// Turns one camera frame into the six measurements the engine works with,
-/// using Apple's on-device Vision framework. Nothing is stored and nothing
-/// leaves the process: a frame is analysed and dropped.
+/// and a seventh number that says how open the eyes are, using Apple's
+/// on-device Vision framework. Nothing is stored and nothing leaves the
+/// process: a frame is analysed and dropped.
 public final class FaceAnalyzer {
     private let rectangles = VNDetectFaceRectanglesRequest()
     private let landmarks = VNDetectFaceLandmarksRequest()
@@ -119,13 +120,23 @@ public final class FaceAnalyzer {
             eyeY = offsets.map { $0.1 }.reduce(0, +) / Double(offsets.count)
         }
 
+        // How open the eyes are, from the same two outlines. It is worked out
+        // apart from the six measurements and changes none of them. The
+        // points are in pixels, so across and down are in the same unit
+        // whatever the shape of the picture.
+        let openness = EyeOpenness.average(
+            left: leftEye.map { EyeOpenness.Point(x: Double($0.x), y: Double($0.y)) },
+            right: rightEye.map { EyeOpenness.Point(x: Double($0.x), y: Double($0.y)) }
+        )
+
         let yaw = (largest.yaw ?? detailed.yaw)?.doubleValue ?? 0
         let pitch = (largest.pitch ?? detailed.pitch)?.doubleValue ?? 0
         let sample = FaceSample(
             time: time,
             features: [yaw, pitch, noseX, noseY, eyeX, eyeY],
             quality: Double(largest.confidence),
-            faceCount: faces.count
+            faceCount: faces.count,
+            eyeOpenness: openness
         )
         return sample.isFinite ? sample : nil
     }

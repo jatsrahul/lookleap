@@ -16,6 +16,8 @@ import LookLeapMac
 //   LookLeap --autotest <folder>     run the whole user journey by itself, write pictures and
 //                                    a report to the folder, exit 0 (passed), 1 (failed) or
 //                                    2 (took too long); needs the two switches above
+//   LookLeap --blink-clips <folder>  where the blink footage for the journey's second part is
+//                                    (without it: the folder "blink" beside the clips folder)
 
 let arguments = CommandLine.arguments
 if arguments.contains("--version") {

@@ -199,7 +199,13 @@ public struct CalibrationProfile: Codable, Equatable, Sendable {
     public var createdAt: Date
     public var model: GazeModel
     public var quality: CalibrationQuality
-    /// PROTOTYPE
+    /// What the engine has learned from the mouse since this calibration was
+    /// made (see `LookLeapEngine`): by how much the camera's measurements
+    /// have moved, one value per `GazeFeature`, because the user now sits
+    /// differently. The engine takes it off the measurements before it asks
+    /// the model which display they belong to. Nil when nothing was learned,
+    /// which is how every calibration starts, and the key is then left out of
+    /// the file: profiles saved before this existed read as nil.
     public var learnedShift: [Double]?
 
     public init(

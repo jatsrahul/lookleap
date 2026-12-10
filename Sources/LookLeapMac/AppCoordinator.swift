@@ -8,14 +8,18 @@ import LookLeapCore
 public final class AppCoordinator: NSObject {
     private let stateFile: StateFile
     private var stored: StoredState
-    private var engine: LookLeapEngine
+    /// The engine with the "Assist" features around it. With every one of
+    /// their switches off it answers exactly as the engine alone does.
+    private var assistant: LookLeapAssistant
     private var layout: ScreenLayout
 
     private let camera = CameraManager()
     private let sessionMonitor = SessionMonitor()
-    private let highlight = JumpHighlight()
+    /// Moves the cursor, scrolls and shows the ring and the scroll indicator.
+    private let actions = AssistActions()
     private let preview = LivePreviewWindow()
-    private let hotKey = HotKey()
+    private let hotKey = HotKey(.toggle)
+    private let sendWindowHotKey = HotKey(.sendWindow)
     public let updater = Updater()
     private var menu: StatusMenuController?
     private var calibration: CalibrationController?
@@ -31,13 +35,20 @@ public final class AppCoordinator: NSObject {
     private var cameraOff: CameraOffReason? = .switchedOff
     private var cameraError: String?
     private var lastFaceTime: TimeInterval = AppInfo.now
-    private var lastWarp: TimeInterval = -Double.infinity
-    private var lastOutput: EngineOutput?
+    private var lastOutput: AssistOutput?
+    /// The time of the frame `lastOutput` belongs to.
+    private var lastOutputTime: TimeInterval = -Double.infinity
     private var lastSample: FaceSample?
     private var lastPreviewUpdate: TimeInterval = 0
     private var frameTimes: [TimeInterval] = []
     public private(set) var jumpCount = 0
     public private(set) var hotKeyRegistered = false
+    /// False while "send window" is switched on and its shortcut could not
+    /// be had (another app owns it).
+    public private(set) var sendWindowRegistered = false
+    /// "Send window" acts on an output no older than this; an older one says
+    /// nothing about where the user faces now.
+    static let outputFreshness: TimeInterval = 1.5
     /// The engine has learned something that is not on disk yet.
     private var unsavedLearning = false
     private var lastStateWrite: TimeInterval = -Double.infinity
@@ -49,7 +60,7 @@ public final class AppCoordinator: NSObject {
         // starts from nothing and never touches the user's settings.
         stateFile = StateFile(url: TestMode.stateFileURL ?? AppInfo.stateFileURL)
         stored = stateFile.load()
-        engine = LookLeapEngine(settings: stored.settings)
+        assistant = LookLeapAssistant(settings: stored.settings)
         layout = ScreenProvider.currentLayout()
         super.init()
     }
@@ -110,12 +121,12 @@ public final class AppCoordinator: NSObject {
 
     public var settings: LookLeapSettings { stored.settings }
     public var screens: [ScreenInfo] { layout.screens }
-    public var currentProfile: CalibrationProfile? { engine.profile }
+    public var currentProfile: CalibrationProfile? { assistant.engine.profile }
     public var isCalibrating: Bool { calibration != nil }
 
     public func updateSettings(_ change: (inout LookLeapSettings) -> Void) {
         change(&stored.settings)
-        engine.update(settings: stored.settings)
+        assistant.update(settings: stored.settings)
         save()
         applyHotKey()
         refreshProfile()
@@ -149,6 +160,13 @@ public final class AppCoordinator: NSObject {
             hotKey.unregister()
             hotKeyRegistered = false
         }
+        // The second shortcut exists only while its switch is on.
+        if settings.sendWindowHotkey {
+            sendWindowRegistered = sendWindowHotKey.register { [weak self] in self?.sendWindowToFacedDisplay() }
+        } else {
+            sendWindowHotKey.unregister()
+            sendWindowRegistered = false
+        }
     }
 
     /// The camera the settings point at, if it is connected. Recorded
@@ -164,14 +182,14 @@ public final class AppCoordinator: NSObject {
     }
 
     /// The engine's running totals: how many jumps, and what became of them.
-    public var jumpStats: JumpStats { engine.stats }
+    public var jumpStats: JumpStats { assistant.stats }
 
     /// Picks the calibration that belongs to the current displays and camera.
     private func refreshProfile() {
         let profile = resolvedCameraID.flatMap {
             stored.profile(layoutSignature: layout.signature, cameraID: $0)
         }
-        if profile != engine.profile { engine.update(profile: profile) }
+        if profile != assistant.engine.profile { assistant.update(profile: profile) }
     }
 
     private func screensChanged() {
@@ -184,7 +202,7 @@ public final class AppCoordinator: NSObject {
         // The dots on screen no longer match the displays.
         calibration?.cancel()
         refreshProfile()
-        engine.reset()
+        assistant.reset()
         reconsider()
     }
 
@@ -193,7 +211,7 @@ public final class AppCoordinator: NSObject {
     public func toggle() {
         let turningOn = !settings.enabled
         updateSettings { $0.enabled = turningOn }
-        if turningOn, engine.profile == nil, layout.screens.count >= 2 {
+        if turningOn, assistant.engine.profile == nil, layout.screens.count >= 2 {
             startCalibration()
         }
     }
@@ -206,7 +224,7 @@ public final class AppCoordinator: NSObject {
         var inputs = PowerInputs(
             enabled: settings.enabled,
             screenCount: layout.screens.count,
-            calibrated: engine.profile != nil,
+            calibrated: assistant.engine.profile != nil,
             sessionActive: sessionMonitor.isActive,
             needsLiveVideo: calibration != nil || preview.isVisible,
             onBattery: PowerMonitor.onBattery,
@@ -223,12 +241,14 @@ public final class AppCoordinator: NSObject {
             inputs.onBattery = false
             inputs.secondsSinceInput = 0
         }
-        engine.lowPower = PowerMonitor.lowPowerMode
+        assistant.lowPower = PowerMonitor.lowPowerMode
         switch PowerPolicy.decide(inputs) {
         case .off(let reason):
             cameraOff = reason
             if camera.isRunning { stopCamera() }
             lastOutput = nil
+            // Nothing is being watched, so nothing scrolls.
+            actions.stopScrolling()
         case .on:
             cameraOff = nil
             guard cameraPermission == .granted, let id = resolvedCameraID else {
@@ -269,9 +289,9 @@ public final class AppCoordinator: NSObject {
         cameraError = nil
         // A fresh minute before "nobody there" can switch it off again.
         lastFaceTime = AppInfo.now
-        engine.reset()
+        assistant.reset()
         camera.setAnalysisInterval(
-            calibration != nil ? LookLeapEngine.activeInterval : engine.idleInterval,
+            calibration != nil ? LookLeapEngine.activeInterval : assistant.engine.idleInterval,
             urgent: calibration != nil
         )
     }
@@ -298,6 +318,8 @@ public final class AppCoordinator: NSObject {
 
         if let calibration = calibration {
             calibration.handle(sample: sample)
+            actions.stopScrolling()
+            camera.setFullFrameRate(false)
             camera.setStillFrameReuse(false)
             camera.setAnalysisInterval(LookLeapEngine.activeInterval, urgent: true)
             updatePreview(time)
@@ -305,33 +327,27 @@ public final class AppCoordinator: NSObject {
         }
         guard settings.enabled else {
             // Only the live preview is open.
+            actions.stopScrolling()
+            camera.setFullFrameRate(false)
             camera.setStillFrameReuse(false)
             camera.setAnalysisInterval(1.0 / 10.0)
             updatePreview(time)
             return
         }
 
-        var activity = CursorController.activity()
-        // If the last "mouse moved" the system saw is our own jump, the hand
-        // has not touched the mouse.
-        let sinceWarp = time - lastWarp
-        if sinceWarp < 2, abs(activity.secondsSinceMouseMove - sinceWarp) < 0.12 {
-            activity.secondsSinceMouseMove = .infinity
-        }
+        // What the hands are doing, without the app's own doing: its jumps
+        // and, in scroll mode, the scroll events it posts itself.
         let environment = EngineContext(
-            layout: layout, cursor: CursorController.location(), activity: activity
+            layout: layout, cursor: CursorController.location(), activity: actions.handActivity(at: time)
         )
-        let output = engine.step(sample: sample, now: time, environment: environment)
-        if let jump = output.jump {
-            if CursorController.warp(to: jump.point) {
-                lastWarp = AppInfo.now
-                jumpCount += 1
-                if settings.showJumpHighlight { highlight.flash(at: jump.point) }
-                if settings.focusWindowAfterJump { WindowFocus.focusWindow(at: jump.point) }
-            }
+        let output = assistant.step(sample: sample, now: time, environment: environment)
+        let done = actions.apply(output, settings: settings, layout: layout)
+        if done.jumped { jumpCount += 1 }
+        if let jump = output.engine.jump {
             autotest?.noteJump(toScreenID: jump.screenID, sentTo: jump.point)
         }
-        if let learned = output.learnedProfile {
+        autotest?.noteStep(output, done: done)
+        if let learned = output.engine.learnedProfile {
             // The engine has refined the calibration from the user's own use
             // of the mouse. Keep it where the next start will find it; it is
             // the same profile the engine now works with.
@@ -339,16 +355,33 @@ public final class AppCoordinator: NSObject {
             unsavedLearning = true
             saveLearningIfDue()
         }
-        camera.setAnalysisInterval(output.nextInterval, urgent: output.pendingScreen != nil)
+
+        // While blinks have to be seen, every picture counts: the camera
+        // runs at its full rate and every one of its pictures is analysed.
+        // (The engine asks for twenty a second, but taking fewer than all of
+        // a camera's thirty means every second one, which is fifteen.) That
+        // costs more than a fifth of a processor core on an ordinary Mac, so
+        // the larger share is allowed that a look being confirmed gets.
+        let watchingBlinks = !output.allowStillFrameReuse
+        camera.setFullFrameRate(watchingBlinks)
+        camera.setAnalysisInterval(
+            watchingBlinks ? min(output.nextInterval, CameraManager.everyFrameInterval) : output.nextInterval,
+            urgent: output.engine.pendingScreen != nil || watchingBlinks
+        )
         // While the user rests on the cursor's own display (or is away), a
-        // frame in which nothing moved does not need analysing again.
-        let resting = output.jump == nil && output.pendingScreen == nil
-            && (output.hold == .alreadyThere || output.hold == .noFace || output.hold == .lookingAway)
-        camera.setStillFrameReuse(resting && !preview.isVisible)
-        let statusChanged = output.status != lastOutput?.status
+        // frame in which nothing moved does not need analysing again. Not so
+        // while blinks are watched: two frames may differ in nothing but the
+        // eyelids.
+        let resting = output.engine.jump == nil && output.engine.pendingScreen == nil
+            && (output.engine.hold == .alreadyThere || output.engine.hold == .noFace
+                || output.engine.hold == .lookingAway)
+        camera.setStillFrameReuse(resting && !preview.isVisible && output.allowStillFrameReuse)
+        let statusChanged = output.engine.status != lastOutput?.engine.status
+            || output.scrolling != (lastOutput?.scrolling ?? false)
         lastOutput = output
+        lastOutputTime = time
         // A jump changes the totals in the panel's footer.
-        if statusChanged || output.jump != nil { menu?.refresh() }
+        if statusChanged || output.engine.jump != nil { menu?.refresh() }
         updatePreview(time)
     }
 
@@ -381,7 +414,12 @@ public final class AppCoordinator: NSObject {
                 self.alert("No camera found", "Connect a camera, or pick one under Camera in LookLeap's panel (the eye in the menu bar).")
                 return
             }
-            let controller = CalibrationController(layout: self.layout, cameraID: cameraID)
+            // Nine dots per display when a feature has to know where on a
+            // display the user looks, five otherwise.
+            let controller = CalibrationController(
+                layout: self.layout, cameraID: cameraID,
+                detail: CalibrationController.detail(for: self.settings)
+            )
             controller.onFinish = { [weak self] profile in
                 guard let self = self else { return }
                 self.calibration = nil
@@ -390,7 +428,7 @@ public final class AppCoordinator: NSObject {
                     self.save()
                 }
                 self.refreshProfile()
-                self.engine.reset()
+                self.assistant.reset()
                 self.reconsider()
             }
             self.calibration = controller
@@ -443,6 +481,18 @@ public final class AppCoordinator: NSObject {
     public func fixAccessibility() {
         PermissionCenter.promptAccessibility()
         PermissionCenter.openSettings(PermissionCenter.windowControlSettingsURLs)
+    }
+
+    /// Asks for the "Window control" permission when a feature that needs it
+    /// has just been switched on and it is missing. It is never asked for
+    /// otherwise.
+    private func askForWindowControlIfMissing() {
+        guard !PermissionCenter.accessibilityGranted else { return }
+        // An automated run has nobody to answer the system's question, and
+        // must not leave System Settings open on the build machine. The
+        // panel's amber line still says what is missing.
+        if autotest != nil { return }
+        fixAccessibility()
     }
 
     public func openCameraSettings() {
@@ -515,14 +565,14 @@ public final class AppCoordinator: NSObject {
         } else {
             lines.append("Face: not found")
         }
-        if let c = lastOutput?.classification {
+        if let c = lastOutput?.engine.classification {
             let name = layout.screen(withID: c.best)?.name ?? c.best
             lines.append(String(
                 format: "Looking at: %@   (distance %.1f, next nearest +%.1f)%@",
                 name, c.bestDistance, c.separation, c.away ? "  AWAY" : (c.onScreen ? "" : "  off-screen")
             ))
         }
-        if let profile = engine.profile {
+        if let profile = assistant.engine.profile {
             lines.append(
                 "Calibration: \(profile.quality.grade.rawValue), "
                     + "\(Int((profile.quality.accuracy * 100).rounded()))%, using \(profile.model.featureSetName)"
@@ -530,8 +580,15 @@ public final class AppCoordinator: NSObject {
         } else {
             lines.append("Calibration: none for this display setup")
         }
-        lines.append("Status: \(statusLine)" + (lastOutput?.hold.map { "  [\($0.rawValue)]" } ?? ""))
+        lines.append("Status: \(statusLine)" + (lastOutput?.engine.hold.map { "  [\($0.rawValue)]" } ?? ""))
         lines.append("Jumps since start: \(jumpCount)")
+        // What the eye features see: where on the display the look falls,
+        // how open the eyes are and, while its switch is on, scroll mode.
+        lines.append(PanelText.previewGaze(lastOutput?.gaze))
+        lines.append(PanelText.previewEyes(lastSample?.eyeOpenness))
+        if settings.blinkScroll {
+            lines.append(PanelText.previewScrollMode(lastOutput?.scrolling ?? false))
+        }
         preview.update(lines: lines)
     }
 
@@ -561,7 +618,8 @@ public final class AppCoordinator: NSObject {
         }
         if resolvedCameraID == nil { return "No camera found" }
         if let error = cameraError { return error }
-        switch lastOutput?.status {
+        if lastOutput?.scrolling == true { return PanelText.scrollingStatus }
+        switch lastOutput?.engine.status {
         case .some(.tracking): return "Following your eyes"
         case .some(.noFace): return "Looking for your face…"
         case .some(.lookingAway): return "You are looking away from the screens"
@@ -653,6 +711,39 @@ public final class AppCoordinator: NSObject {
         if on, !PermissionCenter.accessibilityGranted { fixAccessibility() }
     }
 
+    /// The three-way "Cursor lands" control.
+    public func setLanding(_ target: JumpTarget) {
+        updateSettings { $0.jumpTarget = target }
+    }
+
+    public func setWarpOnTouch(_ on: Bool) {
+        updateSettings { $0.warpOnTouch = on }
+    }
+
+    public func setBlinkScroll(_ on: Bool) {
+        updateSettings { $0.blinkScroll = on }
+        // The system only lets an app with this permission post scroll events.
+        if on { askForWindowControlIfMissing() }
+    }
+
+    public func setSendWindow(_ on: Bool) {
+        updateSettings { $0.sendWindowHotkey = on }
+        // Moving another app's window needs the same permission.
+        if on { askForWindowControlIfMissing() }
+    }
+
+    /// What the second shortcut does: the frontmost app's focused window goes
+    /// to the display the user is facing. When that is not known, or the
+    /// window is there already, nothing happens.
+    public func sendWindowToFacedDisplay() {
+        guard settings.sendWindowHotkey, let output = lastOutput,
+              AppInfo.now - lastOutputTime <= AppCoordinator.outputFreshness,
+              let id = output.facingScreenID ?? output.gaze?.screenID,
+              let target = layout.screen(withID: id)
+        else { return }
+        WindowMover.sendFrontWindow(to: target, in: layout)
+    }
+
     public func setStartAtLogin(_ on: Bool) {
         do {
             try LoginItem.set(on)
@@ -683,6 +774,13 @@ public final class AppCoordinator: NSObject {
     var analysisMilliseconds: Double { camera.analysisMilliseconds }
     var panelView: NSView? { menu?.panelView }
     var previewView: NSView? { preview.isVisible ? preview.contentView : nil }
+    var scrollIndicatorView: NSView? { actions.indicatorView }
+
+    /// The cards the eye features changed, in a window of their own (see
+    /// `StatusMenuController.showEyesCards`).
+    func eyesCardsView() -> NSView? {
+        menu?.showEyesCards()
+    }
 
     /// The panel at its full height in a window of its own (see
     /// `StatusMenuController.showWholePanel`).

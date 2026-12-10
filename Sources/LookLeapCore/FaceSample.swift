@@ -34,13 +34,23 @@ public struct FaceSample: Equatable, Sendable {
     public var quality: Double
     /// Number of faces in the frame. The sample describes the largest one.
     public var faceCount: Int
+    /// How open the eyes are: the height of the eye opening divided by its
+    /// width, averaged over both eyes. Nil when the analyzer cannot tell
+    /// (glare on glasses, an eye out of view). It is not one of the six
+    /// features and plays no part in deciding which display is faced; only
+    /// the blink detection of `LookLeapAssistant` reads it.
+    public var eyeOpenness: Double?
 
-    public init(time: TimeInterval, features: [Double], quality: Double = 1, faceCount: Int = 1) {
+    public init(
+        time: TimeInterval, features: [Double], quality: Double = 1, faceCount: Int = 1,
+        eyeOpenness: Double? = nil
+    ) {
         precondition(features.count == GazeFeature.count, "features must have one value per GazeFeature")
         self.time = time
         self.features = features
         self.quality = quality
         self.faceCount = faceCount
+        self.eyeOpenness = eyeOpenness
     }
 
     public subscript(_ f: GazeFeature) -> Double { features[f.rawValue] }

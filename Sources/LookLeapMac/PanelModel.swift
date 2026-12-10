@@ -11,9 +11,9 @@ struct PanelCamera: Equatable, Identifiable {
 /// Whether LookLeap may control other apps' windows, as the panel shows it.
 enum PanelWindowControl: Equatable {
     case allowed
-    /// Not allowed, and not needed: "bring that window to the front" is off.
+    /// Not allowed, and not needed: every option that uses it is off.
     case notNeeded
-    /// Not allowed although the option that needs it is on.
+    /// Not allowed although an option that needs it is on.
     case needed
 }
 
@@ -43,7 +43,8 @@ struct PanelState: Equatable {
     var sensitivity: Sensitivity = .normal
 
     // Options
-    var returnToLastPosition = true
+    var landing: JumpTarget = .lastPosition
+    var landingCaption = PanelText.landingCaption(.lastPosition)
     var showRing = true
     var ignoreLookingAway = true
     var focusWindow = false
@@ -52,6 +53,16 @@ struct PanelState: Equatable {
     var hotkey = true
     var learnFromMouse = true
     var checkForUpdates = true
+
+    // Eyes (beta)
+    var warpOnTouch = false
+    var blinkScroll = false
+    var sendWindow = false
+    var sendWindowCaption = PanelText.sendWindowCaption(shortcut: HotKey.sendWindowDisplayName, taken: false)
+    /// A switch is on that needs nine dots per display, and the calibration has fewer.
+    var needsFinerCalibration = false
+    /// Scrolling or sending windows is on and the permission for it is missing.
+    var needsWindowControl = false
 
     // Permissions
     var cameraPermission: PermissionState = .notAsked

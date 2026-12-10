@@ -53,11 +53,23 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
     /// LookLeap analyse fewer frames rather than use more power.
     static let restingDuty = 0.2
     static let urgentDuty = 0.5
+    /// The shortest time between two analyses that can be asked for: every
+    /// picture of a camera that delivers thirty a second.
+    public static let everyFrameInterval: TimeInterval = 1.0 / 30.0
     // Touched only on the video queue.
     private var lastSample: FaceSample?
     private var analysed = 0
     private var reused = 0
     private var observers: [NSObjectProtocol] = []
+    /// True while the camera should deliver its full number of pictures a
+    /// second instead of fifteen. Guarded by `lock`.
+    private var wantsFullFrameRate = false
+    // Touched only on the session queue.
+    private var openDevice: AVCaptureDevice?
+    /// The time between two pictures at the camera's own, full rate. Kept
+    /// while the camera is held to fifteen pictures a second, so that the
+    /// full rate can be given back.
+    private var fullRateFrameDuration: CMTime?
 
     public override init() {
         super.init()
@@ -223,6 +235,8 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         activeDeviceID = nil
         sessionQueue.async { [weak self] in
             guard let self = self else { return }
+            self.openDevice = nil
+            self.fullRateFrameDuration = nil
             if self.session.isRunning { self.session.stopRunning() }
             self.session.beginConfiguration()
             for input in self.session.inputs { self.session.removeInput(input) }
@@ -268,7 +282,9 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         }
         session.addOutput(output)
         session.commitConfiguration()
-        lowerFrameRate(of: device)
+        openDevice = device
+        fullRateFrameDuration = nil
+        applyFrameRate()
         lock.lock()
         nextAnalysis = 0
         analysed = 0
@@ -282,9 +298,39 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         return .success(())
     }
 
+    /// Says whether the camera should deliver every picture it can. Watching
+    /// for blinks needs twenty or more analyses a second, which fifteen
+    /// pictures a second cannot give. Off (the state the app starts in), the
+    /// camera is held to fifteen, as it always was.
+    public func setFullFrameRate(_ on: Bool) {
+        lock.lock()
+        let changed = wantsFullFrameRate != on
+        wantsFullFrameRate = on
+        lock.unlock()
+        guard changed else { return }
+        sessionQueue.async { [weak self] in self?.applyFrameRate() }
+    }
+
+    /// Gives the open camera the frame rate that is wanted now. Runs on the
+    /// session queue.
+    private func applyFrameRate() {
+        guard let device = openDevice else { return }
+        lock.lock()
+        let full = wantsFullFrameRate
+        lock.unlock()
+        if full {
+            restoreFrameRate(of: device)
+        } else {
+            lowerFrameRate(of: device)
+        }
+    }
+
     /// Asks the camera for 15 frames a second when it offers that rate.
-    /// Twenty analysed frames a second is the most the engine ever wants.
+    /// That is plenty for following a look from display to display; only
+    /// watching for blinks needs more (see `setFullFrameRate`).
     private func lowerFrameRate(of device: AVCaptureDevice) {
+        // Already held to fifteen.
+        guard fullRateFrameDuration == nil else { return }
         let wanted = 15.0
         let supported = device.activeFormat.videoSupportedFrameRateRanges.contains {
             $0.minFrameRate <= wanted && wanted <= $0.maxFrameRate && $0.minFrameRate < $0.maxFrameRate
@@ -292,12 +338,30 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         guard supported else { return }
         do {
             try device.lockForConfiguration()
+            fullRateFrameDuration = device.activeVideoMinFrameDuration
             let duration = CMTime(value: 1, timescale: 15)
             device.activeVideoMinFrameDuration = duration
             device.activeVideoMaxFrameDuration = duration
             device.unlockForConfiguration()
         } catch {
             // The camera keeps its own rate; frames in between are dropped.
+        }
+    }
+
+    /// Lets the camera run at its own full rate again, the one it had before
+    /// it was held to fifteen, and keeps it there (a camera left to choose
+    /// slows down in dim light, just when blinks are hardest to see). A
+    /// camera that was never held to fifteen already runs at its own rate.
+    private func restoreFrameRate(of device: AVCaptureDevice) {
+        guard let duration = fullRateFrameDuration else { return }
+        do {
+            try device.lockForConfiguration()
+            device.activeVideoMinFrameDuration = duration
+            device.activeVideoMaxFrameDuration = duration
+            device.unlockForConfiguration()
+            fullRateFrameDuration = nil
+        } catch {
+            // The camera stays at fifteen; blinks are then timed less finely.
         }
     }
 

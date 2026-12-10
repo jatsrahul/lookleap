@@ -26,11 +26,14 @@ enum ViewSnapshot {
 ///
 /// In order: open the panel and take its picture; calibrate; play the
 /// scenario's steps in real time and note every cursor jump; open the panel
-/// again; write `report.json` and `summary.txt`; exit with 0 when every
-/// judged step passed, 1 when not, 2 when the run took too long.
+/// again; then the second part, the eye features (`EyesJourney`); write
+/// `report.json` and `summary.txt`; exit with 0 when everything that is
+/// judged passed, 1 when not, 2 when the run took too long.
 final class AutoTest {
-    /// The whole run must be over within this many seconds.
-    static let timeout: TimeInterval = 150
+    /// The whole run must be over within this many seconds. The two parts
+    /// take about two minutes together; the build machine's own watchdog
+    /// steps in at 180.
+    static let timeout: TimeInterval = 165
 
     private enum Stage {
         case settling
@@ -43,6 +46,7 @@ final class AutoTest {
         case playing
         case panelAfter
         case wholePanel
+        case eyes
         case closing
     }
 
@@ -89,6 +93,8 @@ final class AutoTest {
     private var previewOpenedAt: TimeInterval?
     private var previewDone = false
     private var wholePanel: NSView?
+    /// The second part of the journey, once the first has gone through.
+    private var eyes: EyesJourney?
 
     init(app: AppCoordinator, replay: ReplaySource, output: URL) {
         self.app = app
@@ -272,8 +278,24 @@ final class AutoTest {
                 }
                 wholePanel = nil
                 app.closeWholePanel()
-                enter(.closing)
+                // 6. The eye features build on a calibration in use and on
+                //    steps that were played; without those there is nothing
+                //    for them to start from.
+                if calibrationCompleted, !steps.isEmpty, stepsJudged >= steps.count {
+                    eyes = EyesJourney(test: self, app: app, replay: replay)
+                    enter(.eyes)
+                } else {
+                    enter(.closing)
+                }
             }
+
+        case .eyes:
+            guard let eyes = eyes else {
+                enter(.closing)
+                return
+            }
+            eyes.tick(now)
+            if eyes.isFinished { enter(.closing) }
 
         case .closing:
             if elapsed >= 0.3 {
@@ -311,7 +333,7 @@ final class AutoTest {
         }
     }
 
-    private func savePicture(of view: NSView?, as name: String) {
+    func savePicture(of view: NSView?, as name: String) {
         guard let view = view, let data = ViewSnapshot.png(of: view) else {
             problems.append("The picture \(name) could not be taken.")
             return
@@ -366,6 +388,10 @@ final class AutoTest {
 
     /// Called by the coordinator each time the engine moves the cursor.
     func noteJump(toScreenID screenID: String, sentTo point: ScreenPoint) {
+        if stage == .eyes, let eyes = eyes {
+            eyes.noteJump(toScreenID: screenID, sentTo: point)
+            return
+        }
         // The jump belongs to the frame whose reading has just been handled:
         // the oldest one still on its way through.
         guard let index = replay.tagInFlight, index >= 0, index < steps.count else {
@@ -386,6 +412,13 @@ final class AutoTest {
             else { return }
             self.steps[index].jumps[position].landedAt = CursorController.location()
         }
+    }
+
+    /// Called by the coordinator after every step of the assistant, with
+    /// what the step asked for and what was done about it. Only the second
+    /// part of the journey looks at it.
+    func noteStep(_ output: AssistOutput, done: AssistActions.Done) {
+        if stage == .eyes { eyes?.noteStep(output, done: done) }
     }
 
     private func judge(_ index: Int) {
@@ -435,6 +468,7 @@ final class AutoTest {
         timer = nil
         replay.onFrameShown = nil
         replay.onFrameHandled = nil
+        replay.calibrationStandIn = nil
 
         if timedOut {
             problems.append("The run did not finish within \(Int(AutoTest.timeout)) seconds.")
@@ -452,6 +486,9 @@ final class AutoTest {
             let passed = index < steps.count ? (steps[index].passed ?? false) : false
             if !passed { allPassed = false }
         }
+        // The second part is judged as well. It is only reached when the
+        // first went through, so a run that never got there has failed already.
+        if let eyes = eyes, !eyes.passed { allPassed = false }
         let code: Int32 = timedOut ? 2 : (allPassed ? 0 : 1)
         let verdict = timedOut ? "TIMEOUT" : (allPassed ? "PASS" : "FAIL")
 
@@ -465,12 +502,12 @@ final class AutoTest {
 
     /// A number for the report: three decimals, and JSON's null for anything
     /// that is not a number (JSON cannot hold infinity).
-    private func rounded(_ value: Double) -> Any {
+    func rounded(_ value: Double) -> Any {
         if value.isFinite { return (value * 1000).rounded() / 1000 }
         return NSNull()
     }
 
-    private func pair(_ point: ScreenPoint?) -> Any {
+    func pair(_ point: ScreenPoint?) -> Any {
         guard let point = point else { return NSNull() }
         return [rounded(point.x), rounded(point.y)]
     }
@@ -559,6 +596,7 @@ final class AutoTest {
         report["displays"] = displays
         report["calibration"] = calibrationReport()
         report["steps"] = stepReports()
+        report["eyes"] = eyes?.report() ?? ["ran": false]
         report["totals"] = totals
         report["analysisMillisecondsPerFrame"] = rounded(app.analysisMilliseconds)
         report["pictures"] = pictures
@@ -599,6 +637,15 @@ final class AutoTest {
                     + (step.expect.isJudged ? " FAIL" : ""))
             }
         }
+        // The second part, under a heading of its own.
+        lines.append("")
+        lines.append("Eyes")
+        if let eyes = eyes {
+            lines.append(contentsOf: eyes.summaryLines())
+        } else {
+            lines.append("Not run: the first part did not get as far as its last step.")
+        }
+        lines.append("")
         let stats = app.jumpStats
         lines.append("Totals: " + PanelText.stats(jumps: stats.jumps, undone: stats.undone))
         lines.append(String(format: "One analysis took %.0f ms; the run took %.0f s", app.analysisMilliseconds, AppInfo.now - startedAt))

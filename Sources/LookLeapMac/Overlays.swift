@@ -132,8 +132,10 @@ public final class LivePreviewWindow: NSObject, NSWindowDelegate {
     }
 
     private func build(session: AVCaptureSession) {
+        // Room under the picture for the text lines: three more than before
+        // the eye features had lines of their own.
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 620),
             styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false
         )
         window.title = "LookLeap Live Preview"
@@ -141,8 +143,8 @@ public final class LivePreviewWindow: NSObject, NSWindowDelegate {
         window.delegate = self
         window.center()
 
-        let content = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 560))
-        let video = NSView(frame: NSRect(x: 0, y: 200, width: 480, height: 360))
+        let content = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 620))
+        let video = NSView(frame: NSRect(x: 0, y: 260, width: 480, height: 360))
         video.wantsLayer = true
         video.layer?.backgroundColor = NSColor.black.cgColor
         let preview = AVCaptureVideoPreviewLayer(session: session)
@@ -153,7 +155,7 @@ public final class LivePreviewWindow: NSObject, NSWindowDelegate {
         videoView = video
         content.addSubview(video)
 
-        label.frame = NSRect(x: 16, y: 12, width: 448, height: 176)
+        label.frame = NSRect(x: 16, y: 12, width: 448, height: 236)
         label.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
         label.maximumNumberOfLines = 0
         label.lineBreakMode = .byWordWrapping

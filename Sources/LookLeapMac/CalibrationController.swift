@@ -19,6 +19,36 @@ struct CalibrationScene {
 
     var content: Content
     var footer: String
+    /// The text of the first page. It says how many dots there will be.
+    var introText = CalibrationText.intro(detail: .standard)
+}
+
+/// The wording of the calibration pages that depends on how many dots are
+/// shown. Kept apart from the drawing so that a test can check it.
+enum CalibrationText {
+    /// Added to the first page when nine dots per display are used.
+    static let preciseNote = "Nine dots per screen this time, for the eye features."
+
+    /// The first page.
+    static func intro(detail: CalibrationDetail) -> String {
+        "Sit the way you normally work. A dot will appear on each display in turn.\n"
+            + "Look at each dot the way you naturally would: turn your head as much as you "
+            + "usually do, no more and no less.\n\n"
+            + "It takes about ten seconds per display."
+            + (detail == .precise ? " " + preciseNote : "")
+            + "\n\n"
+            + "Press Space to start.  Esc cancels."
+    }
+
+    /// "Dot 7 of 18"
+    static func counter(dot index: Int, of count: Int) -> String {
+        "Dot \(index + 1) of \(count)"
+    }
+
+    /// The line at the bottom while a dot is on display.
+    static func footer(dot index: Int, of count: Int) -> String {
+        counter(dot: index, of: count) + "   ·   Esc cancels"
+    }
 }
 
 final class CalibrationView: NSView {
@@ -60,14 +90,7 @@ final class CalibrationView: NSView {
 
         switch scene.content {
         case .intro:
-            drawCentered(
-                title: "Teach LookLeap your screens",
-                body: "Sit the way you normally work. A dot will appear on each display in turn.\n"
-                    + "Look at each dot the way you naturally would: turn your head as much as you "
-                    + "usually do, no more and no less.\n\n"
-                    + "It takes about ten seconds per display.\n\n"
-                    + "Press Space to start.  Esc cancels."
-            )
+            drawCentered(title: "Teach LookLeap your screens", body: scene.introText)
         case .message(let title, let body):
             drawCentered(title: title, body: body)
         case .elsewhere(let screenName):
@@ -129,6 +152,7 @@ public final class CalibrationController {
 
     private let layout: ScreenLayout
     private let cameraID: String
+    private let detail: CalibrationDetail
     private let points: [CalibrationPoint]
     private var recorder: CalibrationRecorder
     private var phase: Phase = .intro
@@ -144,12 +168,29 @@ public final class CalibrationController {
     static let extraTime: TimeInterval = 3.0
     static let maxRetriesPerDot = 2
 
-    public init(layout: ScreenLayout, cameraID: String) {
+    /// The time the calibration goes by. A test puts its own clock here and
+    /// walks through the dots without waiting for them.
+    var clock: () -> TimeInterval = { AppInfo.now }
+
+    /// `detail` says how many dots each display gets: five (`.standard`) for
+    /// telling the displays apart, nine (`.precise`) when a feature has to
+    /// know where on a display the user looks.
+    public init(layout: ScreenLayout, cameraID: String, detail: CalibrationDetail = .standard) {
         self.layout = layout
         self.cameraID = cameraID
-        self.points = CalibrationPlan.points(for: layout)
+        self.detail = detail
+        self.points = CalibrationPlan.points(for: layout, detail: detail)
         self.recorder = CalibrationRecorder(points: points)
     }
+
+    /// The level of detail the settings ask for: nine dots per display when
+    /// a switch is on that needs to know where on a display the user looks.
+    public static func detail(for settings: LookLeapSettings) -> CalibrationDetail {
+        settings.needsPreciseCalibration ? .precise : .standard
+    }
+
+    /// How many dots this calibration shows in all.
+    var dotCount: Int { points.count }
 
     public func begin() {
         for info in layout.screens {
@@ -189,7 +230,7 @@ public final class CalibrationController {
 
     public func handle(sample: FaceSample?) {
         guard let sample = sample else { return }
-        lastFace = AppInfo.now
+        lastFace = clock()
         if case .collecting(let index, _) = phase {
             recorder.add(sample, toPoint: index)
         }
@@ -221,7 +262,7 @@ public final class CalibrationController {
     }
 
     var status: Status {
-        let now = AppInfo.now
+        let now = clock()
         switch phase {
         case .intro:
             return Status(stage: .intro, dotIndex: nil, dotScreenID: nil, fraction: 0, quality: nil, failure: nil)
@@ -247,6 +288,12 @@ public final class CalibrationController {
     /// The screen of the dot on display, or nil when no dot is showing.
     var currentDotScreenID: String? {
         status.dotScreenID
+    }
+
+    /// The dot on display, or nil when no dot is showing.
+    var currentDot: CalibrationPoint? {
+        guard let index = status.dotIndex, points.indices.contains(index) else { return nil }
+        return points[index]
     }
 
     /// Does exactly what pressing the key with this code does (49 Space,
@@ -302,12 +349,15 @@ public final class CalibrationController {
             return
         }
         recorder.clear(point: index)
-        phase = .settling(index: index, since: AppInfo.now)
+        phase = .settling(index: index, since: clock())
         render()
     }
 
-    private func tick() {
-        let now = AppInfo.now
+    /// One beat of the calibration's own timer: moves on from settling to
+    /// collecting and from one dot to the next when their time is up. A test
+    /// calls it directly, with its own clock.
+    func tick() {
+        let now = clock()
         switch phase {
         case .settling(let index, let since):
             if now - since >= CalibrationController.settleTime {
@@ -367,10 +417,11 @@ public final class CalibrationController {
     }
 
     private func render() {
-        let now = AppInfo.now
+        let now = clock()
         let faceMissing = now - lastFace > 1.5
         for entry in windows {
             var scene = CalibrationScene(content: .intro, footer: "")
+            scene.introText = CalibrationText.intro(detail: detail)
             switch phase {
             case .intro:
                 scene.content = .intro
@@ -382,7 +433,7 @@ public final class CalibrationController {
                 } else {
                     scene.content = .elsewhere(screenName: name(of: point.screenID))
                 }
-                scene.footer = "Dot \(index + 1) of \(points.count)   ·   Esc cancels"
+                scene.footer = CalibrationText.footer(dot: index, of: points.count)
             case .collecting(let index, let since):
                 let point = points[index]
                 if point.screenID == entry.screenID {
@@ -393,7 +444,7 @@ public final class CalibrationController {
                 }
                 scene.footer = faceMissing
                     ? "Can't see your face. Check the camera and the light."
-                    : "Dot \(index + 1) of \(points.count)   ·   Esc cancels"
+                    : CalibrationText.footer(dot: index, of: points.count)
             case .result(_, let quality):
                 var lines: [String] = []
                 for screen in layout.screens {
