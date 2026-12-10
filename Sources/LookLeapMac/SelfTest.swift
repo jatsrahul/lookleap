@@ -79,7 +79,7 @@ public enum SelfTest {
 
         report["cameras"] = CameraManager.devices().map { $0.name }
         report["cameraPermission"] = PermissionCenter.camera.rawValue
-        report["accessibilityPermission"] = PermissionCenter.accessibilityGranted
+        report["windowControlPermission"] = PermissionCenter.accessibilityGranted
         report["onBattery"] = PowerMonitor.onBattery
         report["stateFile"] = AppInfo.stateFileURL.path
         report["failures"] = failures

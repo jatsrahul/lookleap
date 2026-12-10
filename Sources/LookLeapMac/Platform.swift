@@ -145,10 +145,22 @@ public enum PermissionState: String {
 }
 
 public enum PermissionCenter {
-    public static let cameraSettingsURL =
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera"
-    public static let accessibilitySettingsURL =
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+    /// Addresses of the System Settings page for one privacy list, most
+    /// specific first. macOS has renamed these pages more than once, so the
+    /// list ends with the Privacy & Security page itself.
+    public static func settingsURLs(anchor: String) -> [String] {
+        [
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(anchor)",
+            "x-apple.systempreferences:com.apple.preference.security?\(anchor)",
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension",
+        ]
+    }
+
+    public static let cameraSettingsURLs = settingsURLs(anchor: "Privacy_Camera")
+    /// The permission that lets one app control another's windows. macOS 26
+    /// and earlier call it Accessibility; macOS 27 lists it as "Device Control
+    /// and Data Access" and, from 27.3, "System & App Protection Override".
+    public static let windowControlSettingsURLs = settingsURLs(anchor: "Privacy_Accessibility")
 
     public static var camera: PermissionState {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -167,17 +179,22 @@ public enum PermissionCenter {
         }
     }
 
-    /// Accessibility is needed only for "also bring the window to the front".
+    /// Control of other apps' windows is needed only for "also bring the
+    /// window to the front".
     public static var accessibilityGranted: Bool { AXIsProcessTrusted() }
 
-    /// Adds the app to the Accessibility list and shows the system's prompt.
+    /// Adds the app to the system's list for this permission and shows the
+    /// system's prompt where the system still shows one.
     public static func promptAccessibility() {
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
-    public static func openSettings(_ url: String) {
-        if let target = URL(string: url) { NSWorkspace.shared.open(target) }
+    /// Opens the first of `urls` that the system accepts.
+    public static func openSettings(_ urls: [String]) {
+        for text in urls {
+            if let target = URL(string: text), NSWorkspace.shared.open(target) { return }
+        }
     }
 
     /// Clears this app's entry for one privacy service so that macOS asks

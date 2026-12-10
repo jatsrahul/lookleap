@@ -192,16 +192,18 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                 sub.addItem(ActionItem("Camera: not asked yet. Ask Now…") { [unowned app] in app.askForCamera() })
             case .denied, .restricted:
                 sub.addItem(ActionItem("Camera: not allowed. Open Settings…") {
-                    PermissionCenter.openSettings(PermissionCenter.cameraSettingsURL)
+                    PermissionCenter.openSettings(PermissionCenter.cameraSettingsURLs)
                 })
             }
+            // "Window control" is LookLeap's own word for it: macOS calls this
+            // permission Accessibility up to macOS 26 and something else in 27.
             if PermissionCenter.accessibilityGranted {
-                sub.addItem(ActionItem("Accessibility: allowed", checked: true))
+                sub.addItem(ActionItem("Window control: allowed", checked: true))
             } else {
                 let needed = settings.focusWindowAfterJump
                 sub.addItem(ActionItem(
-                    needed ? "Accessibility: not allowed. Open Settings…"
-                        : "Accessibility: not needed (only for bringing windows to the front)"
+                    needed ? "Window control: not allowed. Open Settings…"
+                        : "Window control: not needed (only for bringing windows to the front)"
                 ) { [unowned app] in app.fixAccessibility() })
             }
             sub.addItem(.separator())

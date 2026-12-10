@@ -21,6 +21,12 @@ public final class FaceAnalyzer {
         if VNDetectFaceRectanglesRequest.supportedRevisions.contains(wanted) {
             rectangles.revision = wanted
         }
+        // Pin the landmark layout too, so a later default cannot change what
+        // the calibration numbers mean.
+        let layout = VNDetectFaceLandmarksRequestRevision3
+        if VNDetectFaceLandmarksRequest.supportedRevisions.contains(layout) {
+            landmarks.revision = layout
+        }
     }
 
     public func analyze(pixelBuffer: CVPixelBuffer, time: TimeInterval) -> FaceSample? {

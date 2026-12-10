@@ -284,8 +284,16 @@ final class DisplayAndCursorTests: XCTestCase {
 
 final class PlatformTests: XCTestCase {
     func testSettingsLinksAreWellFormed() {
-        XCTAssertNotNil(URL(string: PermissionCenter.cameraSettingsURL))
-        XCTAssertNotNil(URL(string: PermissionCenter.accessibilitySettingsURL))
+        for list in [PermissionCenter.cameraSettingsURLs, PermissionCenter.windowControlSettingsURLs] {
+            XCTAssertEqual(list.count, 3)
+            for text in list {
+                XCTAssertNotNil(URL(string: text), text)
+                XCTAssertTrue(text.hasPrefix("x-apple.systempreferences:"), text)
+            }
+            // The last resort is the Privacy & Security page itself.
+            XCTAssertFalse(list[2].contains("?"))
+        }
+        XCTAssertTrue(PermissionCenter.cameraSettingsURLs[0].hasSuffix("?Privacy_Camera"))
     }
 
     func testPermissionAndPowerStateCanBeRead() {

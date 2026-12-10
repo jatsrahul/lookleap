@@ -316,13 +316,13 @@ public final class AppCoordinator: NSObject {
         box.addButton(withTitle: "Open Camera Settings")
         box.addButton(withTitle: "Not Now")
         if box.runModal() == .alertFirstButtonReturn {
-            PermissionCenter.openSettings(PermissionCenter.cameraSettingsURL)
+            PermissionCenter.openSettings(PermissionCenter.cameraSettingsURLs)
         }
     }
 
     public func fixAccessibility() {
         PermissionCenter.promptAccessibility()
-        PermissionCenter.openSettings(PermissionCenter.accessibilitySettingsURL)
+        PermissionCenter.openSettings(PermissionCenter.windowControlSettingsURLs)
     }
 
     /// Clears what macOS remembers about LookLeap's permissions and asks again.
@@ -332,7 +332,7 @@ public final class AppCoordinator: NSObject {
         NSApp.activate(ignoringOtherApps: true)
         let box = NSAlert()
         box.messageText = "Reset LookLeap's permissions?"
-        box.informativeText = "macOS will forget its Camera and Accessibility answers for LookLeap and ask you again. "
+        box.informativeText = "macOS will forget its Camera and window-control answers for LookLeap and ask you again. "
             + "Nothing else is changed."
         box.addButton(withTitle: "Reset and Ask Again")
         box.addButton(withTitle: "Cancel")

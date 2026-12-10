@@ -1,8 +1,13 @@
 name: CI
 
-# macOS runner minutes count ten-fold on a private repository, so nothing here
-# runs on an ordinary push. A run starts only when the file .ci-trigger changes
-# (bump the number in it once a batch of commits is in) or by hand.
+# Mac build minutes are the expensive kind on a private repository, so nothing
+# here runs on an ordinary push. A run starts only when the file .ci-trigger
+# changes, or by hand.
+#
+# .ci-trigger holds a run number followed by the build machines to use, for
+# example:   5 macos-15 macos-26 xcode-27
+# With no machine named, only macos-15 is used. The machines run one after
+# another, and each commits its results to ci-results/<machine>/.
 on:
   workflow_dispatch:
   push:
@@ -17,48 +22,81 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: Read .ci-trigger
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      images: ${{ steps.read.outputs.images }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: |
+          set -- $(cat .ci-trigger 2>/dev/null || true)
+          if [ "$#" -gt 0 ]; then shift; fi
+          if [ "$#" -eq 0 ]; then set -- macos-15; fi
+          LIST=""
+          for IMAGE in "$@"; do
+            case "$IMAGE" in
+              macos-15|macos-26|xcode-27|macos-15-intel|macos-26-intel) LIST="$LIST\"$IMAGE\"," ;;
+              *) echo "Unknown build machine: $IMAGE" >&2; exit 1 ;;
+            esac
+          done
+          echo "images=[${LIST%,}]" >> "$GITHUB_OUTPUT"
+          echo "Machines: [${LIST%,}]"
+
   mac:
-    name: Build, test and smoke-test on macOS
-    runs-on: macos-15
+    name: Build, test and smoke-test on ${{ matrix.image }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        image: ${{ fromJSON(needs.plan.outputs.images) }}
+    runs-on: ${{ matrix.image }}
     timeout-minutes: 20
+    env:
+      OUT: ci-results/${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Toolchain
         run: |
-          mkdir -p ci-results
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
           {
             echo "run: $GITHUB_RUN_ID  commit: $GITHUB_SHA  trigger: $(cat .ci-trigger 2>/dev/null || echo manual)"
+            echo "machine: ${{ matrix.image }}"
             sw_vers
             uname -m
             swift --version 2>&1
             xcodebuild -version 2>&1 || true
             system_profiler SPDisplaysDataType 2>/dev/null | grep -E "Resolution|Display Type|Main Display" || true
-          } | tee ci-results/environment.txt
+          } | tee "$OUT/environment.txt"
 
       - name: Unit tests (engine, vision on still images, displays, cursor, updater)
         id: tests
         continue-on-error: true
         run: |
           set -o pipefail
-          swift test 2>&1 | tee ci-results/test.log
+          swift test 2>&1 | tee "$OUT/test.log"
 
       - name: Build the app
         id: app
         continue-on-error: true
         run: |
           set -o pipefail
-          scripts/build-app.sh 2>&1 | tee ci-results/app.log
-          lipo -info build/LookLeap.app/Contents/MacOS/LookLeap | tee -a ci-results/app.log
-          du -sh build/LookLeap.app | tee -a ci-results/app.log
+          scripts/build-app.sh 2>&1 | tee "$OUT/app.log"
+          lipo -info build/LookLeap.app/Contents/MacOS/LookLeap | tee -a "$OUT/app.log"
+          du -sh build/LookLeap.app | tee -a "$OUT/app.log"
 
       - name: Self-test of the built app
         id: selftest
         continue-on-error: true
         run: |
           set -o pipefail
-          build/LookLeap.app/Contents/MacOS/LookLeap --version | tee ci-results/selftest.json
-          build/LookLeap.app/Contents/MacOS/LookLeap --selftest | tee -a ci-results/selftest.json
+          build/LookLeap.app/Contents/MacOS/LookLeap --version | tee "$OUT/selftest.json"
+          build/LookLeap.app/Contents/MacOS/LookLeap --selftest | tee -a "$OUT/selftest.json"
 
       - name: Launch smoke test (menu-bar app starts and stays up)
         id: launch
@@ -67,15 +105,15 @@ jobs:
           open build/LookLeap.app
           sleep 8
           if pgrep -x LookLeap >/dev/null; then
-            echo "alive after 8 s" | tee ci-results/launch.txt
-            ps -o pid=,rss=,pcpu=,etime= -p "$(pgrep -x LookLeap | head -1)" | tee -a ci-results/launch.txt
+            echo "alive after 8 s" | tee "$OUT/launch.txt"
+            ps -o pid=,rss=,pcpu=,etime= -p "$(pgrep -x LookLeap | head -1)" | tee -a "$OUT/launch.txt"
           else
-            echo "not running after 8 s" | tee ci-results/launch.txt
-            log show --last 1m --predicate 'process == "LookLeap"' 2>/dev/null | tail -40 >> ci-results/launch.txt || true
+            echo "not running after 8 s" | tee "$OUT/launch.txt"
+            log show --last 1m --predicate 'process == "LookLeap"' 2>/dev/null | tail -40 >> "$OUT/launch.txt" || true
             exit 1
           fi
-          screencapture -x -t jpg ci-results/launch.jpg || true
-          if [ -f ci-results/launch.jpg ]; then sips -Z 1600 ci-results/launch.jpg >/dev/null 2>&1 || true; fi
+          screencapture -x -t jpg "$OUT/launch.jpg" || true
+          if [ -f "$OUT/launch.jpg" ]; then sips -Z 1600 "$OUT/launch.jpg" >/dev/null 2>&1 || true; fi
           pkill -x LookLeap || true
 
       - name: Summary
@@ -86,20 +124,23 @@ jobs:
             echo "app: ${{ steps.app.outcome }}"
             echo "selftest: ${{ steps.selftest.outcome }}"
             echo "launch: ${{ steps.launch.outcome }}"
-            grep -E "Executed [0-9]+ tests" ci-results/test.log | tail -1 || true
-            grep -E "error:" ci-results/test.log | head -60 || true
-            grep -E "error:" ci-results/app.log | head -40 || true
-          } | tee ci-results/summary.txt
+            grep -E "Executed [0-9]+ tests" "$OUT/test.log" | tail -1 || true
+            grep -E "error:" "$OUT/test.log" | head -60 || true
+            grep -E "error:" "$OUT/app.log" | head -40 || true
+          } | tee "$OUT/summary.txt"
 
       - name: Keep the results in the repository
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f ci-results
-          git commit -m "CI results for $(git rev-parse --short "$GITHUB_SHA")" || exit 0
-          git pull --rebase origin main || true
-          git push origin HEAD:main
+          git add -f "$OUT"
+          git commit -m "CI results for $(git rev-parse --short "$GITHUB_SHA") on ${{ matrix.image }}" || exit 0
+          for ATTEMPT in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            sleep 6
+          done
+          exit 1
 
       - name: Fail the run if a step failed
         if: steps.tests.outcome != 'success' || steps.app.outcome != 'success' || steps.selftest.outcome != 'success' || steps.launch.outcome != 'success'

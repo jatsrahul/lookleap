@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+Not released yet.
+
+- The buttons that open System Settings now work across macOS versions: they try the current address of the privacy page first, then the older one, then the Privacy & Security page itself.
+- The permission for bringing windows to the front is called "Window control" in the menu, because macOS 27 renamed it.
+- Tested on macOS 15, 26 and 27 build machines.
+
 ## 0.1.0
 
 First test build.
