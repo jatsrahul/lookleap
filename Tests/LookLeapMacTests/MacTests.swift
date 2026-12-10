@@ -351,9 +351,13 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0.010, urgent: false), 0.09, accuracy: 1e-9)
         XCTAssertEqual(CameraManager.spacing(interval: 0.05, cost: 0.010, urgent: true), 0.045, accuracy: 1e-9)
         // Slow Mac: 80 ms a frame. At rest no more than a fifth of a core, so 0.4 s apart.
-        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0.080, urgent: false), 0.4, accuracy: 1e-9)
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0.030, urgent: false), 0.15, accuracy: 1e-9)
+        // A very slow machine is not slowed below five looks a second at rest...
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0.080, urgent: false), 0.2, accuracy: 1e-9)
         // While a look is being confirmed, up to half a core, so 0.16 s apart.
-        XCTAssertEqual(CameraManager.spacing(interval: 0.05, cost: 0.080, urgent: true), 0.16, accuracy: 1e-9)
+        XCTAssertEqual(CameraManager.spacing(interval: 0.05, cost: 0.040, urgent: true), 0.08, accuracy: 1e-9)
+        // ...nor below ten a second while a look is being confirmed.
+        XCTAssertEqual(CameraManager.spacing(interval: 0.05, cost: 0.080, urgent: true), 0.1, accuracy: 1e-9)
         // Before anything was measured the wanted rate stands.
         XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0, urgent: false), 0.09, accuracy: 1e-9)
     }
@@ -385,7 +389,7 @@ final class PlatformTests: XCTestCase {
         var cost: TimeInterval = 0.010
         for n in 0..<40 { cost = CameraManager.updatedCost(cost, took: 0.080, analysedBefore: 10 + n) }
         XCTAssertEqual(cost, 0.080, accuracy: 0.004)
-        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: cost, urgent: false), 0.4, accuracy: 0.02)
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: cost, urgent: false), 0.2, accuracy: 1e-9)
     }
 
     func testTheBuiltInSamplePictureCanBeRead() throws {

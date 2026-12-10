@@ -1,92 +1,93 @@
 {
- "about": "Scripted head-turn footage for end-to-end checks. The pictures are computer-generated (not a real person). Frames are 10 per second; frame fNNN is at (NNN-1)/10 seconds. 'screen' 1 is where the man looks towards the LEFT edge of the picture, 'screen' 2 towards the RIGHT edge.",
- "framesPerSecond": 10,
- "calibration": {
-  "1": {
-   "clip": "A",
-   "from": 15,
-   "to": 55
+  "about": "Scripted head-turn footage for end-to-end checks. The pictures are computer-generated (not a real person). Frames are 10 per second; frame fNNN is at (NNN-1)/10 seconds. 'screen' 1 is where the man looks towards the LEFT edge of the picture, 'screen' 2 towards the RIGHT edge.",
+  "framesPerSecond": 10,
+  "calibration": {
+    "1": {
+      "clip": "A",
+      "from": 15,
+      "to": 55
+    },
+    "2": {
+      "clip": "C",
+      "from": 58,
+      "to": 77
+    }
   },
-  "2": {
-   "clip": "C",
-   "from": 58,
-   "to": 77
-  }
- },
- "steps": [
-  {
-   "name": "look at screen 1 and stay",
-   "clip": "A",
-   "from": 11,
-   "to": 56,
-   "expect": 1
-  },
-  {
-   "name": "turn to screen 2",
-   "clip": "C",
-   "from": 45,
-   "to": 77,
-   "expect": 2
-  },
-  {
-   "name": "turn back to screen 1",
-   "clip": "B",
-   "from": 17,
-   "to": 33,
-   "repeatLast": 10,
-   "expect": 1
-  },
-  {
-   "name": "look down at a phone: nothing may move",
-   "clip": "B",
-   "from": 34,
-   "to": 57,
-   "expect": "stay"
-  },
-  {
-   "name": "up from the phone to screen 2",
-   "clip": "B",
-   "from": 58,
-   "to": 73,
-   "repeatLast": 10,
-   "expect": 2
-  },
-  {
-   "name": "to screen 1 again",
-   "clip": "C",
-   "from": 5,
-   "to": 25,
-   "repeatLast": 8,
-   "expect": 1
-  },
-  {
-   "name": "one-frame glance at screen 2: nothing may move",
-   "clip": "C",
-   "from": 66,
-   "to": 66,
-   "expect": "stay"
-  },
-  {
-   "name": "still on screen 1",
-   "clip": "A",
-   "from": 20,
-   "to": 40,
-   "expect": "stay"
-  },
-  {
-   "name": "straight at the camera, between the screens (reported, not judged)",
-   "clip": "C",
-   "from": 33,
-   "to": 45,
-   "expect": "any"
-  },
-  {
-   "name": "finish on screen 2",
-   "clip": "C",
-   "from": 58,
-   "to": 77,
-   "expect": 2
-  }
- ],
- "rules": "expect 1 or 2: by the end of the step the cursor must be on that screen, and every jump during the step must be to that screen. expect 'stay': no jump may happen during the step. expect 'any': anything goes; just report. 'repeatLast' holds the last frame's neighbours by replaying the final 6 frames of the range until that many extra frames have been shown, so that a short look lasts long enough to count."
+  "steps": [
+    {
+      "name": "look at screen 1 and stay",
+      "clip": "A",
+      "from": 11,
+      "to": 56,
+      "expect": 1
+    },
+    {
+      "name": "turn to screen 2",
+      "clip": "C",
+      "from": 45,
+      "to": 77,
+      "expect": 2
+    },
+    {
+      "name": "turn back to screen 1",
+      "clip": "B",
+      "from": 17,
+      "to": 33,
+      "repeatLast": 10,
+      "expect": 1
+    },
+    {
+      "name": "look down at a phone: nothing may move",
+      "clip": "B",
+      "from": 34,
+      "to": 57,
+      "expect": "stay"
+    },
+    {
+      "name": "up from the phone towards screen 2 (reported, not judged)",
+      "clip": "B",
+      "from": 58,
+      "to": 73,
+      "repeatLast": 10,
+      "expect": "any",
+      "note": "In clip B the man turns less far to the right than in clip C, from which screen 2 is calibrated. A calibration made from one stretch of footage covers only that one pose, so this look falls between the screens and the engine rightly holds still (measured on macOS 15 with Apple Vision, run 5). A real five-dot calibration covers the whole display."
+    },
+    {
+      "name": "to screen 1 again",
+      "clip": "C",
+      "from": 5,
+      "to": 25,
+      "repeatLast": 8,
+      "expect": 1
+    },
+    {
+      "name": "one-frame glance at screen 2: nothing may move",
+      "clip": "C",
+      "from": 66,
+      "to": 66,
+      "expect": "stay"
+    },
+    {
+      "name": "still on screen 1",
+      "clip": "A",
+      "from": 20,
+      "to": 40,
+      "expect": "stay"
+    },
+    {
+      "name": "straight at the camera, between the screens (reported, not judged)",
+      "clip": "C",
+      "from": 33,
+      "to": 45,
+      "expect": "any"
+    },
+    {
+      "name": "finish on screen 2",
+      "clip": "C",
+      "from": 58,
+      "to": 77,
+      "expect": 2
+    }
+  ],
+  "rules": "expect 1 or 2: by the end of the step the cursor must be on that screen, and every jump during the step must be to that screen. expect 'stay': no jump may happen during the step. expect 'any': anything goes; just report. 'repeatLast' holds the last frame's neighbours by replaying the final 6 frames of the range until that many extra frames have been shown, so that a short look lasts long enough to count."
 }

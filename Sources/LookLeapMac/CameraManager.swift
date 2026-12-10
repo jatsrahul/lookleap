@@ -145,8 +145,17 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
     /// when analysis is so slow that the wanted rate would exceed its share
     /// of the processor.
     static func spacing(interval: TimeInterval, cost: TimeInterval, urgent: Bool) -> TimeInterval {
-        max(interval * 0.9, cost / (urgent ? urgentDuty : restingDuty))
+        let capped = cost / (urgent ? urgentDuty : restingDuty)
+        return max(interval * 0.9, min(capped, urgent ? slowestUrgentSpacing : slowestRestingSpacing))
     }
+
+    /// However slow analysis is, LookLeap still looks at least five times a
+    /// second at rest and ten times a second while a look is being confirmed.
+    /// Without this floor a very slow machine (measured: 93 ms per analysis on
+    /// a virtual Mac) was held to two looks a second and followed a glance
+    /// seconds late, which is worse for the user than the power it saved.
+    static let slowestRestingSpacing: TimeInterval = 0.2
+    static let slowestUrgentSpacing: TimeInterval = 0.1
 
     /// The first analyses after the camera starts are many times slower than
     /// the rest, because the vision models are still being loaded. They are
