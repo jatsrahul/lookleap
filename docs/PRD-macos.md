@@ -70,7 +70,7 @@ GitHub releases with one click.
 | Small recent projects (`shubhendam/LookHop`, two called `gazehop`, a prototype called `glancehop`), all created in November and December 2026 | Windows first, some Mac | Free, mostly MIT | Any webcam | Same idea | Python projects, 0 to 3 stars each; none is a native Mac menu-bar app |
 
 LookLeap's place among these: the smallest thing that does the one job well. A native app of about
-1 MB that uses the face analysis already built into macOS, so there is no model to download and no
+1.4 MB that uses the face analysis already built into macOS, so there is no model to download and no
 Python runtime, with the camera off whenever it cannot help.
 
 Sources for this table are listed in section 17.
@@ -362,7 +362,7 @@ For checking the camera angle and for troubleshooting. Nothing in it is recorded
 | P-4 | Option: camera off on battery. | | Built |
 | P-5 | Memory in use. | Under 100 MB while watching. Measured so far: 40 MB just after launch with the camera off. | To measure on a real Mac |
 | P-6 | Processor use while watching a person who sits still. | Under 5% of one core. One analysis took 72 to 86 ms on GitHub's virtual Mac, which has no graphics hardware; real Macs are unmeasured. `scripts/doctor.sh` reports the figure for the Mac it runs on. | To measure on a real Mac |
-| P-7 | App size. | Under 5 MB. Measured: 1.1 MB. | Built |
+| P-7 | App size. | Under 5 MB. Measured: 1.4 MB. | Built |
 
 ### 8.5 Speed
 
@@ -412,7 +412,7 @@ from system counters that need no permission and reveal no content.
 | U-2 | When a newer version exists, the menu shows "Update to x.y.z…". | Built |
 | U-3 | One click downloads, verifies and installs it, then restarts. Settings and calibration are kept. | Built, untested end to end |
 | U-4 | A download is accepted only from this repository's release downloads over HTTPS; its SHA-256 must match the published checksum; it must be LookLeap at the claimed version; its signature must be intact. Otherwise nothing is installed. | Built; address, checksum and identity rules unit-tested |
-| U-5 | A release is produced by raising the number in `VERSION` and touching `.release-trigger`. | Built, not yet run |
+| U-5 | A release is produced by raising the number in `VERSION` and changing `.release-trigger`. | Built. Run once: release 0.1.0 was published on 11 December 2026 |
 | U-6 | Updates work for other people only when the repository is public. | Needs Rahul's decision |
 
 ### 8.9 Privacy and security

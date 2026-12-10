@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LookLeap: product requirements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--ink:#0f172a;--body:#334155;--mute:#64748b;--line:#e2e8f0;--soft:#f8fafc;--teal:#0e7490;--teal2:#155e75;--indigo:#312e81;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--body);background:#fff;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:#f1f5f9;border-radius:4px;padding:.1em .35em;color:#0f172a}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{border-radius:10px;flex:none}
+.brand b{display:block;color:var(--ink);font-size:17px;letter-spacing:-.01em}
+.brand div span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;background:#f1f5f9;border-radius:10px;padding:4px;flex:none}
+.tabs button{font:inherit;font-weight:600;font-size:14px;border:0;background:transparent;color:var(--mute);padding:7px 14px;border-radius:7px;cursor:pointer;display:flex;align-items:baseline;gap:6px}
+.tabs button small{font-weight:500;font-size:11.5px;opacity:.8}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+.hero{background:linear-gradient(180deg,#0e7490 0%,#1e3a8a 60%,#312e81 100%);color:#e0f2fe;padding:clamp(40px,7vw,84px) 0 clamp(36px,5vw,60px)}
+.hero h1{font-size:clamp(30px,4.6vw,54px);line-height:1.08;letter-spacing:-.025em;color:#fff;margin:0 0 18px;max-width:17ch;font-weight:700}
+.hero .lede{font-size:clamp(16px,1.6vw,19px);max-width:62ch;margin:0 0 34px;color:#dbeafe}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.22);border-radius:14px;overflow:hidden}
+.facts div{background:rgba(15,23,42,.28);padding:20px 20px 22px}
+.facts b{display:block;color:#fff;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;line-height:1.1;margin-bottom:6px;font-weight:700}
+.facts span{font-size:13.5px;line-height:1.45;color:#dbeafe;display:block}
+.banner{margin-top:22px;background:#fff;color:#1e293b;border-radius:12px;padding:16px 20px;font-size:15px;border-left:5px solid #f59e0b}
+.banner b{color:#0f172a}
+
+.doc{display:none;padding:44px 0 80px}
+.doc.on{display:block}
+.cols{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+aside{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow:auto}
+.toc h6{margin:0 0 10px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.toc a{display:block;color:#475569;text-decoration:none;font-size:13.5px;line-height:1.35;padding:6px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--teal);border-left-color:var(--teal)}
+.body{min-width:0;max-width:860px}
+.doc-title{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;color:var(--ink);margin:0 0 20px;line-height:1.15}
+.body h2{font-size:25px;letter-spacing:-.015em;color:var(--ink);margin:56px 0 14px;padding-top:22px;border-top:1px solid var(--line);line-height:1.25}
+.body h3{font-size:18px;color:var(--ink);margin:34px 0 10px;letter-spacing:-.005em}
+.body p,.body li{max-width:74ch}
+.body hr{display:none}
+.body blockquote{margin:16px 0;padding:12px 18px;border-left:4px solid var(--teal);background:#f0f9ff;color:#0c4a6e;border-radius:0 8px 8px 0}
+.body blockquote p{margin:0}
+.body pre{background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:10px;overflow:auto;font:13px/1.55 var(--mono)}
+.body pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.body table{border-collapse:collapse;width:100%;margin:16px 0 22px;font-size:14.2px;line-height:1.5;display:block;overflow-x:auto}
+.body th{text-align:left;background:var(--soft);color:var(--ink);font-weight:600;font-size:12.5px;letter-spacing:.02em;border-bottom:2px solid var(--line);padding:9px 12px;white-space:nowrap}
+.body td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+.body td:first-child{color:var(--ink);font-weight:500}
+.body table tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;white-space:nowrap;margin:0 4px 2px 0;vertical-align:baseline}
+.pill.green{background:#dcfce7;color:#166534}.pill.amber{background:#fef3c7;color:#92400e}.pill.grey{background:#e2e8f0;color:#334155}.pill.violet{background:#ede9fe;color:#5b21b6}.pill.red{background:#fee2e2;color:#991b1b}
+
+.stage{margin:18px 0 26px;padding:clamp(18px,3vw,34px);border-radius:14px;background:linear-gradient(160deg,#e0f2fe,#e0e7ff);display:flex;flex-direction:column;align-items:center;gap:14px;overflow-x:auto}
+.stage.dark{background:#0b1220}
+.stage.winbg{background:linear-gradient(160deg,#bfdbfe,#c7d2fe)}
+.stage figcaption{font-size:13px;color:#475569;text-align:center;max-width:60ch}
+.stage.dark figcaption{color:#94a3b8}
+.pair{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+
+.mac-alert{width:300px;background:#ececec;border-radius:14px;padding:22px 18px 16px;text-align:center;box-shadow:0 22px 50px rgba(15,23,42,.32),0 0 0 .5px rgba(0,0,0,.25);font-family:-apple-system,Inter,sans-serif;color:#1f1f1f}
+.mac-alert img{border-radius:13px;margin-bottom:10px}
+.mac-alert .t{font-weight:700;font-size:14px;line-height:1.3;margin-bottom:8px}
+.mac-alert .b{font-size:12px;line-height:1.42;color:#2b2b2b;margin-bottom:16px}
+.mac-alert .btns{display:flex;flex-direction:column;gap:7px}
+.mac-alert .btns.row{flex-direction:row}
+.mac-alert .btns.row .btn{flex:1}
+.mac-alert .btn{display:block;background:#d6d6d6;border-radius:7px;font-size:13px;padding:6px 8px;color:#1f1f1f}
+.mac-alert .btn.primary{background:#0a7aff;color:#fff;font-weight:500}
+.mac-alert.sys .cam{width:54px;height:54px;border-radius:13px;background:#3f3f46;color:#fff;font-size:26px;line-height:54px;margin:0 auto 10px}
+
+.deskbg{width:min(100%,680px);border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#164e63,#3730a3);box-shadow:0 18px 40px rgba(15,23,42,.3);min-height:430px;font-family:-apple-system,Inter,sans-serif}
+.mac-menubar{display:flex;align-items:center;gap:15px;height:28px;padding:0 12px;background:rgba(240,240,240,.82);font-size:13px;color:#1b1b1b;white-space:nowrap;overflow:hidden}
+.mac-menubar b{font-weight:700}
+.mac-menubar .grow{flex:1}
+.mac-menubar .sel{background:rgba(0,0,0,.14);border-radius:5px;padding:2px 7px;display:flex}
+.mac-menubar svg{display:block}
+.mac-menu-row{display:flex;justify-content:flex-end;align-items:flex-start;gap:3px;padding:4px 44px 20px 12px}
+.mac-menu{width:258px;background:rgba(246,246,246,.96);border-radius:8px;padding:5px;box-shadow:0 14px 34px rgba(0,0,0,.36),0 0 0 .5px rgba(0,0,0,.2);font-size:13px;color:#1b1b1b}
+.mac-menu.sub{width:232px;margin-top:136px}
+.mi{display:flex;justify-content:space-between;gap:10px;padding:3.5px 10px;border-radius:5px;line-height:1.35}
+.mi .r{color:#6b6b6b}
+.mi.dis{color:#8a8a8a}
+.mi.hot{background:#0a7aff;color:#fff}.mi.hot .r{color:#fff}
+.sep{height:1px;background:rgba(0,0,0,.12);margin:5px 9px}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 26px;font-size:13.5px;line-height:1.4}
+.states div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:#475569}
+.states b{display:block;color:var(--ink);margin:6px 0 2px}
+.states .chip{display:inline-flex;background:#f1f5f9;border-radius:6px;padding:5px 8px;color:#111}
+
+.displays{display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap;width:100%}
+.display{flex:1 1 300px;max-width:440px}
+.display .scr{position:relative;aspect-ratio:16/10;background:#121212;border:6px solid #2a2f3a;border-radius:10px;overflow:hidden;color:#fff;font-family:-apple-system,Inter,sans-serif}
+.display .nm{text-align:center;font-size:12px;color:#94a3b8;margin-top:8px}
+.ct{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6% 9%}
+.ct h4{margin:0 0 10px;font-size:clamp(14px,1.9vw,19px);font-weight:600}
+.ct p{margin:0 0 8px;font-size:clamp(10px,1.2vw,12.5px);line-height:1.5;color:rgba(255,255,255,.85);max-width:none}
+.dot{position:absolute;width:0;height:0}
+.dot i{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.dot .ring{width:74px;height:74px;border:2px solid rgba(255,255,255,.35)}
+.dot .arc{width:44px;height:44px;border:4px solid transparent;border-top-color:#2dd4bf;border-right-color:#2dd4bf;transform:translate(-50%,-50%) rotate(45deg)}
+.dot .core{width:18px;height:18px;background:#fff;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 9px #111}
+.foot{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:11px;color:rgba(255,255,255,.6);padding:0 8%}
+.else{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.45);text-align:center;padding:0 10%}
+.ghost{position:absolute;left:22%;top:58%;font-size:11px;color:rgba(255,255,255,.35);border:1px dashed rgba(255,255,255,.3);border-radius:6px;padding:3px 7px}
+.land{position:absolute;left:46%;top:40%}
+.land svg{position:relative;z-index:2}
+.land .pulse{position:absolute;left:2px;top:2px;width:64px;height:64px;border:3px solid #2dd4bf;border-radius:50%;transform:translate(-50%,-50%);opacity:.85}
+
+.mac-window{width:min(100%,470px);background:#ececec;border-radius:11px;overflow:hidden;box-shadow:0 22px 50px rgba(15,23,42,.32),0 0 0 .5px rgba(0,0,0,.25)}
+.mac-window .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 11px;background:#dedede;font-size:12.5px;font-weight:600;color:#3a3a3a;font-family:-apple-system,Inter,sans-serif}
+.mac-window .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;flex:none}
+.mac-window .bar i:nth-child(2){background:#febc2e}.mac-window .bar i:nth-child(3){background:#28c840}
+.mac-window .bar span{flex:1;text-align:center;margin-right:44px}
+.mac-window .video{aspect-ratio:16/9;background:#000}
+.mac-window .video svg{width:100%;height:100%;display:block}
+.body .mac-window pre{margin:0;background:#ececec;color:#1f2937;border-radius:0;font-size:10.8px;line-height:1.6;padding:10px 12px;white-space:pre-wrap}
+
+.lat{margin:6px 0 24px}
+.lat-bar{display:flex;border-radius:10px;overflow:hidden;min-height:62px;font-size:12.5px;line-height:1.3;color:#fff;font-weight:600}
+.lat-bar span{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px}
+.lat-bar .tiny{padding:0;min-width:6px}
+.lat-key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-size:12.8px;color:#475569}
+.lat-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+.arch{margin:16px 0 22px;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--soft)}
+.arch .row{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.arch .row i{align-self:center;color:#94a3b8;font-style:normal}
+.arch .box{flex:1 1 130px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.3}
+.arch .box small{display:block;font-weight:400;color:var(--mute);font-size:11.8px;margin-top:3px}
+.arch .core .box{border-color:#0e7490;background:#ecfeff}
+.arch .box.go{background:#0e7490;color:#fff;border-color:#0e7490}
+.arch .note{font-size:12.8px;color:var(--mute)}
+
+.win-desk{width:min(100%,560px);border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#1d4ed8,#6366f1 55%,#0ea5e9);box-shadow:0 18px 40px rgba(15,23,42,.3);font-family:"Segoe UI",Inter,sans-serif;padding-top:18px}
+.win-menu{width:276px;margin:0 70px 8px auto;background:#f9f9f9;border:1px solid #d4d4d4;border-radius:8px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:13px;color:#1b1b1b}
+.wi{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:4px}
+.wi .r{color:#6b6b6b}.wi.dis{color:#8a8a8a}
+.ws{height:1px;background:#e3e3e3;margin:4px 0}
+.win-taskbar{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;background:rgba(238,242,250,.9);color:#1b1b1b;font-size:13px}
+.win-taskbar .grow{flex:1}
+.win-taskbar .sel{background:rgba(0,0,0,.1);border-radius:5px;padding:5px 6px;display:flex}
+.win-taskbar .clock{font-size:11.5px;line-height:1.25;text-align:right}
+.win-dialog{width:min(100%,440px);background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 22px 50px rgba(15,23,42,.32),0 0 0 1px rgba(0,0,0,.12);font-family:"Segoe UI",Inter,sans-serif;color:#1b1b1b}
+.win-dialog .wt{font-size:12px;padding:9px 14px;color:#444}
+.win-dialog .wb{padding:6px 24px 18px}
+.win-dialog h4{margin:0 0 10px;font-size:17px;font-weight:600;line-height:1.3;color:#111}
+.win-dialog p{margin:0 0 9px;font-size:13.5px;line-height:1.45}
+.win-dialog .wf{display:flex;gap:8px;justify-content:flex-end;padding:14px 24px;background:#f3f3f3;border-top:1px solid #e5e5e5}
+.wbtn{font-size:13.5px;padding:6px 18px;border-radius:4px;border:1px solid #d0d0d0;background:#fbfbfb}
+.wbtn.primary{background:#005fb8;border-color:#005fb8;color:#fff}
+
+footer{border-top:1px solid var(--line);padding:26px 0 50px;font-size:13px;color:var(--mute)}
+
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr}
+  aside{position:static;max-height:none}
+  .toc{display:flex;flex-wrap:wrap;gap:6px}
+  .toc h6{width:100%}
+  .toc a{border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .states{grid-template-columns:1fr}
+  .mac-menu.sub{display:none}
+  .mac-menu-row{padding-right:12px}
+  .brand div span{display:none}
+}
+@media (max-width:520px){.facts{grid-template-columns:1fr}.tabs button small{display:none}.win-menu{margin-right:12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.stage > .display{width:min(100%,460px);flex:none}
+.body td.id{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--teal2)}
+.appicon{display:inline-block;flex:none;background:url(data:image/png;base64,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) center/cover no-repeat;border-radius:22%}.mac-alert .appicon{display:block;margin:0 auto 10px}</style></head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="appicon" style="width:44px;height:44px" role="img" aria-label="LookLeap icon"></span><div><b>LookLeap</b><span>Product requirements · 11 December 2026</span></div></div>
+  <nav class="tabs" role="tablist"><button data-tab="mac" class="on" role="tab">Mac<small>built, 0.1.0</small></button><button data-tab="windows" role="tab">Windows<small>plan</small></button></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Look at another display and your cursor is already there.</h1>
+  <p class="lede">A small menu-bar app that watches which way you face through a camera you choose, and puts the cursor on the display you are looking at. Everything happens on your own computer.</p>
+  <div class="facts">
+    <div><b>94</b><span>automated tests pass on a Mac build machine, three runs</span></div>
+    <div><b>1.4 MB</b><span>the whole Mac app; no model to download</span></div>
+    <div><b>0.3 ms</b><span>to move the cursor, measured; the look-to-jump delay is about 0.4 s by design</span></div>
+    <div><b>0</b><span>pictures stored or sent. One optional network request: the update check</span></div>
+  </div>
+  <div class="banner"><b>Where this stands.</b> The Mac app is built and passes every check a machine can run. Nobody has yet used it at a real desk with a real camera and two or three displays. The Windows version is a plan, not a build.</div>
+</div></section>
+
+<main>
+<article id="mac" class="doc on"><div class="wrap cols"><aside><div class="toc"><h6>Mac requirements</h6><a href="#m-1-summary">1. Summary</a><a href="#m-2-the-problem">2. The problem</a><a href="#m-3-goals-and-non-goals">3. Goals and non-goals</a><a href="#m-4-what-exists-today">4. What exists today</a><a href="#m-5-principles">5. Principles</a><a href="#m-6-who-it-is-for">6. Who it is for</a><a href="#m-7-user-journeys-and-screens">7. User journeys and screens</a><a href="#m-8-requirements">8. Requirements</a><a href="#m-9-how-it-decides">9. How it decides</a><a href="#m-10-architecture">10. Architecture</a><a href="#m-11-testing">11. Testing</a><a href="#m-12-distribution">12. Distribution</a><a href="#m-13-success-measures">13. Success measures</a><a href="#m-14-risks">14. Risks</a><a href="#m-15-decisions-needed-from-rahul">15. Decisions needed from Rahul</a><a href="#m-16-roadmap">16. Roadmap</a><a href="#m-17-sources">17. Sources</a></div></aside><div class="body"><h1 class="doc-title">LookLeap for Mac</h1><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>Rahul Jatania</td>
+</tr>
+<tr>
+<td>Document version</td>
+<td>1.0, 11 December 2026</td>
+</tr>
+<tr>
+<td>Product status</td>
+<td>0.1.0, first test build. Built and automatically tested; not yet tried by a person at a real camera.</td>
+</tr>
+<tr>
+<td>Repository</td>
+<td><code>jatsrahul/lookleap</code> (private)</td>
+</tr>
+<tr>
+<td>Companion</td>
+<td><a href="#windows" data-tab="windows">Windows requirements</a></td>
+</tr>
+</tbody>
+</table>
+<p>Each requirement below carries a status: <strong>Built</strong> (in 0.1.0 and covered by an automated test),
+<strong>Built, untested by hand</strong> (in 0.1.0, but only a person at a real desk can confirm it), or <strong>Planned</strong>.</p>
+<hr />
+<h2 id="m-1-summary">1. Summary</h2>
+<p>People with two or three displays lose time and attention dragging the cursor from one display to
+another, and then hunting for it. LookLeap removes the trip. It is a menu-bar app that watches,
+through a camera the user picks, which display the user is facing. When they look at another
+display for a fifth of a second, the cursor is put on that display, at the spot where they last
+left it there.</p>
+<p>It runs entirely on the user's Mac. No picture is stored or sent, there is no account and no
+server. It is free and open source, installs from a GitHub repository, and updates itself from
+GitHub releases with one click.</p>
+<h2 id="m-2-the-problem">2. The problem</h2>
+<ul>
+<li>With two or three displays, the cursor is usually on the display the user was working on a moment
+  ago, not the one they are looking at now. Every switch costs a sweep of the mouse or a couple of
+  flicks on the trackpad, plus a moment to find the pointer.</li>
+<li>The user's own words: "I have two screens, at times three screens, and I have to physically move my
+  mouse cursor to a different screen to start working on it."</li>
+<li>Existing answers are keyboard shortcuts that jump the cursor between displays (the user has to
+  remember and press them), dedicated eye-tracking hardware (costs money, sits on one display), or
+  full head-mouse accessibility tools that steer the pointer continuously, which is far more than
+  this needs and tiring for everyday use. See section 4.</li>
+</ul>
+<h2 id="m-3-goals-and-non-goals">3. Goals and non-goals</h2>
+<p><strong>Goals</strong></p>
+<ol>
+<li>Looking at another display moves the cursor there, with no other action.</li>
+<li>It feels immediate: the cursor is there by the time the user reaches for the mouse.</li>
+<li>It never fights the user. When unsure, it does nothing.</li>
+<li>Private by construction: on-device only.</li>
+<li>Light enough to leave on all day: small memory, little battery, camera off when it cannot help.</li>
+<li>Installable by one command from GitHub; updates in one click; permissions explained and repairable.</li>
+<li>Controls where the user expects them: a menu-bar icon with on/off, camera choice and status.</li>
+</ol>
+<p><strong>Non-goals for version 1</strong></p>
+<ul>
+<li>Steering the pointer with the eyes within a display (pixel-level gaze). A webcam cannot do this
+  reliably; see section 9.</li>
+<li>Clicking, scrolling or typing by gaze.</li>
+<li>Switching between windows or split panes on the same display.</li>
+<li>Recognising who the user is, or anything else about the face.</li>
+<li>Any analytics, account or cloud feature.</li>
+</ul>
+<h2 id="m-4-what-exists-today">4. What exists today</h2>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Platforms</th>
+<th>Cost, licence</th>
+<th>Needs</th>
+<th>What it does</th>
+<th>Why it is not the answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyboard shortcuts in window managers and cursor utilities</td>
+<td>Mac</td>
+<td>Free to paid</td>
+<td>Nothing</td>
+<td>A key press sends the cursor to the next display</td>
+<td>The user must remember and press a key each time</td>
+</tr>
+<tr>
+<td>macOS Head Pointer (Accessibility)</td>
+<td>Mac</td>
+<td><span class="pill green">Built</span> in</td>
+<td>Any camera</td>
+<td>Head movement steers the pointer continuously</td>
+<td><span class="pill green">Built</span> for hands-free control, not for display switching; constant motion</td>
+</tr>
+<tr>
+<td>Tobii eye trackers with "warp between monitors"</td>
+<td>Windows</td>
+<td>Hardware purchase</td>
+<td>A Tobii sensor</td>
+<td>Moves the cursor to the monitor you look at</td>
+<td>Extra hardware; Windows only</td>
+</tr>
+<tr>
+<td><code>bugraskl/eye-tracker</code></td>
+<td>Windows, Mac, Linux</td>
+<td>Free, MIT</td>
+<td>Any webcam</td>
+<td>Cursor and keyboard focus follow the display looked at; many extras</td>
+<td>A large Python and Qt application. Good prior art; LookLeap borrows its switching rules</td>
+</tr>
+<tr>
+<td>Saccade (Rahul's private fork of the above, October 2026)</td>
+<td>Windows, Mac, Linux</td>
+<td>Private</td>
+<td>Any webcam</td>
+<td>As above, plus window and pane focus</td>
+<td>Never released; its last build run on 23 October failed on every job within three seconds</td>
+</tr>
+<tr>
+<td>Small recent projects (<code>shubhendam/LookHop</code>, two called <code>gazehop</code>, a prototype called <code>glancehop</code>), all created in November and December 2026</td>
+<td>Windows first, some Mac</td>
+<td>Free, mostly MIT</td>
+<td>Any webcam</td>
+<td>Same idea</td>
+<td>Python projects, 0 to 3 stars each; none is a native Mac menu-bar app</td>
+</tr>
+</tbody>
+</table>
+<p>LookLeap's place among these: the smallest thing that does the one job well. A native app of about
+1.4 MB that uses the face analysis already built into macOS, so there is no model to download and no
+Python runtime, with the camera off whenever it cannot help.</p>
+<p>Sources for this table are listed in section 17.</p>
+<h2 id="m-5-principles">5. Principles</h2>
+<ol>
+<li><strong>When in doubt, do nothing.</strong> A missed jump costs the user one mouse movement. A wrong jump costs trust.</li>
+<li><strong>The hand always wins.</strong> Any mouse movement postpones a jump; a drag forbids it.</li>
+<li><strong>Nothing leaves the Mac.</strong> The only network request is the optional update check.</li>
+<li><strong>Ask for the least.</strong> Camera only. Accessibility only if the user switches on the one option that needs it.</li>
+<li><strong>Say what is happening.</strong> The first line of the menu always states the current state in plain words.</li>
+<li><strong>Cost nothing when idle.</strong> One display, locked screen, empty chair: camera off.</li>
+</ol>
+<h2 id="m-6-who-it-is-for">6. Who it is for</h2>
+<ul>
+<li><strong>Primary: the multi-display knowledge worker</strong> (Rahul): a laptop plus one or two external displays,
+  switching displays tens of times an hour.</li>
+<li><strong>Secondary:</strong> traders, developers, video editors and support agents with three or more displays.</li>
+<li><strong>Not the target:</strong> people who need hands-free pointer control. macOS Head Pointer serves them.</li>
+</ul>
+<h2 id="m-7-user-journeys-and-screens">7. User journeys and screens</h2>
+<h3 id="m-71-install">7.1 Install</h3>
+<pre><code>$ git clone https://github.com/jatsrahul/lookleap.git
+$ cd lookleap &amp;&amp; ./install.sh
+==&gt; Building LookLeap 0.1.0 (about a minute the first time)
+==&gt; Installing to /Applications
+==&gt; Starting LookLeap
+LookLeap is running: look for the eye icon at the right of the menu bar.
+</code></pre>
+<p>Once the repository is public, a one-line installer that downloads the built app is planned
+(section 12).</p>
+<h3 id="m-72-welcome-first-launch">7.2 Welcome (first launch)</h3>
+<figure class="stage "><div class="mac-alert "><span class="appicon" style="width:56px;height:56px"></span><div class="t">Welcome to LookLeap</div><div class="b">Look at another display and your cursor is already there.<br><br>LookLeap lives in the menu bar (the eye icon). It watches through your camera, entirely on this Mac: no picture is saved or sent anywhere.<br><br>First it needs about ten seconds per display to learn where your screens are.</div><div class="btns"><span class="btn primary">Calibrate Now</span><span class="btn ">Later</span></div></div><figcaption>With one display connected the only button is OK.</figcaption></figure>
+<p>With one display connected the only button is <strong>OK</strong>, and LookLeap rests until a second display appears.</p>
+<h3 id="m-73-camera-permission">7.3 Camera permission</h3>
+<p>The system prompt appears the first time the camera is needed, with this explanation:</p>
+<blockquote>
+<p>LookLeap looks at which way your head and eyes are turned to work out which display you are
+looking at. Pictures are analysed on this Mac and thrown away at once. Nothing is saved or sent
+anywhere.</p>
+</blockquote>
+<p>If the answer is no, or was no earlier:</p>
+<figure class="stage "><div class="pair"><div class="mac-alert sys"><div class="cam">◉</div><div class="t">“LookLeap” would like to access the camera.</div>
+<div class="b">LookLeap looks at which way your head and eyes are turned to work out which display you are looking at. Pictures are analysed on this Mac and thrown away at once. Nothing is saved or sent anywhere.</div>
+<div class="btns row"><span class="btn">Don’t Allow</span><span class="btn">Allow</span></div></div><div class="mac-alert "><span class="appicon" style="width:56px;height:56px"></span><div class="t">LookLeap is not allowed to use the camera</div><div class="b">Open System Settings, go to Privacy &amp; Security &gt; Camera and switch LookLeap on. If LookLeap is not in the list, choose Permissions &gt; Reset and Ask Again from its menu.<br><br>The camera is used only on this Mac. No picture is saved or sent anywhere.</div><div class="btns"><span class="btn primary">Open Camera Settings</span><span class="btn ">Not Now</span></div></div></div><figcaption>Left: the system’s own prompt with LookLeap’s explanation. Right: what LookLeap shows if the answer was no.</figcaption></figure>
+<h3 id="m-74-calibration">7.4 Calibration</h3>
+<p>Every display dims. The first display shows the instructions; the others wait.</p>
+<figure class="stage dark"><div class="display wide"><div class="scr"><div class="ct"><h4>Teach LookLeap your screens</h4><p>Sit the way you normally work. A dot will appear on each display in turn. Look at each dot the way you naturally would: turn your head as much as you usually do, no more and no less.</p><p>It takes about ten seconds per display.</p><p>Press Space to start.&nbsp;&nbsp;Esc cancels.</p></div></div><div class="nm">Built-in Retina Display</div></div></figure>
+<p>Then five dots per display, centre first, then the four corners:</p>
+<figure class="stage dark"><div class="displays"><div class="display wide"><div class="scr"><div class="dot" style="left:15%;top:20%"><i class="ring"></i><i class="arc"></i><i class="core"></i></div><div class="foot">Dot 2 of 10&nbsp;&nbsp;·&nbsp;&nbsp;Esc cancels</div></div><div class="nm">Built-in Retina Display</div></div><div class="display wide"><div class="scr"><div class="else">Look at the dot on Built-in Retina Display</div></div><div class="nm">DELL U2723QE</div></div></div><figcaption>The ring closes in while the eyes settle (0.9 s); the arc fills while frames are taken (1.3 s).</figcaption></figure>
+<p>If the face is lost: "Can't see your face. Check the camera and the light." The dot waits, and is
+repeated up to twice before calibration stops with advice.</p>
+<p>Result:</p>
+<figure class="stage dark"><div class="display wide"><div class="scr"><div class="ct"><h4>Calibration: Excellent (99%)</h4><p>Built-in Retina Display: 100%<br>DELL U2723QE: 98%</p><p>The screens are easy to tell apart.</p><p>Press Return to save.&nbsp;&nbsp;R to try again.&nbsp;&nbsp;Esc to cancel.</p></div></div><div class="nm">Built-in Retina Display</div></div></figure>
+<p>The percentage is honest: each dot is predicted by a model that was fitted without that dot.
+Grades: Excellent from 97%, Good from 90%, Fair from 75%, Poor below.</p>
+<h3 id="m-75-the-menu">7.5 The menu</h3>
+<figure class="stage ">
+<div class="deskbg">
+  <div class="mac-menubar"><span class="app"><b>Finder</b></span><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+    <span class="grow"></span><span class="sel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.6 12s3.9-6.6 10.4-6.6S22.4 12 22.4 12s-3.9 6.6-10.4 6.6S1.6 12 1.6 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg></span><span><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>Fri 11 Dec  9:41</span></div>
+  <div class="mac-menu-row">
+    <div class="mac-menu sub">
+      <div class="mi "><span>Instant (0.1 s)</span></div><div class="mi "><span>✓ Fast (0.2 s)</span></div><div class="mi "><span>Balanced (0.35 s)</span></div><div class="mi "><span>Relaxed (0.6 s)</span></div><div class="sep"></div>
+      <div class="mi dis"><span>How long a look must last before the cursor follows.</span></div>
+    </div>
+    <div class="mac-menu">
+      <div class="mi dis"><span>Following your eyes</span></div><div class="mi dis"><span>Calibration: excellent, 99%</span></div><div class="sep"></div>
+      <div class="mi "><span>Turn Off</span><span class="r">⌃⌥⌘G</span></div><div class="mi "><span>Recalibrate…</span></div><div class="sep"></div>
+      <div class="mi "><span>Camera</span><span class="r">›</span></div><div class="mi hot"><span>Speed</span><span class="r">›</span></div><div class="mi "><span>Near the Screen Edge</span><span class="r">›</span></div><div class="mi "><span>Options</span><span class="r">›</span></div><div class="mi "><span>Permissions</span><span class="r">›</span></div><div class="sep"></div>
+      <div class="mi "><span>Update to 0.2.0…</span></div><div class="mi "><span>About LookLeap 0.1.0</span></div><div class="sep"></div><div class="mi "><span>Quit LookLeap</span><span class="r">⌘Q</span></div>
+    </div>
+  </div>
+</div><figcaption>The menu with the Speed submenu open.</figcaption></figure><div class="states">
+  <div><span class="chip"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.6 12s3.9-6.6 10.4-6.6S22.4 12 22.4 12s-3.9 6.6-10.4 6.6S1.6 12 1.6 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg></span><b>Eye</b>Watching and ready to jump</div>
+  <div><span class="chip"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.6 12s3.9-6.6 10.4-6.6S22.4 12 22.4 12s-3.9 6.6-10.4 6.6S1.6 12 1.6 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/><path d="M4 3.5l16 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><b>Crossed eye</b>Off or resting. The camera is off</div>
+  <div><span class="chip"><svg viewBox="0 0 26 24" width="19" height="18" aria-hidden="true"><path d="M1.6 11s3.9-6.6 10.4-6.6S22.4 11 22.4 11s-3.9 6.6-10.4 6.6S1.6 11 1.6 11z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="11" r="3.1" fill="currentColor"/><path d="M20 12.5l5.2 9.5H14.8z" fill="currentColor" stroke="#fff" stroke-width="1.2"/><path d="M20 16v2.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cx="20" cy="20.3" r=".7" fill="#fff"/></svg></span><b>Eye with warning</b>Needs you: calibration, permission or a camera</div>
+</div>
+<p>Status lines, one of which is always shown:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Line</th>
+<th>Icon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working</td>
+<td>Following your eyes</td>
+<td>eye</td>
+</tr>
+<tr>
+<td>Camera sees no face</td>
+<td>Looking for your face…</td>
+<td>eye</td>
+</tr>
+<tr>
+<td>Face turned away</td>
+<td>You are looking away from the screens</td>
+<td>eye</td>
+</tr>
+<tr>
+<td>Switched off</td>
+<td>Off</td>
+<td>crossed eye</td>
+</tr>
+<tr>
+<td>One display</td>
+<td>Resting: one display connected (camera off)</td>
+<td>crossed eye</td>
+</tr>
+<tr>
+<td>Nobody for a minute</td>
+<td>Resting: nobody in view (camera off)</td>
+<td>crossed eye</td>
+</tr>
+<tr>
+<td>Locked or asleep</td>
+<td>Paused while the screen is locked</td>
+<td>crossed eye</td>
+</tr>
+<tr>
+<td>On battery, if chosen</td>
+<td>Paused on battery (camera off)</td>
+<td>crossed eye</td>
+</tr>
+<tr>
+<td>No calibration for this desk</td>
+<td>Needs calibration for these displays</td>
+<td>eye with warning</td>
+</tr>
+<tr>
+<td>Camera refused</td>
+<td>Needs permission to use the camera</td>
+<td>eye with warning</td>
+</tr>
+<tr>
+<td>No camera</td>
+<td>No camera found</td>
+<td>eye with warning</td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-76-a-jump">7.6 A jump</h3>
+<p>Nothing appears except the cursor in its new place and, for a third of a second, a ring closing in
+on it so the eye finds it. The ring can be switched off.</p><figure class="stage dark"><div class="displays"><div class="display wide"><div class="scr"><div class="ghost">cursor was here</div></div><div class="nm">Display 1</div></div><div class="display wide"><div class="scr"><div class="land"><i class="pulse"></i><svg viewBox="0 0 14 21" width="14" height="21" aria-hidden="true"><path d="M1 1v16.2l4.4-3.9 3.2 7.2 2.9-1.3-3.2-7H13.3z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/></svg></div><div class="foot">The ring closes in for a third of a second, then nothing is left but the cursor.</div></div><div class="nm">Display 2</div></div></div></figure>
+<h3 id="m-77-live-preview">7.7 Live preview</h3>
+<figure class="stage "><div class="mac-window"><div class="bar"><i></i><i></i><i></i><span>LookLeap Live Preview</span></div>
+<div class="video"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#20262e"/><rect x="0" y="120" width="320" height="60" fill="#2a313b"/><ellipse cx="160" cy="80" rx="34" ry="42" fill="#c9a58c"/><path d="M96 180c6-40 34-56 64-56s58 16 64 56z" fill="#59636f"/><path d="M126 66c2-26 20-36 36-36s34 10 34 34c-10-12-26-16-38-14-12 2-24 6-32 16z" fill="#3b2f2a"/><circle cx="148" cy="80" r="3" fill="#2b2b2b"/><circle cx="174" cy="80" r="3" fill="#2b2b2b"/><rect x="118" y="34" width="86" height="96" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="4 3"/></svg></div>
+<pre>Camera: FaceTime HD Camera   10 readings/s
+Frames analysed: 412   answered without analysis (nothing moved): 1,380
+One analysis takes 9 ms on this Mac
+Face: yes   head yaw -18°  pitch +4°
+nose -0.12 -0.66   eyes -0.03 +0.05
+Looking at: DELL U2723QE   (distance 0.4, next nearest +7.2)
+Calibration: excellent, 99%, using head
+Status: Following your eyes  [alreadyThere]
+Jumps since start: 37</pre></div><figcaption>Numbers are examples. Nothing shown here is recorded.</figcaption></figure>
+<p>For checking the camera angle and for troubleshooting. Nothing in it is recorded.</p>
+<h3 id="m-78-update">7.8 Update</h3>
+<figure class="stage "><div class="mac-alert "><span class="appicon" style="width:56px;height:56px"></span><div class="t">Update LookLeap to 0.2.0?</div><div class="b">Learns from where you move the mouse. Faster on three displays.<br><br>LookLeap will download the new version from GitHub, check it, replace itself and restart. Your settings and calibration are kept.</div><div class="btns"><span class="btn primary">Update and Restart</span><span class="btn ">Not Now</span></div></div></figure>
+<h3 id="m-79-permission-repair">7.9 Permission repair</h3>
+<figure class="stage "><div class="mac-alert "><span class="appicon" style="width:56px;height:56px"></span><div class="t">Reset LookLeap’s permissions?</div><div class="b">macOS will forget its Camera and Accessibility answers for LookLeap and ask you again. Nothing else is changed.</div><div class="btns"><span class="btn primary">Reset and Ask Again</span><span class="btn ">Cancel</span></div></div></figure>
+<h2 id="m-8-requirements">8. Requirements</h2>
+<h3 id="m-81-switching">8.1 Switching</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Acceptance</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">S-1</td>
+<td>When the user looks at a display other than the cursor's for the dwell time, the cursor moves to that display.</td>
+<td>In simulated 30-minute sessions on four desk layouts at least 97% of deliberate looks are followed (95% with three displays). On a real desk: 19 of 20 deliberate looks.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">S-2</td>
+<td>The cursor lands where it last was on that display, or in the middle the first time. Option: always the middle.</td>
+<td>Unit tests; position survives a rearrangement of displays.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-3</td>
+<td>Dwell is selectable: 0.1, 0.2 (default), 0.35 or 0.6 s.</td>
+<td>Setting changes the measured delay.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-4</td>
+<td>A glance shorter than the dwell does nothing.</td>
+<td>0 jumps on 60 to 120 ms glances in simulation.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-5</td>
+<td>Looking at the border between two displays does nothing. Selectable: Eager, Normal, Careful.</td>
+<td>Unit test: frames at the seam never support a jump.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-6</td>
+<td>Looking away from every display (phone, desk, door) does nothing. Can be switched off.</td>
+<td>At most 2 stray jumps an hour in simulation; target 0 on a real desk in an hour of normal work.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">S-7</td>
+<td>No jump while the mouse moved in the last second, and never during a drag. The jump happens when the hand lets go, if the user is still looking.</td>
+<td>Unit tests.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-8</td>
+<td>No jump back to the display just left for 0.6 s. Carrying on to a third display is not delayed.</td>
+<td>Unit tests.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-9</td>
+<td>A blink or one unreadable frame does not restart the dwell (0.25 s tolerance).</td>
+<td>Unit test.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">S-10</td>
+<td>With more than one face in view, the largest face is the user.</td>
+<td>Code path; untested with two real people.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">S-11</td>
+<td>Option: also bring the window under the cursor to the front. No click is sent. While this is on, no jump within 2 s of typing.</td>
+<td>Needs Accessibility.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-82-calibration">8.2 Calibration</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">C-1</td>
+<td>Five dots per display, about ten seconds per display, keyboard-driven (Space, Return, R, Esc).</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">C-2</td>
+<td>One calibration per arrangement of displays and per camera, chosen automatically when either changes.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">C-3</td>
+<td>An honest grade, per display, measured on dots the model was not fitted to.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">C-4</td>
+<td>Calibration fails with plain advice when the face is not visible or the displays cannot be told apart.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">C-5</td>
+<td>Calibration picks the measurements that work for this user and camera, and leaves out any that are noisy or come in coarse steps.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">C-6</td>
+<td>Refine the calibration over time from where the user actually moves the mouse.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-83-camera">8.3 Camera</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">K-1</td>
+<td>List built-in, USB and iPhone cameras; choose one or follow the system default.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">K-2</td>
+<td>If the chosen camera disappears, fall back to the default and say so; pick it up again when it returns.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">K-3</td>
+<td>Live preview with the numbers LookLeap derives.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">K-4</td>
+<td>Ask the camera for a small picture and 15 frames a second where it offers them.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-84-power-and-memory">8.4 Power and memory</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Target</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">P-1</td>
+<td>Camera off with one display, when locked or asleep, when switched off, with no calibration, and after a minute with nobody in view. Back on at the next keystroke or mouse move.</td>
+<td>Camera light off in each case</td>
+<td><span class="pill green">Built</span>; policy unit-tested; untested by hand</td>
+</tr>
+<tr>
+<td class="id">P-2</td>
+<td>Analyse about 10 frames a second while the user rests on one display, 20 only while a look is being confirmed, 3 when nobody is in view. Half the resting rate in Low Power Mode.</td>
+<td></td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">P-2a</td>
+<td>Face analysis never takes more than a fifth of one processor core at rest, or half while a look is being confirmed. On a slow Mac LookLeap analyses fewer frames instead of using more power.</td>
+<td>Rule unit-tested</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">P-3</td>
+<td>Do not analyse a frame in which nothing moved; reuse the last answer for up to one second. Never during calibration or while a look is being confirmed.</td>
+<td>Most frames skipped while reading or typing</td>
+<td><span class="pill green">Built</span>; gate unit-tested on still images; saving unmeasured on a real camera</td>
+</tr>
+<tr>
+<td class="id">P-4</td>
+<td>Option: camera off on battery.</td>
+<td></td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">P-5</td>
+<td>Memory in use.</td>
+<td>Under 100 MB while watching. Measured so far: 40 MB just after launch with the camera off.</td>
+<td><span class="pill amber">To measure on a real Mac</span></td>
+</tr>
+<tr>
+<td class="id">P-6</td>
+<td>Processor use while watching a person who sits still.</td>
+<td>Under 5% of one core. One analysis took 72 to 86 ms on GitHub's virtual Mac, which has no graphics hardware; real Macs are unmeasured. <code>scripts/doctor.sh</code> reports the figure for the Mac it runs on.</td>
+<td><span class="pill amber">To measure on a real Mac</span></td>
+</tr>
+<tr>
+<td class="id">P-7</td>
+<td>App size.</td>
+<td>Under 5 MB. Measured: 1.4 MB.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-85-speed">8.5 Speed</h3>
+<p>"Instant" has four parts, and only the last is the computer:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Time</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The head follows the eyes across the border between displays</td>
+<td>0.10 to 0.20 s</td>
+<td>Human; modelled</td>
+</tr>
+<tr>
+<td>Wait for the next analysed frame</td>
+<td>0 to 0.10 s</td>
+<td>10 frames a second at rest</td>
+</tr>
+<tr>
+<td>The look has to last</td>
+<td>0.20 s (0.10 s on Instant)</td>
+<td>Setting</td>
+</tr>
+<tr>
+<td>Analyse the frame and move the cursor</td>
+<td>Cursor call measured at 0.0002 to 0.0004 s; analysis measured at 0.07 to 0.09 s on a virtual Mac without graphics hardware, to be measured on a real one</td>
+<td>Automated runs</td>
+</tr>
+<tr>
+<td><strong>Total, look to cursor</strong></td>
+<td><strong>about 0.4 s on Fast, 0.3 s on Instant (median, simulated)</strong></td>
+<td>Simulation</td>
+</tr>
+</tbody>
+</table><div class="lat"><div class="lat-bar"><span style="flex:15;background:#94a3b8">Head turns<br>~0.15 s</span><span style="flex:5;background:#cbd5e1;color:#1e293b">Next frame<br>~0.05 s</span><span style="flex:20;background:#0e7490">The look has to last<br>0.20 s</span><span class="tiny" style="flex:1.2;background:#312e81"></span></div>
+<div class="lat-key"><span><i style="background:#94a3b8"></i>Human</span><span><i style="background:#cbd5e1"></i>Waiting for the camera</span><span><i style="background:#0e7490"></i>Deliberate check, adjustable down to 0.1 s</span><span><i style="background:#312e81"></i>Moving the cursor: 0.0002 to 0.0004 s measured</span></div></div>
+<p>The requirement is that the cursor has arrived by the time the hand is on the mouse. A dwell
+shorter than 0.1 s would make every passing glance move the cursor: in simulation the 0.1 s setting
+already produces two to three stray jumps an hour where 0.2 s produces none.</p>
+<h3 id="m-86-options">8.6 Options</h3>
+<p>Return to where the cursor was (default) or always land in the middle · show a ring where the
+cursor lands · ignore looks away from the screens · also bring that window to the front · keep the
+camera off on battery · the shortcut ⌃⌥⌘G · start at login · check for updates automatically.
+All <strong>Built</strong>; start at login and the shortcut are untested by hand.</p>
+<h3 id="m-87-permissions">8.7 Permissions</h3>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Needed for</th>
+<th>Asked</th>
+<th>If missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Camera</td>
+<td>Everything</td>
+<td>At first calibration</td>
+<td>Status line, warning icon, a dialog with a button that opens the right Settings page</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Only option S-11</td>
+<td>When that option is switched on</td>
+<td>The option does nothing; the menu offers to open Settings</td>
+</tr>
+<tr>
+<td>Input Monitoring, Screen Recording</td>
+<td>Never requested</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Moving the cursor needs no permission. Knowing how recently the mouse or keyboard was used comes
+from system counters that need no permission and reveal no content.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">R-1</td>
+<td>The menu shows each permission's state at all times.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">R-2</td>
+<td>One action opens the correct page of System Settings.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">R-3</td>
+<td>"Reset and Ask Again" clears LookLeap's entries so that macOS asks afresh. This is the cure when a permission is shown as allowed but does not work, which can happen after an update of an app that is not signed with a paid Apple certificate.</td>
+<td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-88-updates">8.8 Updates</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">U-1</td>
+<td>Once a day, and on request, ask GitHub for the newest release. The request carries no identifier. Can be switched off.</td>
+<td><span class="pill green">Built</span>; parsing and rules unit-tested; untested against a real release</td>
+</tr>
+<tr>
+<td class="id">U-2</td>
+<td>When a newer version exists, the menu shows "Update to x.y.z…".</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">U-3</td>
+<td>One click downloads, verifies and installs it, then restarts. Settings and calibration are kept.</td>
+<td><span class="pill green">Built</span>, untested end to end</td>
+</tr>
+<tr>
+<td class="id">U-4</td>
+<td>A download is accepted only from this repository's release downloads over HTTPS; its SHA-256 must match the published checksum; it must be LookLeap at the claimed version; its signature must be intact. Otherwise nothing is installed.</td>
+<td><span class="pill green">Built</span>; address, checksum and identity rules unit-tested</td>
+</tr>
+<tr>
+<td class="id">U-5</td>
+<td>A release is produced by raising the number in <code>VERSION</code> and changing <code>.release-trigger</code>.</td>
+<td><span class="pill green">Built</span>. Run once: release 0.1.0 was published on 11 December 2026</td>
+</tr>
+<tr>
+<td class="id">U-6</td>
+<td>Updates work for other people only when the repository is public.</td>
+<td><span class="pill violet">Needs Rahul's decision</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="m-89-privacy-and-security">8.9 Privacy and security</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">V-1</td>
+<td>No frame is written to disk or sent anywhere. Frames are analysed in memory and dropped.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">V-2</td>
+<td>The only file is <code>~/Library/Application Support/LookLeap/state.json</code>: settings and calibration numbers.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">V-3</td>
+<td>The only network use is U-1 and U-3. With update checks off there is none.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">V-4</td>
+<td>No telemetry, analytics or crash upload.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td class="id">V-5</td>
+<td>The updater cannot be pointed at another address by the release data.</td>
+<td><span class="pill green">Built</span>, unit-tested</td>
+</tr>
+</tbody>
+</table>
+<p>Known limit: without a paid Apple certificate the app is signed "ad hoc". The checksum protects
+against a damaged or swapped download, not against someone who controls the GitHub account. A
+Developer ID signature and notarisation close that gap (section 12).</p>
+<h2 id="m-9-how-it-decides">9. How it decides</h2>
+<p><strong>What a webcam can and cannot tell.</strong> Head direction is the steady signal. Where the eyes point
+inside the head is much noisier from a webcam. Two displays side by side put their centres 40 to
+50 degrees apart as seen from the chair, which is far more than the error of a head-direction
+estimate, so telling displays apart is comfortably possible. Telling which word the user is
+reading is not.</p>
+<p><strong>Measurements.</strong> For each analysed frame Apple's Vision framework reports the head's yaw and
+pitch and the outline of the eyes, pupils and nose. Two requests are needed: the face-finding
+request (revision 3) is the one that reports continuous angles. Measured on a real Mac: the
+landmark request on its own reported yaw as -45° for a head turned 43°, and no pitch at all. LookLeap keeps six numbers: yaw, pitch, the
+nose's offset from the midpoint between the eyes (two numbers, a second and independent measure of
+head turn), and the pupils' position inside the eye openings (two numbers).</p>
+<p><strong>Calibration.</strong> While the user looks at five dots on a display, each number changes in roughly a
+straight line across the display. So each display becomes a flat patch in "measurement space",
+fitted to its own dots only. Nothing is assumed about where the camera sits or how the displays
+are arranged. Each number is weighted by how steady it was while the user held still.</p>
+<p><strong>Choosing the measurements.</strong> Several subsets of the six numbers are tried. Each is graded by
+leaving one dot out, fitting to the rest and classifying the frames of the dot that was left out.
+The default is the four head measurements; the eyes are added only when they clearly improve the
+separation. A measurement that is constant on most dots but differs between dots is coming in
+coarse steps and is left out.</p>
+<p><strong>Deciding.</strong> For each frame: the distance to every display's patch, in units of measurement
+noise. A frame supports a jump only if it lies on or very near a display, that display is not the
+cursor's, and it is nearer than the runner-up by a clear margin. Support has to persist for the
+dwell time. Then the rules of section 8.1 apply.</p>
+<p><strong>Evidence so far.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Simulated desk, 30 minutes, Fast</th>
+<th style="text-align: right;">Looks followed</th>
+<th style="text-align: right;">Stray jumps per hour</th>
+<th style="text-align: right;">Median delay</th>
+<th style="text-align: right;">95th percentile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two displays side by side</td>
+<td style="text-align: right;">127 of 128</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.39 s</td>
+<td style="text-align: right;">0.65 s</td>
+</tr>
+<tr>
+<td>Three displays</td>
+<td style="text-align: right;">126 of 129</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.44 s</td>
+<td style="text-align: right;">0.79 s</td>
+</tr>
+<tr>
+<td>Laptop below an external display</td>
+<td style="text-align: right;">129 of 129</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.44 s</td>
+<td style="text-align: right;">0.67 s</td>
+</tr>
+<tr>
+<td>Camera well off-centre</td>
+<td style="text-align: right;">129 of 129</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.39 s</td>
+<td style="text-align: right;">0.60 s</td>
+</tr>
+<tr>
+<td>One frame in five lost</td>
+<td style="text-align: right;">129 of 130</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.43 s</td>
+<td style="text-align: right;">0.78 s</td>
+</tr>
+<tr>
+<td>Eyes unreadable (glasses glare)</td>
+<td style="text-align: right;">127 of 128</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.39 s</td>
+<td style="text-align: right;">0.65 s</td>
+</tr>
+<tr>
+<td>A person who moves mostly their eyes</td>
+<td style="text-align: right;">123 of 128</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.41 s</td>
+<td style="text-align: right;">1.11 s</td>
+</tr>
+</tbody>
+</table>
+<p>These are simulations of a person, with assumed noise. They show that the rules behave and they
+guard against regressions. They do not prove accuracy on a real face. On a real Mac, Vision
+measured the three test pictures (head turned left, straight, right) at yaw -43°, 0° and +39°,
+which confirms the signal is continuous and has the expected size.</p>
+<h2 id="m-10-architecture">10. Architecture</h2>
+<div class="arch"><div class="row"><span class="box">Camera frame</span><i>→</i><span class="box">Still-frame check<small>nothing moved? reuse the last answer</small></span><i>→</i><span class="box">Apple Vision<small>face, head angles, landmarks</small></span><i>→</i><span class="box">Six numbers</span></div>
+<div class="row core"><span class="box">Smoothing</span><i>→</i><span class="box">Nearest display<small>per-display patch from calibration</small></span><i>→</i><span class="box">Switching rules<small>dwell, hand wins, bezel, look-away</small></span><i>→</i><span class="box go">Cursor jump</span></div>
+<div class="note">Second row: LookLeapCore, plain Swift with no Apple-only code, 72 tests. Inputs to the rules: display arrangement, cursor position, hand activity.</div></div>
+<ul>
+<li><code>LookLeapCore</code> (about 1,700 lines): geometry, smoothing, calibration, the model, switching
+  rules, cursor memory, settings, power policy, update rules. No operating-system calls, so its
+  tests run anywhere.</li>
+<li><code>LookLeapMac</code> (about 2,200 lines): camera, Vision, cursor, displays, permissions, menu,
+  calibration screens, live preview, updater, self-test.</li>
+<li><code>LookLeap</code>: a 25-line entry point.</li>
+<li>No third-party code. No model files.</li>
+</ul>
+<h2 id="m-11-testing">11. Testing</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What</th>
+<th>Where</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine</td>
+<td>72 unit tests and simulated desks</td>
+<td>Linux and macOS</td>
+<td><span class="pill green">Pass</span></td>
+</tr>
+<tr>
+<td>Vision</td>
+<td>Three face pictures and an empty frame through the real Vision framework; calibrate and classify from pictures</td>
+<td>macOS runner</td>
+<td><span class="pill green">Pass</span></td>
+</tr>
+<tr>
+<td>Display and cursor</td>
+<td>Read the arrangement; move the real cursor and read it back</td>
+<td>macOS runner</td>
+<td><span class="pill green">Pass</span>, 0 points off</td>
+</tr>
+<tr>
+<td>Updater</td>
+<td>Checksum, bundle identity, download address rules</td>
+<td>macOS runner</td>
+<td><span class="pill green">Pass</span></td>
+</tr>
+<tr>
+<td>App</td>
+<td>Build, sign, <code>--selftest</code>, launch and stay up, screenshot</td>
+<td>macOS runner</td>
+<td><span class="pill green">Pass</span></td>
+</tr>
+<tr>
+<td><strong>Person at a camera, two and three displays</strong></td>
+<td>Section 11.1</td>
+<td>Rahul's Mac</td>
+<td><span class="pill red">Not done</span></td>
+</tr>
+</tbody>
+</table>
+<p>The automated record is in <a href="https://github.com/jatsrahul/lookleap/blob/main/docs/TESTING.md" target="_blank" rel="noopener noreferrer">TESTING.md</a>.</p>
+<h3 id="m-111-acceptance-on-a-real-desk">11.1 Acceptance on a real desk</h3>
+<ol>
+<li>Install with <code>./install.sh</code>. The eye appears in the menu bar.</li>
+<li>Calibrate. Grade is Good or Excellent.</li>
+<li>Look at each display in turn, 20 times. At least 19 jumps arrive, within about half a second.</li>
+<li>Work normally for an hour with the phone on the desk. Count jumps nobody asked for. Target: none.</li>
+<li>Drag a window while looking at another display. The cursor must not jump.</li>
+<li>Unplug a display. Status reads "Resting: one display connected" and the camera light goes out.</li>
+<li>Lock the screen. The camera light goes out. Unlock: it resumes.</li>
+<li>Leave the desk for two minutes. The camera light goes out. Touch the mouse: it resumes.</li>
+<li>Switch the camera permission off in System Settings. LookLeap says so and offers the fix.</li>
+<li>In Activity Monitor: memory under 100 MB, processor under 5% while reading.</li>
+</ol>
+<h2 id="m-12-distribution">12. Distribution</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>How people install</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Now, private repository</td>
+<td><code>git clone</code> and <code>./install.sh</code> builds on the user's Mac. No Gatekeeper warning, because nothing is downloaded as an app.</td>
+<td><span class="pill green">Built</span></td>
+</tr>
+<tr>
+<td>Public repository</td>
+<td>A one-line installer fetches the release archive; in-app updates work for everyone.</td>
+<td>Needs the repository made public</td>
+</tr>
+<tr>
+<td>Signed</td>
+<td>Apple Developer ID and notarisation: double-click install, no warnings, permissions survive updates, Homebrew cask.</td>
+<td>Needs an Apple Developer account</td>
+</tr>
+</tbody>
+</table>
+<h2 id="m-13-success-measures">13. Success measures</h2>
+<p>There is no telemetry, so success is judged by the acceptance list above and by use:</p>
+<ul>
+<li>Rahul leaves it on for a working week.</li>
+<li>Fewer than one wrong jump a day.</li>
+<li>No visible effect on battery life with a laptop on its own.</li>
+</ul>
+<h2 id="m-14-risks">14. Risks</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Likelihood</th>
+<th>What happens</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The model that works in simulation is less accurate on a real face</td>
+<td>Medium</td>
+<td>Missed or wrong jumps</td>
+<td>Honest calibration grade; live preview shows the numbers; sensitivity setting; first hands-on test is the next step</td>
+</tr>
+<tr>
+<td>Face analysis costs more battery than hoped</td>
+<td>Medium</td>
+<td>People switch it off</td>
+<td>Still-frame gate; low rates; camera off rules; measure with <code>--selftest</code> on real hardware</td>
+</tr>
+<tr>
+<td>Unsigned app: permissions need re-granting after an update</td>
+<td>High</td>
+<td>Annoyance after each update</td>
+<td>"Reset and Ask Again"; Developer ID removes it</td>
+</tr>
+<tr>
+<td>A camera in a laptop lid sees the user from below and to one side</td>
+<td>Medium</td>
+<td>Weaker separation for some desks</td>
+<td>Calibration is per desk and assumes nothing about camera position; advice in troubleshooting</td>
+</tr>
+<tr>
+<td>Users who move only their eyes</td>
+<td>Medium</td>
+<td>Looks near the border are missed</td>
+<td>"Eager" setting; planned eye-led prediction</td>
+</tr>
+<tr>
+<td>macOS changes privacy or Vision behaviour</td>
+<td>Low</td>
+<td>Breakage</td>
+<td><span class="pill green">Built</span> on long-standing public interfaces only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="m-15-decisions-needed-from-rahul">15. Decisions needed from Rahul</h2>
+<ol>
+<li><strong>Public or private.</strong> Other people can install and update only from a public repository.</li>
+<li><strong>Licence.</strong> The repository carries an MIT licence as a proposal.</li>
+<li><strong>Name.</strong> "LookLeap" was free on GitHub on 11 December 2026. "GlanceHop" was not.</li>
+<li><strong>Apple Developer account</strong> (99 US dollars a year) for signed, notarised builds.</li>
+<li><strong>Saccade.</strong> Keep as a separate, larger project, or retire it in favour of LookLeap.</li>
+<li><strong>Windows.</strong> Go-ahead for the build described in the Windows requirements.</li>
+</ol>
+<h2 id="m-16-roadmap">16. Roadmap</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>This build.</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>Fixes from the first hands-on test. Processor and memory measured on real hardware.</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>Learn from the mouse: when the user moves the cursor to a display by hand, treat it as a correction and refine the calibration. Wrong-jump counter in the menu.</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>Eye-led prediction: use the eyes' head start to cut the delay, calibrated with one extra step.</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>Signed and notarised; one-line installer; Homebrew cask; public release.</td>
+</tr>
+<tr>
+<td><span class="pill grey">Later</span></td>
+<td>Per-app exclusions (never jump while a game or a screen share is in front); window focus on the same display; a settings window.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="m-17-sources">17. Sources</h2>
+<p>See <a href="https://github.com/jatsrahul/lookleap/blob/main/docs/SOURCES.md" target="_blank" rel="noopener noreferrer">SOURCES.md</a>.</p></div></div></article>
+<article id="windows" class="doc"><div class="wrap cols"><aside><div class="toc"><h6>Windows requirements</h6><a href="#w-1-summary">1. Summary</a><a href="#w-2-problem-goals-and-non-goals">2. Problem, goals and non-goals</a><a href="#w-3-what-exists-on-windows-today">3. What exists on Windows today</a><a href="#w-4-recommended-build">4. Recommended build</a><a href="#w-5-screens">5. Screens</a><a href="#w-6-requirements">6. Requirements</a><a href="#w-7-distribution-and-trust">7. Distribution and trust</a><a href="#w-8-privacy-and-security">8. Privacy and security</a><a href="#w-9-one-engine-two-implementations">9. One engine, two implementations</a><a href="#w-10-testing">10. Testing</a><a href="#w-11-milestones">11. Milestones</a><a href="#w-12-risks-and-open-questions">12. Risks and open questions</a><a href="#w-13-decisions-needed-from-rahul">13. Decisions needed from Rahul</a><a href="#w-14-sources">14. Sources</a></div></aside><div class="body"><h1 class="doc-title">LookLeap for Windows</h1><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>Rahul Jatania</td>
+</tr>
+<tr>
+<td>Document version</td>
+<td>1.0, 11 December 2026</td>
+</tr>
+<tr>
+<td>Product status</td>
+<td><strong>Not built.</strong> This document is the plan. Nothing in it has been tested on Windows.</td>
+</tr>
+<tr>
+<td><span class="pill grey">Planned</span> repository</td>
+<td><code>jatsrahul/lookleap-windows</code> (same pattern as <code>lidless</code> and <code>lidless-windows</code>)</td>
+</tr>
+<tr>
+<td>Companion</td>
+<td><a href="#mac" data-tab="mac">Mac requirements</a>, which describe a build that exists</td>
+</tr>
+</tbody>
+</table>
+<p>Every technical choice below is marked <span class="pill green">Verified</span> (a cited source says so) or <span class="pill amber">To prove</span>
+(a reasoned plan that the first milestone must confirm on a real PC).</p>
+<hr />
+<h2 id="w-1-summary">1. Summary</h2>
+<p>The same product as on the Mac: look at another display and the cursor is already there. On
+Windows it is a tray icon next to the clock, with the same menu, the same calibration, the same
+rules and the same promises: everything on the PC, nothing in the cloud, light on battery, one
+click to update.</p>
+<p>Two things differ, and they drive this document:</p>
+<ol>
+<li><strong>Windows has no built-in face analysis</strong> like Apple's Vision framework. LookLeap must ship a
+   small face model and something to run it.</li>
+<li><strong>Windows treats unsigned downloads with suspicion</strong> (SmartScreen), and its camera privacy
+   switches work differently for desktop apps.</li>
+</ol>
+<h2 id="w-2-problem-goals-and-non-goals">2. Problem, goals and non-goals</h2>
+<p>As in the <a href="#mac" data-tab="mac">Mac requirements</a>, sections 2 and 3. Additional goals for Windows:</p>
+<ul>
+<li>Runs without administrator rights, installs per user.</li>
+<li>Windows 10 version 22H2 and Windows 11, 64-bit Intel/AMD. Windows on Arm is a later step.</li>
+<li>One download from the GitHub releases page, and <code>winget install</code> once the app is signed.</li>
+</ul>
+<h2 id="w-3-what-exists-on-windows-today">3. What exists on Windows today</h2>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Cost, licence</th>
+<th>Needs</th>
+<th>What it does</th>
+<th>Gap LookLeap fills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tobii eye trackers with the Tobii Experience app</td>
+<td>Hardware</td>
+<td>A Tobii sensor</td>
+<td>"Warp between monitors": moves the cursor to the monitor you look at. Tobii's own notes say some mouse features are disabled with more than one screen on some devices</td>
+<td>Works with the webcam people already have</td>
+</tr>
+<tr>
+<td><code>bugraskl/eye-tracker</code></td>
+<td>Free, MIT</td>
+<td>Webcam</td>
+<td>Cursor and keyboard focus follow the display looked at</td>
+<td>A large Python application; LookLeap is the small single-purpose version</td>
+</tr>
+<tr>
+<td><code>shubhendam/LookHop</code>, <code>kunalraj0316/gazehop</code></td>
+<td>Free, MIT</td>
+<td>Webcam, Python</td>
+<td>Same idea, created November 2026</td>
+<td>Early projects that need Python or carry a Python runtime</td>
+</tr>
+<tr>
+<td>Keyboard shortcuts in window-manager utilities</td>
+<td>Free</td>
+<td>Nothing</td>
+<td>A key press sends the cursor to another display</td>
+<td>No key to remember</td>
+</tr>
+</tbody>
+</table>
+<p>Five open-source projects with this one idea appeared between October and December 2026. The idea
+is in demand and unsettled: nobody has shipped the small, signed, native version yet.</p>
+<h2 id="w-4-recommended-build">4. Recommended build</h2>
+<h3 id="w-41-language-and-shell-c-on-net-8-published-as-one-self-contained-file-to-prove">4.1 Language and shell: C# on .NET 8, published as one self-contained file. <span class="pill amber">To prove</span></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>For</th>
+<th>Against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C# and .NET 8, WinForms tray icon, ONNX Runtime</strong></td>
+<td>First-class Windows APIs (tray, cursor, displays, camera, settings links); large contributor base; one-file publish with no runtime for the user to install; straightforward code signing</td>
+<td>The file is tens of megabytes because it carries the .NET runtime</td>
+</tr>
+<tr>
+<td>Python, MediaPipe, PyInstaller (what the existing projects do)</td>
+<td>Fastest to prototype; MediaPipe works out of the box</td>
+<td>Very large download, slow start, frequent antivirus false alarms on frozen Python apps; hard to keep light on battery</td>
+</tr>
+<tr>
+<td>Rust with <code>windows-rs</code> and an ONNX runtime</td>
+<td>Smallest and fastest binary</td>
+<td>Slowest to build, smallest contributor pool, camera capture is the least mature</td>
+</tr>
+<tr>
+<td>C++ with MediaPipe's own libraries</td>
+<td>Direct access to MediaPipe</td>
+<td>Heavy build system; the Mac project's upstream notes that the MediaPipe runtime library is deliberately avoided there</td>
+</tr>
+<tr>
+<td>Swift on Windows, reusing the Mac engine as is</td>
+<td>One engine, already tested</td>
+<td>Immature Windows tooling for tray apps and camera; few contributors could help</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation:</strong> C# on .NET 8. The engine is about 1,700 lines of plain Swift with no
+operating-system calls; porting it to C# is mechanical. The two engines are kept in step by a
+shared file of test cases (section 9), not by sharing code.</p>
+<h3 id="w-42-face-analysis-a-face-finder-and-a-landmark-model-run-with-onnx-runtime-to-prove">4.2 Face analysis: a face-finder and a landmark model run with ONNX Runtime. <span class="pill amber">To prove</span></h3>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Choice</th>
+<th>Licence</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime</td>
+<td>ONNX Runtime, processor only</td>
+<td>MIT</td>
+<td>No graphics-card dependency; one native library</td>
+</tr>
+<tr>
+<td>Find the face</td>
+<td>BlazeFace short-range (from MediaPipe's Face Landmarker bundle) or YuNet</td>
+<td>Apache-2.0 or MIT</td>
+<td>128 x 128 input. Run only when the face is lost or about once a second</td>
+</tr>
+<tr>
+<td>Landmarks</td>
+<td>MediaPipe FaceMesh V2</td>
+<td>Apache-2.0</td>
+<td>256 x 256 input, 478 points including the irises. Verified: Google's documentation and model listing. The whole Face Landmarker bundle is 3.76 MB</td>
+</tr>
+<tr>
+<td>Head direction</td>
+<td>Fit the landmarks to a standard face shape, plus the same nose-offset measures as on the Mac</td>
+<td></td>
+<td>The same six measurements feed the same engine</td>
+</tr>
+</tbody>
+</table>
+<p>Why this should be cheaper than on the Mac: the landmark model can follow the face from frame to
+frame, so the costly "find the face" step runs rarely. On the Mac, Apple's Vision reports
+continuous head angles only from its face-finding step, which therefore runs on every analysed
+frame. (Measured on the Mac build: the landmark request on its own reports yaw in 45-degree steps
+and no pitch.)</p>
+<p>Not chosen: running Google's MediaPipe runtime itself. It is larger, and the upstream project that
+Saccade forked states that it avoids that runtime on privacy grounds. That statement is theirs and
+has not been checked here; shipping only model files and ONNX Runtime sidesteps the question.</p>
+<h3 id="w-43-camera-windows-own-capture-api-to-prove">4.3 Camera: Windows' own capture API. <span class="pill amber">To prove</span></h3>
+<ul>
+<li>List cameras with friendly names, let the user choose, follow plug and unplug.</li>
+<li>Ask for 640 x 480 at 15 frames a second; analyse 10 a second at rest, 20 while a look is being
+  confirmed, with the same still-frame skip and the same cap on processor share as the Mac build.</li>
+<li>Another app (a video call) may hold the camera for itself. LookLeap then rests and says "The
+  camera is in use by another app". Whether opening the camera in a shared, read-only mode avoids
+  this is to be tried in the first milestone.</li>
+</ul>
+<h3 id="w-44-cursor-and-displays-verified-in-part">4.4 Cursor and displays. <span class="pill green">Verified in part</span></h3>
+<ul>
+<li><code>SetCursorPos</code> moves the cursor to screen coordinates (Microsoft documentation). No administrator rights.</li>
+<li>The app declares itself per-monitor DPI aware (version 2) in its manifest. Microsoft recommends
+  setting DPI awareness in the manifest; without it, coordinates on displays with different scaling
+  are wrong.</li>
+<li>Displays left of or above the primary one have negative coordinates; the engine already handles
+  that (unit-tested).</li>
+<li>Follow display changes as they happen and switch to the calibration for the new arrangement.</li>
+<li><strong>To prove:</strong> behaviour while an administrator window is in front, on the lock screen and in a
+  remote-desktop session. Expected: nothing happens on the secure desktop; LookLeap rests.</li>
+</ul>
+<h3 id="w-45-hand-activity-without-hooks-to-prove">4.5 Hand activity without hooks. <span class="pill amber">To prove</span></h3>
+<p>The Mac build reads system counters for "seconds since the mouse moved" and "seconds since a key".
+Windows offers one combined counter (<code>GetLastInputInfo</code>). Plan: combine it with the cursor
+position sampled at each analysed frame (a change that LookLeap did not make is a manual
+movement) and the state of the mouse buttons (a drag). No keyboard or mouse hooks are installed,
+so no keystroke ever reaches LookLeap and antivirus tools have nothing to object to.</p>
+<h2 id="w-5-screens">5. Screens</h2>
+<h3 id="w-51-tray-menu">5.1 Tray menu</h3>
+<figure class="stage winbg"><div class="win-desk"><div class="win-menu">
+  <div class="wi dis">Following your eyes</div><div class="wi dis">Calibration: excellent, 99%</div><div class="ws"></div>
+  <div class="wi"><span>Turn Off</span><span class="r">Ctrl+Alt+Win+G</span></div><div class="wi">Recalibrate…</div><div class="ws"></div>
+  <div class="wi"><span>Camera</span><span class="r">›</span></div><div class="wi"><span>Speed</span><span class="r">›</span></div><div class="wi"><span>Near the Screen Edge</span><span class="r">›</span></div><div class="wi"><span>Options</span><span class="r">›</span></div><div class="wi"><span>Permissions</span><span class="r">›</span></div><div class="ws"></div>
+  <div class="wi">Update to 0.2.0…</div><div class="wi">About LookLeap 0.1.0</div><div class="ws"></div><div class="wi">Exit</div></div>
+  <div class="win-taskbar"><span class="grow"></span><span>⌃</span><span class="sel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.6 12s3.9-6.6 10.4-6.6S22.4 12 22.4 12s-3.9 6.6-10.4 6.6S1.6 12 1.6 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg></span><span>🔊</span><span>🔋</span><span class="clock">11:42<br>11-12-2026</span></div></div><figcaption>The same items, order and wording as on the Mac.</figcaption></figure>
+<p>The same items, in the same order, with the same wording as on the Mac. The icon has the same
+three states: eye, crossed eye, eye with a warning.</p>
+<h3 id="w-52-first-run">5.2 First run</h3>
+<ol>
+<li>Windows may show "Windows protected your PC" for an unsigned download. The releases page and the
+   README show the two clicks (<strong>More info</strong>, then <strong>Run anyway</strong>) until the app is signed.</li>
+<li>Welcome window with the same text as on the Mac and <strong>Calibrate Now</strong>.</li>
+<li>Calibration: identical to the Mac (five dots per display, Space, Enter, R, Esc).</li>
+</ol>
+<h3 id="w-53-camera-blocked">5.3 Camera blocked</h3>
+<figure class="stage winbg"><div class="win-dialog"><div class="wt">LookLeap</div><div class="wb"><h4>Windows is not letting LookLeap use the camera</h4><p>Open Settings &gt; Privacy &amp; security &gt; Camera and switch on “Camera access” and “Let desktop apps access your camera”.</p><p>The camera is used only on this PC. No picture is saved or sent anywhere.</p></div><div class="wf"><span class="wbtn primary">Open Camera Settings</span><span class="wbtn">Not Now</span></div></div></figure>
+<p>The button opens <code>ms-settings:privacy-webcam</code> (Verified: Microsoft documents this address for the
+camera privacy page). If the organisation has blocked the camera by policy, the text says so
+instead, because the user cannot change it.</p>
+<h3 id="w-54-live-preview-and-update-prompt">5.4 Live preview and update prompt</h3>
+<p>As on the Mac.</p>
+<h2 id="w-6-requirements">6. Requirements</h2>
+<p>Requirements S-1 to S-11 (switching), C-1 to C-6 (calibration), K-1 to K-4 (camera), P-1 to P-7
+(power and memory), U-1 to U-6 (updates) and V-1 to V-5 (privacy) of the Mac document apply
+unchanged, with these Windows-specific additions and differences.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="id">W-1</td>
+<td>Tray icon with the menu of 5.1; left click and right click both open it.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-2</td>
+<td>Runs and installs without administrator rights, per user.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-3</td>
+<td>Camera permission: detect that Windows blocks desktop apps from the camera, explain it and open the right Settings page. Windows shows no per-app prompt for desktop apps, so there is nothing to "reset"; the menu item becomes <strong>Open Camera Settings</strong>.</td>
+<td><span class="pill grey">Planned</span>. Verified: Microsoft's support page says desktop apps "cannot be individually toggled" and are controlled by "Let desktop apps access your camera". Microsoft also documents newer per-app controls that administrators can set for desktop apps; the build must handle both</td>
+</tr>
+<tr>
+<td class="id">W-4</td>
+<td>Start at sign-in without administrator rights.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-5</td>
+<td>Global shortcut Ctrl+Alt+Win+G, registered only if free. Ctrl+Alt alone is avoided because it is AltGr on many keyboards.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-6</td>
+<td>Correct on displays with different scaling (100%, 150%, 200% mixed).</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-7</td>
+<td>Rest while the PC is locked, on the secure desktop, asleep, or in a remote session.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-8</td>
+<td>Option "also bring that window to the front". Windows restricts which app may take the foreground, so this ships after the core and may need a different mechanism than on the Mac.</td>
+<td><span class="pill grey">Later</span></td>
+</tr>
+<tr>
+<td class="id">W-9</td>
+<td>Updates: same rules as the Mac (this repository's releases only, HTTPS, checksum, identity). A running program cannot be overwritten on Windows, so the new version is staged beside the old one and swapped at restart. Once signed, the signature is checked too.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+<tr>
+<td class="id">W-10</td>
+<td>Download size under 60 MB; memory under 150 MB; processor under 5% of one core while the user sits still.</td>
+<td><span class="pill grey">Targets, to measure</span></td>
+</tr>
+<tr>
+<td class="id">W-11</td>
+<td>The PC's battery saver halves the resting rate; option to keep the camera off on battery.</td>
+<td><span class="pill grey">Planned</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="w-7-distribution-and-trust">7. Distribution and trust</h2>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>What the user sees</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub release, unsigned</td>
+<td>SmartScreen warning with two extra clicks</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>GitHub release, signed</td>
+<td>No warning once the certificate has reputation</td>
+<td>A code-signing identity</td>
+</tr>
+<tr>
+<td><code>winget install lookleap</code></td>
+<td>One command</td>
+<td>A public manifest; installers must run without user interaction and scripts are not accepted as installers (Verified: winget policies)</td>
+</tr>
+</tbody>
+</table>
+<p>Signing options, both <span class="pill green">Verified</span> to exist; price and eligibility to confirm when the time comes:</p>
+<ul>
+<li><strong>SignPath Foundation</strong>: free code signing for open-source projects that meet its conditions
+  (an OSI-approved licence, no proprietary parts, actively maintained).</li>
+<li><strong>Azure Artifact Signing</strong> (formerly Trusted Signing): Microsoft's paid managed signing service.</li>
+</ul>
+<h2 id="w-8-privacy-and-security">8. Privacy and security</h2>
+<p>Identical promises to the Mac build: no frame stored or sent; one small settings file under the
+user's profile; the only network request is the optional update check; no telemetry. Additional
+Windows points:</p>
+<ul>
+<li>No keyboard or mouse hooks.</li>
+<li>No service, no driver, no administrator component.</li>
+<li>The model files are part of the download and are checked against fixed checksums at start.</li>
+</ul>
+<h2 id="w-9-one-engine-two-implementations">9. One engine, two implementations</h2>
+<p>The decision logic must behave identically on both systems. The plan:</p>
+<ol>
+<li>The Swift engine exports a file of cases: calibration data, a stream of measurements with
+   timestamps, and the decision the engine made at each step, for each simulated desk.</li>
+<li>The C# engine replays the same file in its tests and must make the same decisions.</li>
+<li>Any change to the rules changes the file, and both sides must pass before a release.</li>
+</ol>
+<p>This keeps the 72 engine tests and the simulated desks as the single definition of behaviour.</p>
+<h2 id="w-10-testing">10. Testing</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine</td>
+<td>The shared case file, plus ported unit tests</td>
+<td>Any machine</td>
+</tr>
+<tr>
+<td>Face analysis</td>
+<td>The three face pictures from the Mac tests (head left, straight, right) through the ONNX models; yaw must follow the turn</td>
+<td>Windows build runner</td>
+</tr>
+<tr>
+<td>Cursor and displays</td>
+<td>Move the cursor and read it back; mixed-scaling arithmetic</td>
+<td>Windows build runner (one virtual display)</td>
+</tr>
+<tr>
+<td>Camera permission</td>
+<td>Detection logic against recorded settings states</td>
+<td>Windows build runner</td>
+</tr>
+<tr>
+<td>Install, tray, first run</td>
+<td>Smoke test and screenshot</td>
+<td>Windows build runner</td>
+</tr>
+<tr>
+<td>Person at a camera, two and three displays, mixed scaling, laptop on battery</td>
+<td>The same acceptance list as the Mac, section 11.1</td>
+<td>A real PC</td>
+</tr>
+</tbody>
+</table>
+<p>Windows build minutes cost about a sixth of Mac minutes on GitHub (0.010 against 0.062 US dollars
+a minute), so the Windows project can test on every push.</p>
+<h2 id="w-11-milestones">11. Milestones</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Outcome</th>
+<th>Proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W0, spike</td>
+<td>A console program: camera, ONNX models, six measurements printed live; time per frame and memory measured</td>
+<td>Sections 4.2 and 4.3; the processor budget</td>
+</tr>
+<tr>
+<td>W1, engine</td>
+<td>C# engine passing the shared case file</td>
+<td>Section 9</td>
+</tr>
+<tr>
+<td>W2, core app</td>
+<td>Tray icon, calibration, cursor jump, camera picker, on/off</td>
+<td>S, C, K requirements</td>
+</tr>
+<tr>
+<td>W3, fit and finish</td>
+<td>Power rules, permissions help, live preview, start at sign-in, shortcut</td>
+<td>P and W requirements</td>
+</tr>
+<tr>
+<td>W4, shipping</td>
+<td>Installer, updater, release workflow, unsigned release</td>
+<td>U requirements</td>
+</tr>
+<tr>
+<td>W5, trust</td>
+<td>Signing, winget</td>
+<td>Section 7</td>
+</tr>
+</tbody>
+</table>
+<p>W0 comes first because it is the only step that can invalidate the plan: if the models cannot run
+within the processor budget on an ordinary laptop, section 4.2 changes.</p>
+<h2 id="w-12-risks-and-open-questions">12. Risks and open questions</h2>
+<table>
+<thead>
+<tr>
+<th>Risk or question</th>
+<th>Why it matters</th>
+<th>How it gets answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Head-angle quality from landmarks on Windows versus Apple's Vision on the Mac</td>
+<td>Different measurements could need different thresholds</td>
+<td>W0 measures the same three pictures and a live session; calibration adapts per user either way</td>
+</tr>
+<tr>
+<td>Converting the MediaPipe models to ONNX</td>
+<td>A conversion can change results</td>
+<td>Compare against MediaPipe's own output on the test pictures in W0</td>
+</tr>
+<tr>
+<td>SmartScreen for an unsigned app</td>
+<td>People abandon installs at a warning</td>
+<td>Sign before any public announcement</td>
+</tr>
+<tr>
+<td>Antivirus heuristics for an app that moves the cursor and uses the camera</td>
+<td>False alarms</td>
+<td>No hooks, no injection, signed binary; submit to Microsoft for analysis if flagged</td>
+</tr>
+<tr>
+<td>Cursor movement while an administrator window is in front</td>
+<td>The jump may be ignored there</td>
+<td>Test in W2; documented as a limit if so</td>
+</tr>
+<tr>
+<td>Camera in use by a video call on Windows 10</td>
+<td>LookLeap cannot see</td>
+<td>Rest and say so; resumes when the camera is free</td>
+</tr>
+<tr>
+<td>Download size with the .NET runtime included</td>
+<td>A large file for a small tool</td>
+<td>Trim the published output; measure in W0</td>
+</tr>
+<tr>
+<td>Windows on Arm</td>
+<td>Growing share of laptops</td>
+<td>After 1.0; ONNX Runtime supports it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w-13-decisions-needed-from-rahul">13. Decisions needed from Rahul</h2>
+<ol>
+<li>Go-ahead to start W0.</li>
+<li>Agreement on C# and .NET 8, or a preference for another stack.</li>
+<li>Whether Windows waits for the Mac build's first hands-on test, so that lessons from it land in
+   both. Recommended: yes, the rules should be proven on one system first.</li>
+<li>Signing route and budget.</li>
+</ol>
+<h2 id="w-14-sources">14. Sources</h2>
+<p>See <a href="https://github.com/jatsrahul/lookleap/blob/main/docs/SOURCES.md" target="_blank" rel="noopener noreferrer">SOURCES.md</a>.</p></div></div></article>
+</main>
+<footer><div class="wrap">Source of this page: <code>docs/PRD-macos.md</code> and <code>docs/PRD-windows.md</code> in the repository <code>jatsrahul/lookleap</code>. Screen pictures are mock-ups drawn for this document, except where the text says a screenshot was taken.</div></footer>
+<script>
+(function(){
+  function show(tab){
+    document.querySelectorAll('.doc').forEach(function(d){d.classList.toggle('on', d.id===tab);});
+    document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on', b.dataset.tab===tab);});
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(el){
+    el.addEventListener('click', function(e){ if(el.tagName==='A'){e.preventDefault();} show(el.dataset.tab); window.scrollTo({top: document.querySelector('main').offsetTop - 70, behavior:'smooth'}); });
+  });
+  document.querySelectorAll('.toc a').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); var t=document.getElementById(a.getAttribute('href').slice(1)); if(t){ window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY - 80, behavior:'smooth'}); } });
+  });
+})();
+</script>
+</body></html>

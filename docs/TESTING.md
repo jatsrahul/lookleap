@@ -54,6 +54,10 @@ The engine's 72 tests also pass on Linux (Swift 6.0.3), where the engine was dev
 | Resting analysis rate the cap allows on that virtual Mac | 3.5 a second |
 | Vision's landmark request on its own, for the head turned 43° | yaw -45.0° exactly, no pitch (which is why LookLeap runs the face-finding request too) |
 
+The release workflow has also run once: it repeated the tests, built the app for Apple silicon and
+Intel together, packaged it and published release 0.1.0 (the tag `v0.1.0` exists in the
+repository).
+
 The launch test starts the built app, waits eight seconds, confirms it is still running and takes
 a screenshot. The screenshot shows the welcome window with the app icon and the eye in the menu
 bar.

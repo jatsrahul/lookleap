@@ -117,7 +117,8 @@ LookLeap is not signed with a paid Apple certificate), choose **Permissions > Re
 The decision logic lives in `Sources/LookLeapCore`, plain Swift with no Apple-only code, and is
 covered by unit tests and by simulated working sessions. Camera, Vision, cursor and menu are in
 `Sources/LookLeapMac`. The product requirements are in [docs/PRD-macos.md](docs/PRD-macos.md)
-and [docs/PRD-windows.md](docs/PRD-windows.md).
+and [docs/PRD-windows.md](docs/PRD-windows.md); `docs/PRD.html` is the same content as one page
+with pictures of every screen (download it and open it in a browser).
 
 ## What has been tested
 
