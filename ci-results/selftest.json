@@ -6,16 +6,18 @@
 
   ],
   "cursorLandedWithinPoints" : 0,
-  "cursorMoveMicroseconds" : 184.125,
+  "cursorMoveMicroseconds" : 427.541,
   "failures" : [
 
   ],
-  "macOS" : "Version 15.8.2 (Build 24H232)",
+  "macOS" : "Version 15.8.3 (Build 24H241)",
   "onBattery" : false,
   "screens" : [
     "Apple Virtual: 1024x768 at 0,0"
   ],
   "stateFile" : "\/Users\/runner\/Library\/Application Support\/LookLeap\/state.json",
   "version" : "0.1.0",
-  "visionEmptyFrameMilliseconds" : 140.24654200000001
+  "visionMillisecondsPerFrame" : 85.599999999999994,
+  "visionPercentOfOneCoreAt10PerSecond" : 86,
+  "visionSampleFaceYawDegrees" : -0
 }
