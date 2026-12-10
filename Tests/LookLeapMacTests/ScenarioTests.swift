@@ -77,7 +77,7 @@ final class ScenarioTests: XCTestCase {
 
             // First each dot gets its own fifth of the stretch. A short
             // stretch leaves a dot with fewer readings than calibration asks
-            // for (20 frames are 4 per dot; it wants 6), so the dots then
+            // for (13 frames are 2 or 3 per dot; it wants 6), so the dots then
             // also take the fifth of the dot before them, and so on, until
             // every dot has enough or has seen the whole stretch.
             let shares = Scenario.shares(of: measured.count, among: dots.count)
@@ -152,13 +152,13 @@ final class ScenarioTests: XCTestCase {
     func testTheScriptIsReadAsWritten() throws {
         let (scenario, folder) = try footage()
         XCTAssertEqual(scenario.framesPerSecond, 10)
-        XCTAssertEqual(scenario.calibration[1], Scenario.Stretch(clip: "A", from: 15, to: 55))
-        XCTAssertEqual(scenario.calibration[2], Scenario.Stretch(clip: "C", from: 58, to: 77))
-        XCTAssertEqual(scenario.steps.count, 10)
+        XCTAssertEqual(scenario.calibration[1], Scenario.Stretch(clip: "A", from: 11, to: 47))
+        XCTAssertEqual(scenario.calibration[2], Scenario.Stretch(clip: "B", from: 61, to: 73))
+        XCTAssertEqual(scenario.steps.count, 12)
         XCTAssertEqual(scenario.steps[0].expect, .screen(1))
         XCTAssertEqual(scenario.steps[3].expect, .stay)
         XCTAssertEqual(scenario.steps[8].expect, .any)
-        XCTAssertEqual(scenario.steps[2].stretch, Scenario.Stretch(clip: "B", from: 17, to: 33, repeatLast: 10))
+        XCTAssertEqual(scenario.steps[1].stretch, Scenario.Stretch(clip: "B", from: 59, to: 73, repeatLast: 10))
         // Every frame the script names is in the bundle.
         var stretches = scenario.steps.map { $0.stretch }
         stretches.append(contentsOf: scenario.calibration.values)
