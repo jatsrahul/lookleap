@@ -1,0 +1,38 @@
+Building for production...
+[Planning deferred tasks]
+[20 / 39]
+[21 / 40] LookLeapCore
+[31 / 75]
+[34 / 75]
+[39 / 75]
+[41 / 75]
+[45 / 75]
+[47 / 75]
+[50 / 75]
+[53 / 75]
+[55 / 75]
+[56 / 75]
+[57 / 75] LookLeapCore
+[64 / 76] LookLeapMac
+[74 / 128]
+[82 / 128]
+[88 / 128]
+[93 / 128]
+[98 / 128]
+[102 / 128]
+[106 / 128]
+[111 / 128]
+[113 / 128]
+[114 / 128]
+[115 / 128]
+[116 / 128]
+[117 / 128] LookLeapMac
+[124 / 129] LookLeap-product
+[126 / 130] LookLeap-product
+[128 / 130] LookLeap-product
+[129 / 130] LookLeap-product
+Build complete! (16.25 sec)
+build/LookLeap.app: replacing existing signature
+Built build/LookLeap.app (version 0.1.1, build 1)
+Non-fat file: build/LookLeap.app/Contents/MacOS/LookLeap is architecture: arm64
+1.4M	build/LookLeap.app
