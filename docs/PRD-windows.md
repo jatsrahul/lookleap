@@ -42,6 +42,8 @@ As in the [Mac requirements](PRD-macos.md), sections 2 and 3. Additional goals f
 
 | Product | Cost, licence | Needs | What it does | Gap LookLeap fills |
 | --- | --- | --- | --- | --- |
+| **Glance Switch** | 29.99 US dollars once, closed source | Webcam | Keyboard focus and pointer follow the screen you face; tray icon; needs only the camera switch on Windows | Paid and closed; goes online for its licence key and updates |
+| Eyeware Beam | 29.99 US dollars once, closed source | Webcam or phone | Gaming tracker with a "Multi-Screen Pointer" | Gaming first; paid |
 | Tobii eye trackers with the Tobii Experience app | Hardware | A Tobii sensor | "Warp between monitors": moves the cursor to the monitor you look at. Tobii's own notes say some mouse features are disabled with more than one screen on some devices | Works with the webcam people already have |
 | `bugraskl/eye-tracker` | Free, MIT | Webcam | Cursor and keyboard focus follow the display looked at. Its own measurements on a desktop Ryzen 7 with Windows 11: 0.55% of the whole processor on average (9% of one core), 11 ms per analysed frame, about 200 MB of memory | A large Python application; LookLeap is the small single-purpose version. Its figures are the benchmark to match on processor use and to beat on memory |
 | `shubhendam/LookHop`, `kunalraj0316/gazehop` | Free, MIT | Webcam, Python | Same idea, created November 2026 | Early projects that need Python or carry a Python runtime |

@@ -7,6 +7,11 @@ own test runs, it is marked "own measurement" and the record is in [TESTING.md](
 
 | Claim | Source |
 | --- | --- |
+| Glance Switch: 29.99 US dollars one-time (list 49.99); macOS 14 or later and Windows 10 and 11; moves keyboard focus to the screen, window or split pane you face and brings the pointer along; 300 ms default delay; nine calibration spots per screen; learns from clicks; "only goes online to check your license key and look for updates" | https://glanceswitch.com (read 11 December 2026) |
+| Eyeware Beam: 29.99 US dollars one-time; Windows, Linux and macOS; "Multi-Screen Pointer & Mouse Jump" | https://beam.eyeware.tech/pricing/ |
+| `jnsahaj/gazectl`: MIT, 134 stars, created 25 March 2026, last push 28 March 2026; Apple Vision head yaw; "moves the cursor to the target monitor and clicks to focus" | https://github.com/jnsahaj/gazectl |
+| "Is there any software for Mac which watches out head and focus a window…" | Ask Different, 24 June 2014: https://apple.stackexchange.com/questions/135947/switch-between-monitors-using-camera |
+| "In a setup with 3 or more monitors, it can take a long time to move the mouse between monitors…" and "Constantly moving the mouse cursor between the large external monitor and the laptop screen is fatiguing." | Microsoft PowerToys issue 984 (opened 19 December 2019; comment of 3 January 2022): https://github.com/microsoft/PowerToys/issues/984 |
 | macOS Head Pointer moves the pointer with the movement of the face or head, using a built-in or connected camera; it lives in System Settings > Accessibility > Pointer Control | Apple Support, "Move the pointer using head pointer on Mac": https://support.apple.com/guide/mac-help/use-head-pointer-mchlb2d4782b/mac |
 | Tobii's software offers "warp between monitors", which moves the cursor to the monitor you are looking at | Tobii Help Center, "Features on your Lenovo m70/m90": https://help.tobii.com/hc/en-us/articles/360009397938-Features-on-your-Lenovo-m70-m90 |
 | Some Tobii mouse features are disabled when several screens are connected | Tobii Help Center, "Windows Interaction features": https://help.tobii.com/hc/en-us/articles/209525449-Windows-Interaction-features |

@@ -32,10 +32,19 @@ GitHub releases with one click.
   flicks on the trackpad, plus a moment to find the pointer.
 - The user's own words: "I have two screens, at times three screens, and I have to physically move my
   mouse cursor to a different screen to start working on it."
-- Existing answers are keyboard shortcuts that jump the cursor between displays (the user has to
-  remember and press them), dedicated eye-tracking hardware (costs money, sits on one display), or
-  full head-mouse accessibility tools that steer the pointer continuously, which is far more than
-  this needs and tiring for everyday use. See section 4.
+- People have asked for exactly this for years:
+  - "Is there any software for Mac which watches out head and focus a window that is in a specified
+    monitor based on our head angle? I'm using 3 monitors at the same time and hitting cmd + tab is
+    always the pain." (Ask Different, 2014)
+  - "In a setup with 3 or more monitors, it can take a long time to move the mouse between
+    monitors. Additionally, sometimes the mouse pointer can be lost and hard to find again."
+    (Microsoft PowerToys issue 984, 2019)
+  - "Constantly moving the mouse cursor between the large external monitor and the laptop screen is
+    fatiguing." (the same issue, 2022)
+- Until 2026 the answers were keyboard shortcuts that jump the cursor between displays (the user
+  has to remember and press them), dedicated eye-tracking hardware, or head-mouse accessibility
+  tools that steer the pointer continuously. In 2026 webcam products for this appeared, paid and
+  free. See section 4.
 
 ## 3. Goals and non-goals
 
@@ -62,6 +71,9 @@ GitHub releases with one click.
 
 | Product | Platforms | Cost, licence | Needs | What it does | Why it is not the answer |
 | --- | --- | --- | --- | --- | --- |
+| **Glance Switch** | Mac, Windows | 29.99 US dollars once (list 49.99), closed source | Any webcam | Moves keyboard focus to the screen, window or split pane you face and brings the pointer along; eye icon in the menu bar or tray; 300 ms wait, nine calibration spots per screen, learns from clicks | The polished paid product, and almost certainly the kind of thing this project was inspired by. Closed, paid, and goes online for its licence key and updates |
+| Eyeware Beam | Windows, Mac, Linux | 29.99 US dollars once, closed source | Webcam or phone | A gaming head and eye tracker that also has a "Multi-Screen Pointer" | Gaming first; paid |
+| `jnsahaj/gazectl` | Mac | Free, MIT, 134 stars | Any webcam | Command-line tool: Apple Vision head angle, two seconds of calibration per monitor, moves the cursor and clicks to take focus | A terminal tool; clicks on your behalf; idle since March 2026 |
 | Keyboard shortcuts in window managers and cursor utilities | Mac | Free to paid | Nothing | A key press sends the cursor to the next display | The user must remember and press a key each time |
 | macOS Head Pointer (Accessibility) | Mac | Built in | Any camera | Head movement steers the pointer continuously | Built for hands-free control, not for display switching; constant motion |
 | Tobii eye trackers with "warp between monitors" | Windows | Hardware purchase | A Tobii sensor | Moves the cursor to the monitor you look at | Extra hardware; Windows only |
@@ -69,7 +81,10 @@ GitHub releases with one click.
 | Saccade (Rahul's private fork of the above, October 2026) | Windows, Mac, Linux | Private | Any webcam | As above, plus window and pane focus | Never released; its last build run on 23 October failed on every job within three seconds |
 | Small recent projects (`shubhendam/LookHop`, two called `gazehop`, a prototype called `glancehop`), all created in November and December 2026 | Windows first, some Mac | Free, mostly MIT | Any webcam | Same idea | Python projects, 0 to 3 stars each; none is a native Mac menu-bar app |
 
-LookLeap's place among these: the smallest thing that does the one job well. A native app of about
+So the idea is proven and the market is crowded. LookLeap cannot win by existing; it has to win
+on being free, open, native, tiny and trustworthy: no licence server, no click on the user's
+behalf, permissions that survive updates, and tests anyone can run. Its place among these: the
+smallest thing that does the one job well. A native app of about
 1.4 MB that uses the face analysis already built into macOS, so there is no model to download and no
 Python runtime, with the camera off whenever it cannot help.
 
