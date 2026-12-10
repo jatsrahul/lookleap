@@ -1,0 +1,10 @@
+run: 48627936061  commit: 1c4874736a3798b0f2164f58c3fe2680b4181541  trigger: 4 macos-15 macos-26 xcode-27
+machine: macos-15
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+arm64
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: arm64-apple-macosx15.0
+Xcode 16.4
+Build version 16F6

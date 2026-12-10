@@ -1,0 +1,13 @@
+Building for production...
+[0/6] Write sources
+[3/6] Write swift-version--79AA4F9932D1E87A.txt
+[5/7] Compiling LookLeapCore Calibration.swift
+[6/8] Compiling LookLeapMac AppCoordinator.swift
+[7/9] Compiling LookLeap main.swift
+[7/9] Write Objects.LinkFileList
+[8/9] Linking LookLeap
+Build of product 'LookLeap' complete! (12.62s)
+build/LookLeap.app: replacing existing signature
+Built build/LookLeap.app (version 0.1.1, build 1)
+Non-fat file: build/LookLeap.app/Contents/MacOS/LookLeap is architecture: arm64
+1.4M	build/LookLeap.app
