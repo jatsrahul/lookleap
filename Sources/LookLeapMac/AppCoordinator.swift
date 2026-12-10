@@ -2,10 +2,11 @@ import AppKit
 import AVFoundation
 import LookLeapCore
 
-/// Connects the camera, the engine, the cursor and the menu. Everything here
-/// runs on the main thread; only frame analysis happens elsewhere.
+/// Connects the camera, the engine, the cursor and the control panel.
+/// Everything here runs on the main thread; only frame analysis happens
+/// elsewhere.
 public final class AppCoordinator: NSObject {
-    private let stateFile = StateFile(url: AppInfo.stateFileURL)
+    private let stateFile: StateFile
     private var stored: StoredState
     private var engine: LookLeapEngine
     private var layout: ScreenLayout
@@ -20,6 +21,10 @@ public final class AppCoordinator: NSObject {
     private var calibration: CalibrationController?
     private var housekeeping: Timer?
     private var screenObserver: NSObjectProtocol?
+    /// Recorded footage in place of the camera (developer switch `--replay`).
+    private var replay: ReplaySource?
+    /// The scripted end-to-end run (developer switch `--autotest`).
+    private var autotest: AutoTest?
 
     private var cameraStarting = false
     private var nextCameraAttempt: TimeInterval = 0
@@ -33,8 +38,16 @@ public final class AppCoordinator: NSObject {
     private var frameTimes: [TimeInterval] = []
     public private(set) var jumpCount = 0
     public private(set) var hotKeyRegistered = false
+    /// The engine has learned something that is not on disk yet.
+    private var unsavedLearning = false
+    private var lastStateWrite: TimeInterval = -Double.infinity
+    /// What the engine learns is written to disk at most this often.
+    static let learningSaveInterval: TimeInterval = 30
 
     public override init() {
+        // An automated run brings its own, empty state file, so that it
+        // starts from nothing and never touches the user's settings.
+        stateFile = StateFile(url: TestMode.stateFileURL ?? AppInfo.stateFileURL)
         stored = stateFile.load()
         engine = LookLeapEngine(settings: stored.settings)
         layout = ScreenProvider.currentLayout()
@@ -43,6 +56,19 @@ public final class AppCoordinator: NSObject {
 
     public func start() {
         menu = StatusMenuController(app: self)
+        if let folder = TestMode.options.replayFolder, let scenario = TestMode.scenario {
+            let source = ReplaySource(folder: URL(fileURLWithPath: folder), scenario: scenario)
+            // Recorded frames enter the same path as camera frames.
+            source.deliver = { [weak self] frame, done in
+                self?.camera.submit(replayFrame: frame, then: done)
+            }
+            source.calibrationScreen = { [weak self] in self?.replayCalibrationScreen() }
+            if TestMode.options.autotestFolder == nil {
+                // Tried by hand: the scenario's steps go round and round.
+                source.play(source.framesOfAllSteps(), loop: true)
+            }
+            replay = source
+        }
         camera.onReading = { [weak self] sample, time in self?.handle(sample: sample, time: time) }
         camera.onDevicesChanged = { [weak self] in
             self?.refreshProfile()
@@ -67,7 +93,17 @@ public final class AppCoordinator: NSObject {
 
         refreshProfile()
         reconsider()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.welcomeIfNeeded() }
+        if !TestMode.options.isActive {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.welcomeIfNeeded() }
+        }
+        if TestMode.options.showPanel {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.showPanel() }
+        }
+        if let folder = TestMode.options.autotestFolder, let source = replay {
+            let test = AutoTest(app: self, replay: source, output: URL(fileURLWithPath: folder))
+            autotest = test
+            test.begin()
+        }
     }
 
     // MARK: LookLeapSettings and state
@@ -88,6 +124,22 @@ public final class AppCoordinator: NSObject {
 
     private func save() {
         try? stateFile.save(stored)
+        unsavedLearning = false
+        lastStateWrite = AppInfo.now
+    }
+
+    /// Writes what the engine has learned, but not more often than every
+    /// half minute: learning can happen many times in a busy hour and none
+    /// of it is urgent.
+    private func saveLearningIfDue() {
+        guard unsavedLearning, AppInfo.now - lastStateWrite >= AppCoordinator.learningSaveInterval else { return }
+        save()
+    }
+
+    /// Called when the app is about to quit: what the engine has learned
+    /// since the last write must not be lost.
+    public func prepareToQuit() {
+        if unsavedLearning { save() }
     }
 
     private func applyHotKey() {
@@ -99,8 +151,20 @@ public final class AppCoordinator: NSObject {
         }
     }
 
-    /// The camera the settings point at, if it is connected.
-    public var resolvedCameraID: String? { CameraManager.resolve(settings.cameraID) }
+    /// The camera the settings point at, if it is connected. Recorded
+    /// footage counts as a camera of its own.
+    public var resolvedCameraID: String? {
+        if replay != nil { return ReplaySource.cameraID }
+        return CameraManager.resolve(settings.cameraID)
+    }
+
+    /// Whether the camera may be used. Recorded footage needs no permission.
+    public var cameraPermission: PermissionState {
+        replay != nil ? .granted : PermissionCenter.camera
+    }
+
+    /// The engine's running totals: how many jumps, and what became of them.
+    public var jumpStats: JumpStats { engine.stats }
 
     /// Picks the calibration that belongs to the current displays and camera.
     private func refreshProfile() {
@@ -111,7 +175,12 @@ public final class AppCoordinator: NSObject {
     }
 
     private func screensChanged() {
-        layout = ScreenProvider.currentLayout()
+        let fresh = ScreenProvider.currentLayout()
+        // The halves of a split test layout stay what they are when the system
+        // reports a change that does not resize the display; an automated
+        // run's calibration must not be cancelled for that.
+        if TestMode.options.splitLayout, fresh == layout { return }
+        layout = fresh
         // The dots on screen no longer match the displays.
         calibration?.cancel()
         refreshProfile()
@@ -134,7 +203,7 @@ public final class AppCoordinator: NSObject {
     /// Starts or stops the camera according to the power policy. Called
     /// whenever anything that matters changes, and once a second.
     public func reconsider() {
-        let inputs = PowerInputs(
+        var inputs = PowerInputs(
             enabled: settings.enabled,
             screenCount: layout.screens.count,
             calibrated: engine.profile != nil,
@@ -145,16 +214,25 @@ public final class AppCoordinator: NSObject {
             secondsSinceFace: AppInfo.now - lastFaceTime,
             secondsSinceInput: CursorController.secondsSinceAnyInput()
         )
+        if replay != nil {
+            // A build machine has nobody at the keyboard, may sit behind a
+            // lock screen and may count as running on battery. None of that
+            // says anything about the footage, so it must not stop the run.
+            // The rules themselves (off, one display, not calibrated) still apply.
+            inputs.sessionActive = true
+            inputs.onBattery = false
+            inputs.secondsSinceInput = 0
+        }
         engine.lowPower = PowerMonitor.lowPowerMode
         switch PowerPolicy.decide(inputs) {
         case .off(let reason):
             cameraOff = reason
-            if camera.isRunning { camera.stop() }
+            if camera.isRunning { stopCamera() }
             lastOutput = nil
         case .on:
             cameraOff = nil
-            guard PermissionCenter.camera == .granted, let id = resolvedCameraID else {
-                if camera.isRunning { camera.stop() }
+            guard cameraPermission == .granted, let id = resolvedCameraID else {
+                if camera.isRunning { stopCamera() }
                 break
             }
             if camera.isRunning, camera.activeDeviceID == id { break }
@@ -164,26 +242,52 @@ public final class AppCoordinator: NSObject {
     }
 
     private func startCamera(_ id: String) {
+        if let replay = replay {
+            // Recorded footage: there is no camera to open, the frames come
+            // from disk. From here on everything is as with a camera.
+            camera.startReplay(deviceID: id)
+            cameraDidStart()
+            replay.start()
+            return
+        }
         cameraStarting = true
         camera.start(deviceID: id) { [weak self] result in
             guard let self = self else { return }
             self.cameraStarting = false
             switch result {
             case .success:
-                self.cameraError = nil
-                // A fresh minute before "nobody there" can switch it off again.
-                self.lastFaceTime = AppInfo.now
-                self.engine.reset()
-                self.camera.setAnalysisInterval(
-                    self.calibration != nil ? LookLeapEngine.activeInterval : self.engine.idleInterval,
-                    urgent: self.calibration != nil
-                )
+                self.cameraDidStart()
             case .failure(let failure):
                 self.cameraError = failure.description
                 self.nextCameraAttempt = AppInfo.now + 5
             }
             self.menu?.refresh()
         }
+    }
+
+    private func cameraDidStart() {
+        cameraError = nil
+        // A fresh minute before "nobody there" can switch it off again.
+        lastFaceTime = AppInfo.now
+        engine.reset()
+        camera.setAnalysisInterval(
+            calibration != nil ? LookLeapEngine.activeInterval : engine.idleInterval,
+            urgent: calibration != nil
+        )
+    }
+
+    private func stopCamera() {
+        camera.stop()
+        replay?.stop()
+    }
+
+    /// Which screen's calibration footage the replay should show: the screen
+    /// of the dot on display, or nil when no calibration is on.
+    private func replayCalibrationScreen() -> Int? {
+        guard let calibration = calibration else { return nil }
+        // On the first and the last page there is no dot; any face will do there.
+        let id = calibration.currentDotScreenID ?? Scenario.screenIDs(in: layout).first
+        return Scenario.screenNumber(of: id, in: layout) ?? 1
     }
 
     private func handle(sample: FaceSample?, time: TimeInterval) {
@@ -225,6 +329,15 @@ public final class AppCoordinator: NSObject {
                 if settings.showJumpHighlight { highlight.flash(at: jump.point) }
                 if settings.focusWindowAfterJump { WindowFocus.focusWindow(at: jump.point) }
             }
+            autotest?.noteJump(toScreenID: jump.screenID, sentTo: jump.point)
+        }
+        if let learned = output.learnedProfile {
+            // The engine has refined the calibration from the user's own use
+            // of the mouse. Keep it where the next start will find it; it is
+            // the same profile the engine now works with.
+            stored.save(learned)
+            unsavedLearning = true
+            saveLearningIfDue()
         }
         camera.setAnalysisInterval(output.nextInterval, urgent: output.pendingScreen != nil)
         // While the user rests on the cursor's own display (or is away), a
@@ -234,13 +347,17 @@ public final class AppCoordinator: NSObject {
         camera.setStillFrameReuse(resting && !preview.isVisible)
         let statusChanged = output.status != lastOutput?.status
         lastOutput = output
-        if statusChanged { menu?.refresh() }
+        // A jump changes the totals in the panel's footer.
+        if statusChanged || output.jump != nil { menu?.refresh() }
         updatePreview(time)
     }
 
     private func tick() {
         reconsider()
-        if settings.checkForUpdates, !updater.isBusy,
+        saveLearningIfDue()
+        // An automated run makes no network request and leaves no trace in
+        // the user's preferences.
+        if autotest == nil, settings.checkForUpdates, !updater.isBusy,
            UpdatePolicy.isDue(lastCheck: updater.lastCheck, now: Date()) {
             updater.check()
         }
@@ -250,6 +367,7 @@ public final class AppCoordinator: NSObject {
 
     public func startCalibration() {
         guard calibration == nil else { return }
+        menu?.closePanel()
         guard layout.screens.count >= 2 else {
             alert(
                 "LookLeap needs a second display",
@@ -260,7 +378,7 @@ public final class AppCoordinator: NSObject {
         withCameraPermission { [weak self] in
             guard let self = self, self.calibration == nil else { return }
             guard let cameraID = self.resolvedCameraID else {
-                self.alert("No camera found", "Connect a camera, or pick one under Camera in the menu.")
+                self.alert("No camera found", "Connect a camera, or pick one under Camera in LookLeap's panel (the eye in the menu bar).")
                 return
             }
             let controller = CalibrationController(layout: self.layout, cameraID: cameraID)
@@ -285,7 +403,7 @@ public final class AppCoordinator: NSObject {
 
     /// Runs `then` once the camera may be used; otherwise explains how to allow it.
     private func withCameraPermission(_ then: @escaping () -> Void) {
-        switch PermissionCenter.camera {
+        switch cameraPermission {
         case .granted:
             then()
         case .notAsked:
@@ -307,11 +425,13 @@ public final class AppCoordinator: NSObject {
     }
 
     private func explainCameraPermission() {
+        menu?.closePanel()
         NSApp.activate(ignoringOtherApps: true)
         let box = NSAlert()
         box.messageText = "LookLeap is not allowed to use the camera"
         box.informativeText = "Open System Settings, go to Privacy & Security > Camera and switch LookLeap on. "
-            + "If LookLeap is not in the list, choose Permissions > Reset and Ask Again from its menu.\n\n"
+            + "If LookLeap is not in the list, click the eye in the menu bar and choose "
+            + "\"Reset and ask again…\" under Permissions.\n\n"
             + "The camera is used only on this Mac. No picture is saved or sent anywhere."
         box.addButton(withTitle: "Open Camera Settings")
         box.addButton(withTitle: "Not Now")
@@ -325,10 +445,15 @@ public final class AppCoordinator: NSObject {
         PermissionCenter.openSettings(PermissionCenter.windowControlSettingsURLs)
     }
 
+    public func openCameraSettings() {
+        PermissionCenter.openSettings(PermissionCenter.cameraSettingsURLs)
+    }
+
     /// Clears what macOS remembers about LookLeap's permissions and asks again.
     /// This is the cure when a permission looks allowed but does not work,
     /// which happens after an update of an app without a paid Apple signature.
     public func resetPermissions() {
+        menu?.closePanel()
         NSApp.activate(ignoringOtherApps: true)
         let box = NSAlert()
         box.messageText = "Reset LookLeap's permissions?"
@@ -337,7 +462,7 @@ public final class AppCoordinator: NSObject {
         box.addButton(withTitle: "Reset and Ask Again")
         box.addButton(withTitle: "Cancel")
         guard box.runModal() == .alertFirstButtonReturn else { return }
-        if camera.isRunning { camera.stop() }
+        if camera.isRunning { stopCamera() }
         PermissionCenter.reset(service: "Camera")
         PermissionCenter.reset(service: "Accessibility")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
@@ -348,6 +473,7 @@ public final class AppCoordinator: NSObject {
     // MARK: Live preview
 
     public func showPreview() {
+        menu?.closePanel()
         withCameraPermission { [weak self] in
             guard let self = self else { return }
             self.preview.show(session: self.camera.session)
@@ -355,11 +481,22 @@ public final class AppCoordinator: NSObject {
         }
     }
 
+    public func closePreview() {
+        preview.close()
+    }
+
     private func updatePreview(_ time: TimeInterval) {
         guard preview.isVisible, time - lastPreviewUpdate > 0.2 else { return }
         lastPreviewUpdate = time
         var lines: [String] = []
-        let cameraName = CameraManager.devices().first { $0.id == camera.activeDeviceID }?.name ?? "none"
+        let cameraName: String
+        if let replay = replay {
+            cameraName = ReplaySource.cameraName
+            // There is no camera picture to show; show the frame being replayed.
+            if let frame = replay.lastImage { preview.showFootage(frame) }
+        } else {
+            cameraName = CameraManager.devices().first { $0.id == camera.activeDeviceID }?.name ?? "none"
+        }
         let counts = camera.frameCounts
         lines.append("Camera: \(cameraName)   \(frameTimes.count / 2) readings/s")
         lines.append("Frames analysed: \(counts.analysed)   answered without analysis (nothing moved): \(counts.reused)")
@@ -398,7 +535,7 @@ public final class AppCoordinator: NSObject {
         preview.update(lines: lines)
     }
 
-    // MARK: What the menu shows
+    // MARK: What the panel shows
 
     public enum Mood {
         case following, resting, attention
@@ -407,7 +544,7 @@ public final class AppCoordinator: NSObject {
     public var statusLine: String {
         if calibration != nil { return "Calibrating…" }
         if !settings.enabled { return "Off" }
-        switch PermissionCenter.camera {
+        switch cameraPermission {
         case .denied, .restricted: return "Needs permission to use the camera"
         case .notAsked: return "Has not asked for the camera yet"
         case .granted: break
@@ -437,7 +574,7 @@ public final class AppCoordinator: NSObject {
     public var mood: Mood {
         if calibration != nil { return .following }
         if !settings.enabled { return .resting }
-        if PermissionCenter.camera != .granted { return .attention }
+        if cameraPermission != .granted { return .attention }
         if let reason = cameraOff {
             return reason == .needsCalibration ? .attention : .resting
         }
@@ -448,6 +585,12 @@ public final class AppCoordinator: NSObject {
     // MARK: Small helpers
 
     private func alert(_ title: String, _ text: String) {
+        if let test = autotest {
+            // Nobody is there to press OK; the message goes into the report.
+            test.note(problem: "\(title): \(text)")
+            return
+        }
+        menu?.closePanel()
         NSApp.activate(ignoringOtherApps: true)
         let box = NSAlert()
         box.messageText = title
@@ -474,6 +617,7 @@ public final class AppCoordinator: NSObject {
     }
 
     public func confirmAndInstall(_ release: ReleaseInfo) {
+        menu?.closePanel()
         NSApp.activate(ignoringOtherApps: true)
         let box = NSAlert()
         box.messageText = "Update LookLeap to \(release.version)?"
@@ -486,6 +630,68 @@ public final class AppCoordinator: NSObject {
         if box.runModal() == .alertFirstButtonReturn {
             updater.install(release)
         }
+    }
+
+    // MARK: What the panel's controls do
+
+    public func showPanel() {
+        menu?.showPanel()
+    }
+
+    public func closePanel() {
+        menu?.closePanel()
+    }
+
+    /// The big switch in the panel's header.
+    public func setEnabled(_ on: Bool) {
+        if on != settings.enabled { toggle() }
+    }
+
+    public func setFocusWindowAfterJump(_ on: Bool) {
+        updateSettings { $0.focusWindowAfterJump = on }
+        // Bringing another app's window to the front needs a permission.
+        if on, !PermissionCenter.accessibilityGranted { fixAccessibility() }
+    }
+
+    public func setStartAtLogin(_ on: Bool) {
+        do {
+            try LoginItem.set(on)
+        } catch {
+            menu?.closePanel()
+            NSApp.activate(ignoringOtherApps: true)
+            let box = NSAlert()
+            box.messageText = "Start at Login could not be changed"
+            box.informativeText = "Move LookLeap to your Applications folder and try again.\n\n\(error.localizedDescription)"
+            box.runModal()
+        }
+        menu?.refresh()
+    }
+
+    public func quit() {
+        NSApp.terminate(nil)
+    }
+
+    // MARK: For the automated end-to-end run
+
+    // What the scripted run looks at and takes pictures of. Nothing here
+    // changes what the app does.
+
+    var currentLayout: ScreenLayout { layout }
+    var activeCalibration: CalibrationController? { calibration }
+    var isCameraRunning: Bool { camera.isRunning }
+    var analysedFrames: Int { camera.frameCounts.analysed }
+    var analysisMilliseconds: Double { camera.analysisMilliseconds }
+    var panelView: NSView? { menu?.panelView }
+    var previewView: NSView? { preview.isVisible ? preview.contentView : nil }
+
+    /// The panel at its full height in a window of its own (see
+    /// `StatusMenuController.showWholePanel`).
+    func wholePanelView() -> NSView? {
+        menu?.showWholePanel()
+    }
+
+    func closeWholePanel() {
+        menu?.closeWholePanel()
     }
 }
 
@@ -501,6 +707,13 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         // A second copy would fight the first one over the cursor.
         let twins = NSRunningApplication.runningApplications(withBundleIdentifier: AppInfo.bundleID)
         if twins.count > 1, Bundle.main.bundleIdentifier == AppInfo.bundleID {
+            if let folder = TestMode.options.autotestFolder {
+                // Quitting quietly would look like a run that passed.
+                AutoTest.abandon(
+                    "Another copy of LookLeap is running. Quit it and run the test again.",
+                    output: URL(fileURLWithPath: folder)
+                )
+            }
             NSApp.terminate(nil)
             return
         }
@@ -511,5 +724,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    public func applicationWillTerminate(_ notification: Notification) {
+        coordinator?.prepareToQuit()
     }
 }

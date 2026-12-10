@@ -226,6 +226,19 @@ public struct GazeModel: Codable, Equatable, Sendable {
         return max(plus, minus).squareRoot()
     }
 
+    /// How far from a screen, in noise units, a frame may lie and still count
+    /// as "on" it.
+    func onScreenLimit(of region: ScreenRegion) -> Double {
+        max(GazeModel.onScreenFraction * span(of: region), GazeModel.onScreenMinimum)
+    }
+
+    /// What the camera is expected to measure while the user looks at
+    /// position (u, v) of a screen, or nil for a screen without a patch.
+    func expected(on region: ScreenRegion, u: Double, v: Double) -> [Double]? {
+        guard region.isPatch else { return nil }
+        return (0..<GazeFeature.count).map { region.origin[$0] + u * region.alongU[$0] + v * region.alongV[$0] }
+    }
+
     /// Distance from the measurements to the nearest point of the screen, in
     /// noise units, and where on the screen (u, v in 0...1) that point is.
     func distance(_ features: [Double], to region: ScreenRegion) -> (distance: Double, u: Double, v: Double) {
@@ -290,7 +303,7 @@ public struct GazeModel: Codable, Equatable, Sendable {
         let d1 = first.distance
         let d2 = second?.distance ?? Double.infinity
         let size = span(of: first.region)
-        let onScreen = d1 <= max(GazeModel.onScreenFraction * size, GazeModel.onScreenMinimum)
+        let onScreen = d1 <= onScreenLimit(of: first.region)
         let away = d1 > max(GazeModel.awayFraction * size, GazeModel.awayMinimum)
         return Classification(
             best: first.region.screenID, bestDistance: d1,
@@ -443,5 +456,49 @@ extension GazeModel {
             accuracy: chosen.accuracy, perScreen: chosen.perScreen, featureSet: chosen.set.name
         )
         return .success((model, quality))
+    }
+}
+
+extension GazeModel {
+    /// At most this many learned dots are kept per screen. A newer dot says
+    /// more about how the user sits today than an older one, so the oldest go
+    /// first. Calibration dots are never dropped.
+    public static let learnedDotsPerScreen = 30
+
+    /// The feature set the calibration chose, without the features it then
+    /// left out for carrying no signal or coming in coarse steps. Fitting with
+    /// this set after a dot was added uses exactly the features in use before:
+    /// "comes in steps" is judged by the share of dots that never wobbled, and
+    /// learned dots would water that share down until a measurement the
+    /// calibration rejected crept back in.
+    var fittedFeatureSet: FeatureSet {
+        let chosen = FeatureSet.candidates.first { $0.name == featureSetName }?.features
+            ?? GazeFeature.allCases
+        return FeatureSet(
+            name: featureSetName,
+            features: chosen.filter { activeFeatures.contains($0.rawValue) }
+        )
+    }
+
+    /// This model with one learned dot added for `screenID`: `mean` is what the
+    /// camera measured while the user worked at position (u, v) of that screen.
+    /// Returns nil when the dots can no longer be fitted; the caller then
+    /// keeps the model it has.
+    public func adding(learnedDot mean: [Double], screenID: String, u: Double, v: Double) -> GazeModel? {
+        var all = targets
+        all.append(TargetStats(
+            screenID: screenID, u: u, v: v, mean: mean,
+            // The dot is given the ordinary amount of wobble, and a count of
+            // one keeps it out of the noise estimate, which stays what the
+            // calibration measured.
+            variance: scale.map { $0 * $0 }, count: 1, learned: true
+        ))
+        let learnedHere = all.indices.filter { all[$0].learned && all[$0].screenID == screenID }
+        let surplus = learnedHere.count - GazeModel.learnedDotsPerScreen
+        if surplus > 0 {
+            // Dots are kept in the order they were learned, so the first are the oldest.
+            for index in learnedHere.prefix(surplus).reversed() { all.remove(at: index) }
+        }
+        return GazeModel.fit(targets: all, featureSet: fittedFeatureSet)
     }
 }

@@ -54,7 +54,7 @@ jobs:
       matrix:
         image: ${{ fromJSON(needs.plan.outputs.images) }}
     runs-on: ${{ matrix.image }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       OUT: ci-results/${{ matrix.image }}
     steps:
@@ -90,6 +90,31 @@ jobs:
           lipo -info build/LookLeap.app/Contents/MacOS/LookLeap | tee -a "$OUT/app.log"
           du -sh build/LookLeap.app | tee -a "$OUT/app.log"
 
+      - name: Signing identity that keeps permissions across updates
+        id: signing
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          {
+            scripts/local-signing.sh ensure
+            LOCAL_SIGN=1 scripts/build-app.sh | tail -2
+            FIRST="$(codesign -d -r- build/LookLeap.app 2>&1 | grep designated)"
+            echo "first build:  $FIRST"
+            cp VERSION VERSION.keep
+            echo "9.9.9" > VERSION
+            LOCAL_SIGN=1 scripts/build-app.sh | tail -2
+            SECOND="$(codesign -d -r- build/LookLeap.app 2>&1 | grep designated)"
+            mv VERSION.keep VERSION
+            echo "second build: $SECOND"
+            build/LookLeap.app/Contents/MacOS/LookLeap --version
+            RESULT=0
+            if [ "$FIRST" = "$SECOND" ]; then echo "same identity across two different builds: yes"; else echo "same identity across two different builds: NO"; RESULT=1; fi
+            case "$FIRST" in *cdhash*) echo "identity is tied to one build (ad hoc): the local signing did not take effect"; RESULT=1 ;; esac
+            scripts/local-signing.sh remove
+            scripts/build-app.sh | tail -2
+            exit $RESULT
+          } 2>&1 | tee "$OUT/signing.txt"
+
       - name: Self-test of the built app
         id: selftest
         continue-on-error: true
@@ -116,6 +141,14 @@ jobs:
           if [ -f "$OUT/launch.jpg" ]; then sips -Z 1600 "$OUT/launch.jpg" >/dev/null 2>&1 || true; fi
           pkill -x LookLeap || true
 
+      - name: End-to-end run with recorded footage instead of a camera
+        id: autotest
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p "$OUT/autotest"
+          scripts/ci-autotest.sh "$OUT/autotest" 2>&1 | tee "$OUT/autotest.log"
+
       - name: Summary
         if: always()
         run: |
@@ -124,6 +157,8 @@ jobs:
             echo "app: ${{ steps.app.outcome }}"
             echo "selftest: ${{ steps.selftest.outcome }}"
             echo "launch: ${{ steps.launch.outcome }}"
+            echo "signing: ${{ steps.signing.outcome }}"
+            echo "end-to-end: ${{ steps.autotest.outcome }}"
             echo "test cases passed: $(grep -c "Test Case '.*' passed" "$OUT/test.log" || true)"
             echo "test cases failed: $(grep -c "Test Case '.*' failed" "$OUT/test.log" || true)"
             grep -E "error:" "$OUT/test.log" | head -60 || true
@@ -144,5 +179,5 @@ jobs:
           exit 1
 
       - name: Fail the run if a step failed
-        if: steps.tests.outcome != 'success' || steps.app.outcome != 'success' || steps.selftest.outcome != 'success' || steps.launch.outcome != 'success'
+        if: steps.tests.outcome != 'success' || steps.app.outcome != 'success' || steps.selftest.outcome != 'success' || steps.launch.outcome != 'success' || steps.signing.outcome != 'success' || steps.autotest.outcome != 'success'
         run: exit 1

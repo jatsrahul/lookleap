@@ -148,6 +148,24 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         max(interval * 0.9, cost / (urgent ? urgentDuty : restingDuty))
     }
 
+    /// The first analyses after the camera starts are many times slower than
+    /// the rest, because the vision models are still being loaded. They are
+    /// left out of the measured cost, or the cap on processor share would
+    /// slow LookLeap down for the first seconds every time the camera comes on.
+    static let warmUpAnalyses = 2
+
+    /// Folds one measured analysis time into the smoothed cost. `analysedBefore`
+    /// is how many analyses ran since the camera started, not counting this one.
+    /// The cost falls quickly and rises slowly, and one slow frame counts for
+    /// little: a single hiccup must not hold the app back for seconds, while a
+    /// Mac that really is slow still ends up analysing fewer frames.
+    static func updatedCost(_ cost: TimeInterval, took: TimeInterval, analysedBefore: Int) -> TimeInterval {
+        guard analysedBefore >= warmUpAnalyses else { return 0 }
+        guard cost > 0 else { return took }
+        if took < cost { return 0.5 * cost + 0.5 * took }
+        return 0.8 * cost + 0.2 * min(took, 3 * cost + 0.005)
+    }
+
     /// How long one face analysis takes on this Mac, in milliseconds (0 until measured).
     public var analysisMilliseconds: Double {
         lock.lock()
@@ -279,6 +297,16 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
     public func captureOutput(
         _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection
     ) {
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        process(pixelBuffer)
+    }
+
+    /// The one path every frame takes, whether the camera delivered it or it
+    /// was read from recorded footage: the rate limit decides whether the
+    /// frame is looked at at all, the still-frame gate whether it has to be
+    /// analysed again, the analyzer turns it into numbers, and the reading is
+    /// handed to `onReading` on the main queue. Runs on the video queue.
+    private func process(_ pixelBuffer: CVPixelBuffer) {
         let now = AppInfo.now
         lock.lock()
         let due = now >= nextAnalysis
@@ -287,7 +315,7 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
         }
         let mayReuse = gateEnabled
         lock.unlock()
-        guard due, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        guard due else { return }
 
         var sample: FaceSample?
         if mayReuse, gate.isUnchanged(pixelBuffer, at: now) {
@@ -305,13 +333,45 @@ public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBuffer
             lastSample = sample
             gate.remember(pixelBuffer, faceBox: analyzer.lastFaceBox, at: now)
             lock.lock()
+            analysisCost = CameraManager.updatedCost(analysisCost, took: took, analysedBefore: analysed)
             analysed += 1
-            analysisCost = analysisCost == 0 ? took : 0.8 * analysisCost + 0.2 * took
             lock.unlock()
         }
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.isRunning else { return }
             self.onReading?(sample, now)
+        }
+    }
+
+    // MARK: Recorded footage (developer switch --replay)
+
+    /// Starts delivering readings without opening a camera: the frames come
+    /// from `submit(replayFrame:then:)` instead. Everything after the frame's
+    /// arrival is the same as for a camera. `deviceID` is the name the
+    /// footage goes by wherever a camera's ID is expected.
+    public func startReplay(deviceID: String) {
+        lock.lock()
+        nextAnalysis = 0
+        analysed = 0
+        reused = 0
+        analysisCost = 0
+        lock.unlock()
+        videoQueue.async { [weak self] in
+            self?.gate.reset()
+            self?.lastSample = nil
+        }
+        isRunning = true
+        activeDeviceID = deviceID
+    }
+
+    /// Hands one recorded frame to the same path camera frames take. `done`
+    /// is called on the main queue once the frame has been dealt with: after
+    /// its reading (if the rate limit let it through) has been delivered.
+    public func submit(replayFrame pixelBuffer: CVPixelBuffer, then done: @escaping () -> Void) {
+        videoQueue.async { [weak self] in
+            self?.process(pixelBuffer)
+            // Queued behind the reading, which `process` put on the main queue first.
+            DispatchQueue.main.async { done() }
         }
     }
 }

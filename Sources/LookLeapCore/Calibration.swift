@@ -43,14 +43,39 @@ public struct TargetStats: Codable, Equatable, Sendable {
     public var mean: [Double]
     public var variance: [Double]
     public var count: Int
+    /// False for a dot the user was shown during calibration. True for a dot
+    /// the engine added later, when the user carried the cursor to a display
+    /// by hand and went on working there (see `LookLeapEngine`).
+    public var learned: Bool
 
-    public init(screenID: String, u: Double, v: Double, mean: [Double], variance: [Double], count: Int) {
+    public init(
+        screenID: String, u: Double, v: Double, mean: [Double], variance: [Double], count: Int,
+        learned: Bool = false
+    ) {
         self.screenID = screenID
         self.u = u
         self.v = v
         self.mean = mean
         self.variance = variance
         self.count = count
+        self.learned = learned
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case screenID, u, v, mean, variance, count, learned
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        screenID = try c.decode(String.self, forKey: .screenID)
+        u = try c.decode(Double.self, forKey: .u)
+        v = try c.decode(Double.self, forKey: .v)
+        mean = try c.decode([Double].self, forKey: .mean)
+        variance = try c.decode([Double].self, forKey: .variance)
+        count = try c.decode(Int.self, forKey: .count)
+        // Profiles saved before learned dots existed do not have this key.
+        // Every dot in them came from a calibration.
+        learned = (try? c.decodeIfPresent(Bool.self, forKey: .learned)) ?? false
     }
 
     /// Mean and variance of `samples`, ignoring samples that sit far from the
@@ -174,6 +199,8 @@ public struct CalibrationProfile: Codable, Equatable, Sendable {
     public var createdAt: Date
     public var model: GazeModel
     public var quality: CalibrationQuality
+    /// PROTOTYPE
+    public var learnedShift: [Double]?
 
     public init(
         layoutSignature: String, cameraID: String, createdAt: Date,

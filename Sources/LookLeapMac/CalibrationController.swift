@@ -153,18 +153,20 @@ public final class CalibrationController {
 
     public func begin() {
         for info in layout.screens {
-            guard let screen = ScreenProvider.nsScreen(withID: info.id) else { continue }
+            // One window per display. In a split test layout a "display" is
+            // half of the main display, and the window covers that half.
+            guard let frame = ScreenProvider.appKitFrame(of: info) else { continue }
             let window = KeyableWindow(
-                contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false
+                contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false
             )
-            window.setFrame(screen.frame, display: false)
+            window.setFrame(frame, display: false)
             window.level = .screenSaver
             window.isOpaque = false
             window.backgroundColor = .clear
             window.hasShadow = false
             window.isReleasedWhenClosed = false
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-            let view = CalibrationView(frame: NSRect(origin: .zero, size: screen.frame.size))
+            let view = CalibrationView(frame: NSRect(origin: .zero, size: frame.size))
             window.contentView = view
             windows.append((screenID: info.id, window: window as NSWindow, view: view))
         }
@@ -195,6 +197,71 @@ public final class CalibrationController {
 
     public func cancel() {
         finish(with: nil)
+    }
+
+    // MARK: Entry points for the automated end-to-end run
+
+    /// The pages the calibration goes through, as an automated run sees them.
+    enum Stage: String {
+        case intro, settling, collecting, result, failed
+    }
+
+    /// Where the calibration stands.
+    struct Status {
+        var stage: Stage
+        /// The dot on display (counted from 0) and the screen it is on.
+        var dotIndex: Int?
+        var dotScreenID: String?
+        /// 0...1: how far the current dot's settling or collecting has got.
+        var fraction: Double
+        /// The result, once there is one.
+        var quality: CalibrationQuality?
+        /// Why it failed, when it did.
+        var failure: String?
+    }
+
+    var status: Status {
+        let now = AppInfo.now
+        switch phase {
+        case .intro:
+            return Status(stage: .intro, dotIndex: nil, dotScreenID: nil, fraction: 0, quality: nil, failure: nil)
+        case .settling(let index, let since):
+            return Status(
+                stage: .settling, dotIndex: index, dotScreenID: points[index].screenID,
+                fraction: min(max((now - since) / CalibrationController.settleTime, 0), 1),
+                quality: nil, failure: nil
+            )
+        case .collecting(let index, let since):
+            return Status(
+                stage: .collecting, dotIndex: index, dotScreenID: points[index].screenID,
+                fraction: min(max((now - since) / CalibrationController.collectTime, 0), 1),
+                quality: nil, failure: nil
+            )
+        case .result(_, let quality):
+            return Status(stage: .result, dotIndex: nil, dotScreenID: nil, fraction: 1, quality: quality, failure: nil)
+        case .failed(let why):
+            return Status(stage: .failed, dotIndex: nil, dotScreenID: nil, fraction: 1, quality: nil, failure: why)
+        }
+    }
+
+    /// The screen of the dot on display, or nil when no dot is showing.
+    var currentDotScreenID: String? {
+        status.dotScreenID
+    }
+
+    /// Does exactly what pressing the key with this code does (49 Space,
+    /// 36 Return, 15 R, 53 Esc). The automated run steers the real
+    /// calibration with it; no result is made up.
+    func simulateKey(_ code: UInt16) {
+        key(code)
+    }
+
+    /// The view that covers `screenID`, for the automated run's pictures.
+    func view(onScreen screenID: String) -> NSView? {
+        for entry in windows where entry.screenID == screenID {
+            return entry.view
+        }
+        return nil
     }
 
     // MARK: Flow

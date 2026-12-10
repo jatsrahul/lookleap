@@ -85,13 +85,17 @@ public struct LookLeapSettings: Codable, Equatable, Sendable {
     /// Ask GitHub once a day whether a newer release exists. This is the only
     /// network request the app ever makes; off means it makes none.
     public var checkForUpdates: Bool = true
+    /// Keep the calibration up to date by itself: when the user carries the
+    /// cursor to another display by hand and goes on working there, what the
+    /// camera sees at that moment is added to the calibration of that display.
+    public var learnFromMouse: Bool = false
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case enabled, cameraID, responsiveness, jumpTarget, showJumpHighlight
         case focusWindowAfterJump, ignoreLookingAway, mouseGrace, hotkeyEnabled
-        case sensitivity, pauseOnBattery, checkForUpdates
+        case sensitivity, pauseOnBattery, checkForUpdates, learnFromMouse
     }
 
     public init(from decoder: Decoder) throws {
@@ -114,6 +118,7 @@ public struct LookLeapSettings: Codable, Equatable, Sendable {
         sensitivity = (try? c.decodeIfPresent(Sensitivity.self, forKey: .sensitivity)) ?? d.sensitivity
         pauseOnBattery = (try? c.decodeIfPresent(Bool.self, forKey: .pauseOnBattery)) ?? d.pauseOnBattery
         checkForUpdates = (try? c.decodeIfPresent(Bool.self, forKey: .checkForUpdates)) ?? d.checkForUpdates
+        learnFromMouse = (try? c.decodeIfPresent(Bool.self, forKey: .learnFromMouse)) ?? d.learnFromMouse
     }
 
     /// The switching rules these settings ask for.
