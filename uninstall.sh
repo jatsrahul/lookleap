@@ -8,6 +8,7 @@ rm -rf "/Applications/LookLeap.app" "$HOME/Applications/LookLeap.app"
 tccutil reset Camera com.jatsrahul.lookleap >/dev/null 2>&1 || true
 tccutil reset Accessibility com.jatsrahul.lookleap >/dev/null 2>&1 || true
 if [ "${1:-}" = "--purge" ]; then
+    "$(dirname "$0")/scripts/local-signing.sh" remove >/dev/null 2>&1 || true
     rm -rf "$HOME/Library/Application Support/LookLeap"
     defaults delete com.jatsrahul.lookleap >/dev/null 2>&1 || true
     echo "LookLeap and its settings were removed."

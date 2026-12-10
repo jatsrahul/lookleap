@@ -82,6 +82,8 @@ public final class LivePreviewWindow: NSObject, NSWindowDelegate {
 
     private var window: NSWindow?
     private var previewLayer: AVCaptureVideoPreviewLayer?
+    private var videoView: NSView?
+    private var footageLayer: CALayer?
     private let label = NSTextField(labelWithString: "")
 
     public func show(session: AVCaptureSession) {
@@ -98,6 +100,30 @@ public final class LivePreviewWindow: NSObject, NSWindowDelegate {
 
     public func close() {
         window?.close()
+    }
+
+    /// The window's content, for the automated run's pictures.
+    var contentView: NSView? { window?.contentView }
+
+    /// Shows a frame of recorded footage where the camera picture would be.
+    /// With `--replay` there is no camera, so this is what LookLeap "sees".
+    func showFootage(_ frame: CGImage) {
+        guard isVisible, let host = videoView?.layer else { return }
+        // No fading from one frame to the next.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let layer: CALayer
+        if let existing = footageLayer {
+            layer = existing
+        } else {
+            layer = CALayer()
+            layer.frame = host.bounds
+            layer.contentsGravity = .resizeAspect
+            host.addSublayer(layer)
+            footageLayer = layer
+        }
+        layer.contents = frame
+        CATransaction.commit()
     }
 
     public func windowWillClose(_ notification: Notification) {
@@ -124,6 +150,7 @@ public final class LivePreviewWindow: NSObject, NSWindowDelegate {
         preview.videoGravity = .resizeAspect
         video.layer?.addSublayer(preview)
         previewLayer = preview
+        videoView = video
         content.addSubview(video)
 
         label.frame = NSRect(x: 16, y: 12, width: 448, height: 176)

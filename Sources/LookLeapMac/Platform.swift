@@ -52,6 +52,17 @@ public enum ScreenProvider {
     }
 
     public static func currentLayout() -> ScreenLayout {
+        // Developer switch `--test-layout split`: the two halves of the main
+        // display stand in for two displays.
+        if TestMode.options.splitLayout {
+            let bounds = CGDisplayBounds(CGMainDisplayID())
+            if bounds.width >= 2, bounds.height >= 1 {
+                return TestLayout.halves(of: ScreenRect(
+                    x: Double(bounds.origin.x), y: Double(bounds.origin.y),
+                    width: Double(bounds.width), height: Double(bounds.height)
+                ))
+            }
+        }
         var screens: [ScreenInfo] = []
         for screen in NSScreen.screens {
             guard let id = displayID(of: screen) else { continue }
@@ -71,9 +82,26 @@ public enum ScreenProvider {
     }
 
     public static func nsScreen(withID id: String) -> NSScreen? {
-        NSScreen.screens.first { screen in
+        // Both halves of a split test layout live on the main display, which
+        // AppKit lists first.
+        if TestLayout.isTestScreen(id) { return NSScreen.screens.first }
+        return NSScreen.screens.first { screen in
             displayID(of: screen).map { stableID(for: $0) } == id
         }
+    }
+
+    /// Where a window that covers `screen` goes, in AppKit's coordinates.
+    /// For a real display that is the display's own frame; for one half of a
+    /// split test layout it is that half of the main display.
+    public static func appKitFrame(of screen: ScreenInfo) -> NSRect? {
+        if TestLayout.isTestScreen(screen.id) {
+            let primaryHeight = Double(CGDisplayBounds(CGMainDisplayID()).height)
+            return NSRect(
+                x: screen.frame.x, y: primaryHeight - screen.frame.y - screen.frame.height,
+                width: screen.frame.width, height: screen.frame.height
+            )
+        }
+        return nsScreen(withID: screen.id)?.frame
     }
 
     /// AppKit measures from the bottom-left corner of the primary display.

@@ -358,6 +358,36 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: 0, urgent: false), 0.09, accuracy: 1e-9)
     }
 
+    /// The first analyses after the camera starts load the vision models and
+    /// take far longer than the rest. Counting them would stretch the time
+    /// between analyses for seconds, exactly when the user has just sat down.
+    func testASlowStartDoesNotHoldAnalysisBack() {
+        var cost: TimeInterval = 0
+        // Two slow warm-up analyses, then normal ones.
+        for (index, took) in [0.400, 0.150, 0.010, 0.010, 0.010].enumerated() {
+            cost = CameraManager.updatedCost(cost, took: took, analysedBefore: index)
+        }
+        XCTAssertEqual(cost, 0.010, accuracy: 1e-9)
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: cost, urgent: false), 0.09, accuracy: 1e-9)
+    }
+
+    /// One hiccup in the middle counts for little and is forgotten quickly.
+    func testOneSlowFrameIsForgottenQuickly() {
+        var cost: TimeInterval = 0.010
+        cost = CameraManager.updatedCost(cost, took: 0.500, analysedBefore: 50)
+        XCTAssertLessThan(cost, 0.020, "a single slow frame must not double the measured cost")
+        for n in 0..<4 { cost = CameraManager.updatedCost(cost, took: 0.010, analysedBefore: 51 + n) }
+        XCTAssertLessThan(cost, 0.011)
+    }
+
+    /// A Mac that really is slow is still throttled: the cost climbs to the truth.
+    func testALastinglySlowMacIsStillThrottled() {
+        var cost: TimeInterval = 0.010
+        for n in 0..<40 { cost = CameraManager.updatedCost(cost, took: 0.080, analysedBefore: 10 + n) }
+        XCTAssertEqual(cost, 0.080, accuracy: 0.004)
+        XCTAssertEqual(CameraManager.spacing(interval: 0.1, cost: cost, urgent: false), 0.4, accuracy: 0.02)
+    }
+
     func testTheBuiltInSamplePictureCanBeRead() throws {
         let image = try XCTUnwrap(SampleFace.image())
         XCTAssertEqual(image.width, 320)

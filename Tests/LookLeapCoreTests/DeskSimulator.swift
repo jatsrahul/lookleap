@@ -77,6 +77,18 @@ struct Desk {
     var dropout = 0.0
     /// Slow change of posture: amplitude in degrees.
     var postureDrift = 2.0
+    /// A sudden change of posture on top of the slow one (the person leans
+    /// back, or rolls the chair along): from `after` seconds into the session
+    /// the head sits `azimuth` degrees further round, as the camera sees it.
+    var postureShift: (after: Double, azimuth: Double)?
+    /// If set, the sudden change of posture is undone at this many seconds
+    /// into the session: the person sits as they did at first again.
+    var postureShiftEnds: Double?
+    /// A change of posture that creeps in instead of arriving at once (the
+    /// person sinks into the chair over a quarter of an hour): nothing before
+    /// `from` seconds, `azimuth` degrees from `to` seconds on, and a straight
+    /// line in between.
+    var postureRamp: (from: Double, to: Double, azimuth: Double)?
 
     var layout: ScreenLayout { ScreenLayout(screens: screens.map { $0.info }) }
 
@@ -149,8 +161,16 @@ struct SimUser {
     func features(desk: Desk, rng: inout SeededRNG) -> [Double] {
         let rad = Double.pi / 180
         let drift = desk.postureDrift * sin(2 * Double.pi * time / 300)
+        var seenAz = headAz + drift
+        if let shift = desk.postureShift, time >= shift.after,
+           desk.postureShiftEnds.map({ time < $0 }) ?? true {
+            seenAz += shift.azimuth
+        }
+        if let ramp = desk.postureRamp, time > ramp.from {
+            seenAz += ramp.azimuth * min((time - ramp.from) / (ramp.to - ramp.from), 1)
+        }
         // The camera measures the head relative to its own line of sight.
-        let yawTrue = (headAz + drift - desk.cameraAz) * rad
+        let yawTrue = (seenAz - desk.cameraAz) * rad
         let pitchTrue = (headEl + 0.5 * drift - desk.cameraEl) * rad
         var yaw = yawTrue + desk.noise.yaw * rng.normal()
         var pitch = pitchTrue + desk.noise.pitch * rng.normal()
@@ -167,6 +187,24 @@ struct SimUser {
         let eyeY = 0.25 * (eyeEl / 30) + desk.noise.eyeY * rng.normal()
         return [yaw, pitch, noseX, noseY, eyeX, eyeY]
     }
+}
+
+/// What the person does with the mouse beyond the plain case, in which they
+/// reach for it only when the cursor has not followed a look, put the cursor
+/// exactly where they are looking and let go. Every value here makes the
+/// session harder for learning from the mouse; the defaults leave a session
+/// exactly as it was before these were added.
+struct MouseHabits {
+    /// How often the person carries the cursor to another display WITHOUT
+    /// looking there (dragging a slider while watching the result on the other
+    /// display, pushing the cursor out of the way): the chance of that at each
+    /// longer look at a display on which the cursor already is. The hand then
+    /// stays on the mouse for a few seconds; the eyes stay where they were.
+    var blindCrossings = 0.0
+    /// How far from the point they are looking at the hand puts the cursor
+    /// down when it carries it across, as a share of the display's width and
+    /// height (one standard deviation). Zero means exactly where they look.
+    var aimSpread = 0.0
 }
 
 enum Looking: Equatable {
@@ -196,8 +234,27 @@ struct SimResult {
     var hours = 0.0
     var grade: CalibrationGrade = .poor
     var featureSet = ""
+    /// Every look the cursor should have followed: when it began and whether
+    /// the engine followed it.
+    var looks: [(start: Double, followed: Bool)] = []
+    /// Times the person gave up waiting and moved the cursor across by hand.
+    var handMoves = 0
+    /// Dots the engine learned during the session.
+    var learnedDots = 0
+    /// Times the engine learned anything at all (it handed out a profile to save).
+    var lessons = 0
+    /// Times the person carried the cursor to another display without looking there.
+    var blindCrossings = 0
+    /// The engine's own count at the end of the session.
+    var stats = JumpStats()
 
     var accuracy: Double { opportunities == 0 ? 1 : Double(followed) / Double(opportunities) }
+
+    /// Followed looks and all looks among those that began at `start` seconds or later.
+    func followed(from start: Double) -> (followed: Int, opportunities: Int) {
+        let late = looks.filter { $0.start >= start }
+        return (late.filter { $0.followed }.count, late.count)
+    }
     var strayPerHour: Double { hours > 0 ? Double(strayJumps) / hours : 0 }
 
     func percentile(_ p: Double) -> Double {
@@ -207,11 +264,26 @@ struct SimResult {
     }
 }
 
+/// Lets a test watch a simulated session from the outside. Used to write the
+/// files that the Windows engine is checked against.
+struct SimObserver {
+    /// Called once with everything the camera recorded during calibration.
+    var calibrated: (CalibrationRecorder) -> Void = { _ in }
+    /// Called after every engine step with what went in, what came out and
+    /// the engine's statistics at that moment.
+    var stepped: (FaceSample?, Double, EngineContext, EngineOutput, JumpStats) -> Void = { _, _, _, _, _ in }
+}
+
 enum DeskSimulator {
     /// Looks at every calibration dot in turn, as the calibration window asks.
     static func calibrate(desk: Desk, rng: inout SeededRNG, quick: Bool = false)
         -> Result<(model: GazeModel, quality: CalibrationQuality), CalibrationError>
     {
+        GazeModel.train(recorder: record(desk: desk, rng: &rng, quick: quick))
+    }
+
+    /// The camera frames of a calibration, before anything is fitted to them.
+    static func record(desk: Desk, rng: inout SeededRNG, quick: Bool = false) -> CalibrationRecorder {
         let points = CalibrationPlan.points(for: desk.layout, quick: quick)
         var recorder = CalibrationRecorder(points: points)
         var user = SimUser()
@@ -229,7 +301,7 @@ enum DeskSimulator {
                 recorder.add(FaceSample(time: t, features: user.features(desk: desk, rng: &rng)), toPoint: index)
             }
         }
-        return GazeModel.train(recorder: recorder)
+        return recorder
     }
 
     /// A working session: long looks at one screen, short glances at another,
@@ -283,11 +355,22 @@ enum DeskSimulator {
         return segments
     }
 
-    static func run(desk: Desk, minutes: Double, seed: UInt64, settings: LookLeapSettings = LookLeapSettings()) -> SimResult {
+    /// One working session. With `handAfter` set, the person does what people
+    /// do when the cursor has not come: after that many seconds of looking at
+    /// a display without the cursor following, they move it there by hand.
+    static func run(
+        desk: Desk, minutes: Double, seed: UInt64, settings: LookLeapSettings = LookLeapSettings(),
+        handAfter: Double? = nil, habits: MouseHabits = MouseHabits(), observer: SimObserver? = nil
+    ) -> SimResult {
         var rng = SeededRNG(seed: seed)
+        // The habits draw from a generator of their own, so that a session
+        // without them is, number for number, the session it always was.
+        var habitRng = SeededRNG(seed: seed ^ 0x5EED_0F_4AB175)
         var result = SimResult()
         result.hours = minutes / 60
-        guard case .success(let fit) = calibrate(desk: desk, rng: &rng) else { return result }
+        let recorder = record(desk: desk, rng: &rng)
+        observer?.calibrated(recorder)
+        guard case .success(let fit) = GazeModel.train(recorder: recorder) else { return result }
         result.grade = fit.quality.grade
         result.featureSet = fit.quality.featureSet
         let layout = desk.layout
@@ -301,7 +384,13 @@ enum DeskSimulator {
         var cursor = desk.screens[0].info.frame.center
         var t = 0.0
         var index = 0
-        var pending: (screen: Int, since: Double)?
+        var pending: (screen: Int, since: Double, look: Int)?
+        /// When the person last took the mouse to move the cursor across.
+        var handMovedAt: Double?
+        /// A crossing without looking that is still to come: when, and to which display.
+        var blindCrossing: (at: Double, screen: Int)?
+        /// After such a crossing the hand stays on the mouse until this time.
+        var blindHandUntil: Double?
 
         func apply(_ segment: Segment) {
             switch segment.looking {
@@ -326,20 +415,71 @@ enum DeskSimulator {
                 if case .screen(let i, _, _) = next.looking, !next.isGlance, next.end - next.start >= 1.0 {
                     if layout.screen(containing: cursor)?.id != desk.screens[i].info.id {
                         result.opportunities += 1
-                        pending = (i, next.start)
+                        result.looks.append((next.start, false))
+                        pending = (i, next.start, result.looks.count - 1)
+                    } else if habits.blindCrossings > 0, desk.screens.count > 1, next.end - next.start >= 4.0,
+                              habitRng.uniform() < habits.blindCrossings {
+                        // The cursor is where the person is about to work. A
+                        // little into this look the hand will take it to
+                        // another display while the eyes stay here.
+                        var other = habitRng.pick(desk.screens.count)
+                        if other == i { other = (other + 1) % desk.screens.count }
+                        blindCrossing = (next.start + habitRng.uniform(0.3, 1.0), other)
                     }
                 }
                 continue
             }
             user.advance(to: t, desk: desk)
+            if let wait = handAfter, let p = pending, t - p.since >= wait,
+               case .screen(_, var u, var v) = segment.looking {
+                // The cursor has not come. The person reaches for the mouse
+                // and puts the cursor where they are looking.
+                if habits.aimSpread > 0 {
+                    // ...or thereabouts.
+                    u = min(max(u + habits.aimSpread * habitRng.normal(), 0.02), 0.98)
+                    v = min(max(v + habits.aimSpread * habitRng.normal(), 0.02), 0.98)
+                }
+                let exact = desk.screens[p.screen].info.frame.point(u: u, v: v)
+                cursor = ScreenPoint(x: exact.x.rounded(), y: exact.y.rounded())
+                handMovedAt = t
+                result.handMoves += 1
+                pending = nil
+            }
+            if let blind = blindCrossing, t >= blind.at {
+                blindCrossing = nil
+                // Only if the cursor is still where the person works: the
+                // look may have ended, or a jump may have taken it away.
+                if case .screen(let i, _, _) = segment.looking, !segment.isGlance,
+                   layout.screen(containing: cursor)?.id == desk.screens[i].info.id {
+                    let exact = desk.screens[blind.screen].info.frame.point(
+                        u: habitRng.uniform(0.1, 0.9), v: habitRng.uniform(0.1, 0.9)
+                    )
+                    cursor = ScreenPoint(x: exact.x.rounded(), y: exact.y.rounded())
+                    blindHandUntil = t + habitRng.uniform(2.6, 4.0)
+                    result.blindCrossings += 1
+                }
+            }
             var sample: FaceSample?
             if rng.uniform() >= desk.dropout {
                 sample = FaceSample(time: t, features: user.features(desk: desk, rng: &rng))
             }
+            var activity = HandActivity.idle
+            if let moved = handMovedAt {
+                // The hand stays on the mouse for a second, then lets go. From
+                // then on the system's "seconds since the mouse moved" counts up.
+                activity.secondsSinceMouseMove = max(0, t - (moved + 1.0))
+            }
+            if let until = blindHandUntil {
+                // The same after a crossing without looking, only that the
+                // hand was on the mouse for longer.
+                activity.secondsSinceMouseMove = min(activity.secondsSinceMouseMove, max(0, t - until))
+            }
             let out = engine.step(
                 sample: sample, now: t,
-                environment: EngineContext(layout: layout, cursor: cursor)
+                environment: EngineContext(layout: layout, cursor: cursor, activity: activity)
             )
+            if out.learnedProfile != nil { result.lessons += 1; result.learnedDots += 1 }
+            observer?.stepped(sample, t, EngineContext(layout: layout, cursor: cursor, activity: activity), out, engine.stats)
             if let jump = out.jump {
                 cursor = jump.point
                 var intended: Int?
@@ -349,6 +489,7 @@ enum DeskSimulator {
                         result.glanceJumps += 1
                     } else if let p = pending, p.screen == i {
                         result.followed += 1
+                        result.looks[p.look].followed = true
                         result.latencies.append(t - p.since)
                         pending = nil
                     }
@@ -362,6 +503,7 @@ enum DeskSimulator {
             }
             t += out.nextInterval
         }
+        result.stats = engine.stats
         return result
     }
 }

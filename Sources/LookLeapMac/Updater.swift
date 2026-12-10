@@ -240,12 +240,38 @@ public final class Updater {
         let staged = parent.appendingPathComponent(".\(AppInfo.name)-\(UUID().uuidString).app")
         do {
             try files.copyItem(at: newApp, to: staged)
+            // Keep the identity macOS knows LookLeap by, so permissions carry
+            // over. If that is not possible the download's own signature stays.
+            if !Updater.signWithLocalIdentity(staged) {
+                try? files.removeItem(at: staged)
+                try files.copyItem(at: newApp, to: staged)
+            }
             _ = try files.replaceItemAt(currentApp, withItemAt: staged)
         } catch {
             try? files.removeItem(at: staged)
             return .failure(Failure("The new version could not be put in place: \(error.localizedDescription)"))
         }
         return .success(currentApp)
+    }
+
+    /// Signs `app` with the identity that install.sh created on this Mac
+    /// (scripts/local-signing.sh). Returns false when this Mac has none or
+    /// the signing fails; the caller then keeps the download as it came.
+    static func signWithLocalIdentity(_ app: URL) -> Bool {
+        let keychain = NSHomeDirectory() + "/Library/Keychains/lookleap-signing.keychain-db"
+        let passwordFile = AppInfo.stateFileURL.deletingLastPathComponent()
+            .appendingPathComponent("signing.password")
+        guard FileManager.default.fileExists(atPath: keychain),
+              let stored = try? String(contentsOf: passwordFile, encoding: .utf8)
+        else { return false }
+        // The password guards nothing but this one self-made certificate.
+        let password = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard run("/usr/bin/security", ["unlock-keychain", "-p", password, keychain]) == 0 else { return false }
+        let signed = run("/usr/bin/codesign", [
+            "--force", "--sign", "LookLeap Local Signing", "--keychain", keychain,
+            "--identifier", AppInfo.bundleID, app.path,
+        ]) == 0
+        return signed && run("/usr/bin/codesign", ["--verify", "--deep", "--strict", app.path]) == 0
     }
 
     private static func relaunch(_ app: URL) {

@@ -4,6 +4,7 @@
 #
 #   scripts/build-app.sh              build for this Mac's processor
 #   UNIVERSAL=1 scripts/build-app.sh  build for Apple silicon and Intel (needs full Xcode)
+#   LOCAL_SIGN=1 scripts/build-app.sh sign with this Mac's own identity (see scripts/local-signing.sh)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -43,8 +44,23 @@ else
 fi
 rm -rf "$ICONSET"
 
-# Ad-hoc signature: required on Apple silicon, and it lets the updater detect a damaged download.
-codesign --force --sign - --identifier com.jatsrahul.lookleap "$APP"
+# Sign. With LOCAL_SIGN=1 (what install.sh uses) the app is signed with an
+# identity that belongs to this Mac alone, so macOS keeps LookLeap's permissions
+# across updates. Otherwise, or if that fails, an ad hoc signature: enough to
+# run, and enough for the updater to detect a damaged download.
+SIGNED=""
+if [ "${LOCAL_SIGN:-0}" = "1" ]; then
+    if scripts/local-signing.sh sign "$APP" 2>/dev/null; then
+        SIGNED="this Mac's own LookLeap identity"
+    else
+        echo "note: could not sign with a local identity; using an ad hoc signature instead"
+    fi
+fi
+if [ -z "$SIGNED" ]; then
+    codesign --force --sign - --identifier com.jatsrahul.lookleap "$APP"
+    SIGNED="an ad hoc signature"
+fi
 codesign --verify --deep --strict "$APP"
+echo "Signed with $SIGNED"
 
 echo "Built $APP (version $VERSION, build $BUILD)"

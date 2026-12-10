@@ -26,7 +26,7 @@ if ! xcode-select -p >/dev/null 2>&1 || ! command -v swift >/dev/null 2>&1; then
 fi
 
 say "Building LookLeap $(tr -d '[:space:]' < VERSION) (about a minute the first time)"
-scripts/build-app.sh
+LOCAL_SIGN=1 scripts/build-app.sh
 
 if [ -w /Applications ]; then
     DEST="/Applications"
@@ -55,6 +55,7 @@ LookLeap is running: look for the eye icon at the right of the menu bar.
   3. Look at another display. The cursor follows.
 
 Turn it on and off from the eye menu or with Control-Option-Command-G.
-If macOS shows LookLeap's camera permission as allowed but it does not work,
-choose Permissions > Reset and Ask Again in the eye menu.
+LookLeap is signed with an identity made on this Mac, so macOS should keep its
+camera permission when you update. If a permission ever shows as allowed but
+does not work, open the eye panel and choose "Reset and ask again".
 DONE
