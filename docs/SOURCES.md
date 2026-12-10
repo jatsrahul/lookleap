@@ -58,6 +58,14 @@ own test runs, it is marked "own measurement" and the record is in [TESTING.md](
 | MediaPipe is Apache-2.0 licensed | https://github.com/google/mediapipe/blob/master/mediapipe/tasks/python/vision/face_landmarker.py |
 | SignPath Foundation signs open-source projects free of charge under stated conditions | https://signpath.org/ and https://signpath.org/terms.html |
 | Azure Artifact Signing is the renamed Trusted Signing service | https://azure.microsoft.com/en-us/products/artifact-signing |
+| .NET 8 and .NET 9 left support on 10 November 2026; .NET 10 is the long-term-support release, supported until 14 November 2028 | Microsoft, ".NET and .NET Core official support policy": https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core |
+| Google's prebuilt MediaPipe runtime sends telemetry on all platforms, with no API to disable it; a build from source does not | Google maintainer's reply of 6 July 2026 in https://github.com/google-ai-edge/mediapipe/issues/6291 |
+| eye-tracker runs MediaPipe's landmark network through OpenCV instead of the MediaPipe runtime; measured 0.55% of the whole processor on average (9% of one core), 11 ms per analysed frame and about 200 MB of memory on Windows 11 with a Ryzen 7 3700X | The project's README: https://github.com/bugraskl/eye-tracker |
+| Windows is testing per-app camera, microphone and location controls for desktop apps; an app whose publisher cannot be verified is "identified as Unsigned" | Windows IT Pro Blog, 23 September 2026: https://techcommunity.microsoft.com/blog/windows-itpro-blog/giving-you-more-control-over-camera-microphone-and-location/4559374 |
+| Microsoft Store with an MSIX package: free signing, worldwide, no SmartScreen warnings. Azure Artifact Signing: about 9.99 US dollars a month, individuals in the United States and Canada only. Certificates from an authority: 150 to 300 US dollars a year; the dearest kind no longer gives instant trust. No signature: "strong SmartScreen block" | Microsoft Learn, "Code signing options for Windows app developers": https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options ; "Quickstart: Set up Artifact Signing": https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart |
+| Registration on the Microsoft Store is free for individual developers in nearly 200 markets | Windows Developer Blog, 10 September 2025: https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-registration-for-individual-developers-on-microsoft-store/ |
+| Smart App Control blocks an app it cannot judge when that app is unsigned | Microsoft Support, "Smart App Control Frequently Asked Questions": https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions |
+| "Keyboard shortcuts that involve the WINDOWS key are reserved for use by the operating system" | Microsoft Learn, `RegisterHotKey`: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey |
 | winget packages must install without user interaction; scripts are not accepted as installers | https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md and https://learn.microsoft.com/en-us/windows/package-manager/package/repository |
 
 ## Build minutes
@@ -73,4 +81,4 @@ own test runs, it is marked "own measurement" and the record is in [TESTING.md](
 - Whether the "Open Settings" buttons land on the exact privacy list on macOS 27.3, where Apple is rearranging those pages. LookLeap falls back to the Privacy & Security page.
 - Whether macOS 27.3 still shows a prompt when an app asks for the window-control permission.
 - Everything in the Windows requirements marked "To prove".
-- Whether the MediaPipe runtime library uploads usage logs, as the eye-tracker project's documentation states.
+- Reported by research but not re-checked here: that Windows refuses to move the cursor while an administrator window has focus; that a shared, read-only camera reader does not disturb video-call apps; the sizes of the .NET and ONNX Runtime files.

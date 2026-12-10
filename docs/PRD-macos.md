@@ -65,7 +65,7 @@ GitHub releases with one click.
 | Keyboard shortcuts in window managers and cursor utilities | Mac | Free to paid | Nothing | A key press sends the cursor to the next display | The user must remember and press a key each time |
 | macOS Head Pointer (Accessibility) | Mac | Built in | Any camera | Head movement steers the pointer continuously | Built for hands-free control, not for display switching; constant motion |
 | Tobii eye trackers with "warp between monitors" | Windows | Hardware purchase | A Tobii sensor | Moves the cursor to the monitor you look at | Extra hardware; Windows only |
-| `bugraskl/eye-tracker` | Windows, Mac, Linux | Free, MIT | Any webcam | Cursor and keyboard focus follow the display looked at; many extras | A large Python and Qt application. Good prior art; LookLeap borrows its switching rules |
+| `bugraskl/eye-tracker` | Windows, Mac, Linux | Free, MIT | Any webcam | Cursor and keyboard focus follow the display looked at; many extras. Its own figures on a desktop PC: 9% of one processor core on average, about 200 MB of memory | A large Python and Qt application. Good prior art; LookLeap borrows its switching rules and aims for a fraction of its memory |
 | Saccade (Rahul's private fork of the above, October 2026) | Windows, Mac, Linux | Private | Any webcam | As above, plus window and pane focus | Never released; its last build run on 23 October failed on every job within three seconds |
 | Small recent projects (`shubhendam/LookHop`, two called `gazehop`, a prototype called `glancehop`), all created in November and December 2026 | Windows first, some Mac | Free, mostly MIT | Any webcam | Same idea | Python projects, 0 to 3 stars each; none is a native Mac menu-bar app |
 

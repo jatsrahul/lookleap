@@ -311,8 +311,8 @@ GitHub releases with one click.</p>
 <td>Windows, Mac, Linux</td>
 <td>Free, MIT</td>
 <td>Any webcam</td>
-<td>Cursor and keyboard focus follow the display looked at; many extras</td>
-<td>A large Python and Qt application. Good prior art; LookLeap borrows its switching rules</td>
+<td>Cursor and keyboard focus follow the display looked at; many extras. Its own figures on a desktop PC: 9% of one processor core on average, about 200 MB of memory</td>
+<td>A large Python and Qt application. Good prior art; LookLeap borrows its switching rules and aims for a fraction of its memory</td>
 </tr>
 <tr>
 <td>Saccade (Rahul's private fork of the above, October 2026)</td>
@@ -1275,8 +1275,11 @@ click to update.</p>
 <p>As in the <a href="#mac" data-tab="mac">Mac requirements</a>, sections 2 and 3. Additional goals for Windows:</p>
 <ul>
 <li>Runs without administrator rights, installs per user.</li>
-<li>Windows 10 version 22H2 and Windows 11, 64-bit Intel/AMD. Windows on Arm is a later step.</li>
-<li>One download from the GitHub releases page, and <code>winget install</code> once the app is signed.</li>
+<li>Windows 11, 64-bit Intel/AMD. Windows 10 left Microsoft's support on 14 October 2025, so it is
+  best effort: tried on a Windows 10 machine before each release, not promised. Windows on Arm is
+  a later step.</li>
+<li>Signed from the first public release (section 7). An unsigned Windows app is now blocked or
+  labelled at three separate points: download, first run and first use of the camera.</li>
 </ul>
 <h2 id="w-3-what-exists-on-windows-today">3. What exists on Windows today</h2>
 <table>
@@ -1301,8 +1304,8 @@ click to update.</p>
 <td><code>bugraskl/eye-tracker</code></td>
 <td>Free, MIT</td>
 <td>Webcam</td>
-<td>Cursor and keyboard focus follow the display looked at</td>
-<td>A large Python application; LookLeap is the small single-purpose version</td>
+<td>Cursor and keyboard focus follow the display looked at. Its own measurements on a desktop Ryzen 7 with Windows 11: 0.55% of the whole processor on average (9% of one core), 11 ms per analysed frame, about 200 MB of memory</td>
+<td>A large Python application; LookLeap is the small single-purpose version. Its figures are the benchmark to match on processor use and to beat on memory</td>
 </tr>
 <tr>
 <td><code>shubhendam/LookHop</code>, <code>kunalraj0316/gazehop</code></td>
@@ -1323,7 +1326,7 @@ click to update.</p>
 <p>Five open-source projects with this one idea appeared between October and December 2026. The idea
 is in demand and unsettled: nobody has shipped the small, signed, native version yet.</p>
 <h2 id="w-4-recommended-build">4. Recommended build</h2>
-<h3 id="w-41-language-and-shell-c-on-net-8-published-as-one-self-contained-file-to-prove">4.1 Language and shell: C# on .NET 8, published as one self-contained file. <span class="pill amber">To prove</span></h3>
+<h3 id="w-41-language-and-shell-c-on-net-10-published-as-one-self-contained-file-to-prove">4.1 Language and shell: C# on .NET 10, published as one self-contained file. <span class="pill amber">To prove</span></h3>
 <table>
 <thead>
 <tr>
@@ -1334,7 +1337,7 @@ is in demand and unsettled: nobody has shipped the small, signed, native version
 </thead>
 <tbody>
 <tr>
-<td><strong>C# and .NET 8, WinForms tray icon, ONNX Runtime</strong></td>
+<td><strong>C# and .NET 10, WinForms tray icon, ONNX Runtime</strong></td>
 <td>First-class Windows APIs (tray, cursor, displays, camera, settings links); large contributor base; one-file publish with no runtime for the user to install; straightforward code signing</td>
 <td>The file is tens of megabytes because it carries the .NET runtime</td>
 </tr>
@@ -1351,7 +1354,7 @@ is in demand and unsettled: nobody has shipped the small, signed, native version
 <tr>
 <td>C++ with MediaPipe's own libraries</td>
 <td>Direct access to MediaPipe</td>
-<td>Heavy build system; the Mac project's upstream notes that the MediaPipe runtime library is deliberately avoided there</td>
+<td>Heavy build system; Google's prebuilt MediaPipe runtime sends usage telemetry that cannot be switched off (section 4.2)</td>
 </tr>
 <tr>
 <td>Swift on Windows, reusing the Mac engine as is</td>
@@ -1360,7 +1363,9 @@ is in demand and unsettled: nobody has shipped the small, signed, native version
 </tr>
 </tbody>
 </table>
-<p><strong>Recommendation:</strong> C# on .NET 8. The engine is about 1,700 lines of plain Swift with no
+<p><strong>Recommendation:</strong> C# on .NET 10, the current long-term-support release (supported until
+November 2028). <strong>Verified:</strong> .NET 8 and .NET 9 both left support on 10 November 2026, so neither
+is a sound base for a new app. The engine is about 1,700 lines of plain Swift with no
 operating-system calls; porting it to C# is mechanical. The two engines are kept in step by a
 shared file of test cases (section 9), not by sharing code.</p>
 <h3 id="w-42-face-analysis-a-face-finder-and-a-landmark-model-run-with-onnx-runtime-to-prove">4.2 Face analysis: a face-finder and a landmark model run with ONNX Runtime. <span class="pill amber">To prove</span></h3>
@@ -1405,17 +1410,31 @@ frame, so the costly "find the face" step runs rarely. On the Mac, Apple's Visio
 continuous head angles only from its face-finding step, which therefore runs on every analysed
 frame. (Measured on the Mac build: the landmark request on its own reports yaw in 45-degree steps
 and no pitch.)</p>
-<p>Not chosen: running Google's MediaPipe runtime itself. It is larger, and the upstream project that
-Saccade forked states that it avoids that runtime on privacy grounds. That statement is theirs and
-has not been checked here; shipping only model files and ONNX Runtime sidesteps the question.</p>
+<p>Not chosen: running Google's MediaPipe runtime itself. <strong>Verified:</strong> a Google maintainer confirmed
+in July 2026 that the prebuilt runtime sends usage telemetry on all platforms, that there will be
+no switch to turn it off, and that only a build from source leaves it out. That is incompatible
+with "the only network request is the update check", so LookLeap ships the model files and runs
+them with ONNX Runtime, the same decision the eye-tracker project made.</p>
+<p>Two consequences, both <strong>to prove</strong> in the first milestone:</p>
+<ul>
+<li>The models are converted to ONNX during the build from Google's official bundle, pinned by
+  checksum. Google does not support such conversions, so the converted model's landmarks are
+  compared against reference values on the test pictures.</li>
+<li>Without MediaPipe's runtime there is no ready-made head-pose matrix. LookLeap fits the landmarks
+  to MediaPipe's standard face shape itself with a small rigid-fit routine in C#, which avoids
+  pulling in OpenCV (a large native library) for one function.</li>
+</ul>
 <h3 id="w-43-camera-windows-own-capture-api-to-prove">4.3 Camera: Windows' own capture API. <span class="pill amber">To prove</span></h3>
 <ul>
-<li>List cameras with friendly names, let the user choose, follow plug and unplug.</li>
+<li>Windows' own capture API (<code>MediaCapture</code> with a frame reader), which an ordinary desktop app
+  can call: list cameras with friendly names, let the user choose, follow plug and unplug.</li>
 <li>Ask for 640 x 480 at 15 frames a second; analyse 10 a second at rest, 20 while a look is being
   confirmed, with the same still-frame skip and the same cap on processor share as the Mac build.</li>
-<li>Another app (a video call) may hold the camera for itself. LookLeap then rests and says "The
-  camera is in use by another app". Whether opening the camera in a shared, read-only mode avoids
-  this is to be tried in the first milestone.</li>
+<li>Another app (a video call) may hold the camera for itself. Windows lets several apps read one
+  camera but gives exclusive control to one. Plan: open the camera shared and read-only, so that
+  LookLeap never blocks a call; if even that fails, rest and say "The camera is in use by another
+  app". Whether Teams and Zoom start normally while LookLeap holds a shared reader is to be tried
+  in the first milestone.</li>
 </ul>
 <h3 id="w-44-cursor-and-displays-verified-in-part">4.4 Cursor and displays. <span class="pill green">Verified in part</span></h3>
 <ul>
@@ -1426,8 +1445,15 @@ has not been checked here; shipping only model files and ONNX Runtime sidesteps 
 <li>Displays left of or above the primary one have negative coordinates; the engine already handles
   that (unit-tested).</li>
 <li>Follow display changes as they happen and switch to the calibration for the new arrangement.</li>
-<li><strong>To prove:</strong> behaviour while an administrator window is in front, on the lock screen and in a
-  remote-desktop session. Expected: nothing happens on the secure desktop; LookLeap rests.</li>
+<li>After every jump LookLeap reads the cursor position back. A known quirk on displays of
+  different sizes can leave the cursor at the wrong edge; setting the position a second time
+  cures it.</li>
+<li><strong>To prove:</strong> behaviour while an administrator window is in front. Reported tests say the move
+  is refused while such a window has focus and works again afterwards. LookLeap never asks for
+  administrator rights, so it shows "paused" in that case.</li>
+<li>Rest on the lock screen and the sign-in prompt (Microsoft documents that the cursor can only be
+  moved on the active desktop), in a remote-desktop session, and while a full-screen game or
+  presentation is in front.</li>
 </ul>
 <h3 id="w-45-hand-activity-without-hooks-to-prove">4.5 Hand activity without hooks. <span class="pill amber">To prove</span></h3>
 <p>The Mac build reads system counters for "seconds since the mouse moved" and "seconds since a key".
@@ -1439,7 +1465,7 @@ so no keystroke ever reaches LookLeap and antivirus tools have nothing to object
 <h3 id="w-51-tray-menu">5.1 Tray menu</h3>
 <figure class="stage winbg"><div class="win-desk"><div class="win-menu">
   <div class="wi dis">Following your eyes</div><div class="wi dis">Calibration: excellent, 99%</div><div class="ws"></div>
-  <div class="wi"><span>Turn Off</span><span class="r">Ctrl+Alt+Win+G</span></div><div class="wi">Recalibrate…</div><div class="ws"></div>
+  <div class="wi"><span>Turn Off</span><span class="r">Ctrl+Alt+Shift+F9</span></div><div class="wi">Recalibrate…</div><div class="ws"></div>
   <div class="wi"><span>Camera</span><span class="r">›</span></div><div class="wi"><span>Speed</span><span class="r">›</span></div><div class="wi"><span>Near the Screen Edge</span><span class="r">›</span></div><div class="wi"><span>Options</span><span class="r">›</span></div><div class="wi"><span>Permissions</span><span class="r">›</span></div><div class="ws"></div>
   <div class="wi">Update to 0.2.0…</div><div class="wi">About LookLeap 0.1.0</div><div class="ws"></div><div class="wi">Exit</div></div>
   <div class="win-taskbar"><span class="grow"></span><span>⌃</span><span class="sel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.6 12s3.9-6.6 10.4-6.6S22.4 12 22.4 12s-3.9 6.6-10.4 6.6S1.6 12 1.6 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg></span><span>🔊</span><span>🔋</span><span class="clock">11:42<br>11-12-2026</span></div></div><figcaption>The same items, order and wording as on the Mac.</figcaption></figure>
@@ -1484,8 +1510,8 @@ unchanged, with these Windows-specific additions and differences.</p>
 </tr>
 <tr>
 <td class="id">W-3</td>
-<td>Camera permission: detect that Windows blocks desktop apps from the camera, explain it and open the right Settings page. Windows shows no per-app prompt for desktop apps, so there is nothing to "reset"; the menu item becomes <strong>Open Camera Settings</strong>.</td>
-<td><span class="pill grey">Planned</span>. Verified: Microsoft's support page says desktop apps "cannot be individually toggled" and are controlled by "Let desktop apps access your camera". Microsoft also documents newer per-app controls that administrators can set for desktop apps; the build must handle both</td>
+<td>Camera permission: detect that Windows blocks desktop apps from the camera, explain it and open the right Settings page. Today Windows shows no per-app prompt for desktop apps, so there is nothing to "reset"; the menu item becomes <strong>Open Camera Settings</strong>. If the organisation blocks the camera, say so instead of offering a button that cannot work.</td>
+<td><span class="pill grey">Planned</span>. Verified: desktop apps "cannot be individually toggled" today and are controlled by "Let desktop apps access your camera". Also verified: Windows is testing (Insider builds, September 2026) a per-app camera prompt for desktop apps in which an app whose publisher cannot be verified is labelled "Unsigned". The build must handle both, and should be signed before that reaches everyone</td>
 </tr>
 <tr>
 <td class="id">W-4</td>
@@ -1494,7 +1520,7 @@ unchanged, with these Windows-specific additions and differences.</p>
 </tr>
 <tr>
 <td class="id">W-5</td>
-<td>Global shortcut Ctrl+Alt+Win+G, registered only if free. Ctrl+Alt alone is avoided because it is AltGr on many keyboards.</td>
+<td>Global shortcut, default Ctrl+Alt+Shift+F9, changeable, registered only if free. Microsoft reserves combinations with the Windows key for the system, and Ctrl+Alt with a letter types a character on keyboards with AltGr, so the default uses a function key.</td>
 <td><span class="pill grey">Planned</span></td>
 </tr>
 <tr>
@@ -1530,38 +1556,63 @@ unchanged, with these Windows-specific additions and differences.</p>
 </tbody>
 </table>
 <h2 id="w-7-distribution-and-trust">7. Distribution and trust</h2>
+<p>An unsigned app meets three obstacles on Windows, all <strong>verified</strong> from Microsoft's own pages:
+SmartScreen shows a strong block on download and first run; Smart App Control, where it is on,
+blocks an unknown unsigned app outright; and the camera prompt now being tested labels it
+"Unsigned". Signing is therefore part of the first public release, not a later step.</p>
 <table>
 <thead>
 <tr>
-<th>Channel</th>
+<th>Route</th>
+<th>Cost</th>
+<th>Who can use it</th>
 <th>What the user sees</th>
-<th>Needs</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>GitHub release, unsigned</td>
-<td>SmartScreen warning with two extra clicks</td>
-<td>Nothing</td>
+<td><strong>Microsoft Store, MSIX package</strong></td>
+<td>Free; registration for individuals is free</td>
+<td>Individuals worldwide</td>
+<td>No warnings; installs and updates through the Store</td>
+<td>Microsoft signs the package. Microsoft's own table calls this "recommended for most new apps". A packaged app gets its own camera switch and prompt, starts at sign-in through a Store mechanism, and updates through the Store instead of the in-app updater</td>
 </tr>
 <tr>
-<td>GitHub release, signed</td>
-<td>No warning once the certificate has reputation</td>
-<td>A code-signing identity</td>
+<td><strong>SignPath Foundation</strong></td>
+<td>Free</td>
+<td>Projects with an open-source licence, no proprietary parts and active maintenance</td>
+<td>A warning at first, fading as the publisher gains reputation. Publisher shown as SignPath Foundation</td>
+<td>Fits a GitHub release with the in-app updater</td>
 </tr>
 <tr>
-<td><code>winget install lookleap</code></td>
-<td>One command</td>
-<td>A public manifest; installers must run without user interaction and scripts are not accepted as installers (Verified: winget policies)</td>
+<td>Certificate from a certificate authority</td>
+<td>150 to 300 US dollars a year</td>
+<td>Anyone</td>
+<td>As above, publisher shown as the owner</td>
+<td>No longer gives instant trust, even at the dearest level</td>
+</tr>
+<tr>
+<td>Azure Artifact Signing</td>
+<td>About 10 US dollars a month</td>
+<td>Individuals in the United States or Canada only; organisations in a short list of countries that does not include India</td>
+<td>As above</td>
+<td>Only an option if the publisher is a company registered in a listed country</td>
+</tr>
+<tr>
+<td>Unsigned</td>
+<td>Free</td>
+<td></td>
+<td>Strong SmartScreen block; blocked by Smart App Control; "Unsigned" at the camera prompt</td>
+<td>For private testing only</td>
 </tr>
 </tbody>
 </table>
-<p>Signing options, both <span class="pill green">Verified</span> to exist; price and eligibility to confirm when the time comes:</p>
-<ul>
-<li><strong>SignPath Foundation</strong>: free code signing for open-source projects that meet its conditions
-  (an OSI-approved licence, no proprietary parts, actively maintained).</li>
-<li><strong>Azure Artifact Signing</strong> (formerly Trusted Signing): Microsoft's paid managed signing service.</li>
-</ul>
+<p><strong>Recommendation:</strong> two channels from the same code. The Microsoft Store for people who just want
+it to work, and a GitHub release signed through SignPath Foundation for the open-source audience,
+which keeps the "new version on GitHub, one click in the app" update that the Mac build has.
+<code>winget install lookleap</code> can point at either; winget requires installers that run without user
+interaction and does not accept scripts as installers.</p>
 <h2 id="w-8-privacy-and-security">8. Privacy and security</h2>
 <p>Identical promises to the Mac build: no frame stored or sent; one small settings file under the
 user's profile; the only network request is the optional update check; no telemetry. Additional
@@ -1689,9 +1740,14 @@ within the processor budget on an ordinary laptop, section 4.2 changes.</p>
 <td>Compare against MediaPipe's own output on the test pictures in W0</td>
 </tr>
 <tr>
-<td>SmartScreen for an unsigned app</td>
-<td>People abandon installs at a warning</td>
-<td>Sign before any public announcement</td>
+<td>Unsigned builds are blocked or labelled at download, first run and first camera use</td>
+<td>People abandon the install</td>
+<td>Sign from the first public release: Store, SignPath Foundation, or both (section 7)</td>
+</tr>
+<tr>
+<td>Windows 10 is out of support</td>
+<td>Faults there may go unfixed</td>
+<td>Best effort; try on a Windows 10 machine before each release</td>
 </tr>
 <tr>
 <td>Antivirus heuristics for an app that moves the cursor and uses the camera</td>
@@ -1700,8 +1756,8 @@ within the processor budget on an ordinary laptop, section 4.2 changes.</p>
 </tr>
 <tr>
 <td>Cursor movement while an administrator window is in front</td>
-<td>The jump may be ignored there</td>
-<td>Test in W2; documented as a limit if so</td>
+<td>Reported to be refused there</td>
+<td>Check the result of every move, show "paused", never ask for administrator rights</td>
 </tr>
 <tr>
 <td>Camera in use by a video call on Windows 10</td>
@@ -1723,10 +1779,10 @@ within the processor budget on an ordinary laptop, section 4.2 changes.</p>
 <h2 id="w-13-decisions-needed-from-rahul">13. Decisions needed from Rahul</h2>
 <ol>
 <li>Go-ahead to start W0.</li>
-<li>Agreement on C# and .NET 8, or a preference for another stack.</li>
+<li>Agreement on C# and .NET 10, or a preference for another stack.</li>
 <li>Whether Windows waits for the Mac build's first hands-on test, so that lessons from it land in
    both. Recommended: yes, the rules should be proven on one system first.</li>
-<li>Signing route and budget.</li>
+<li>Signing route: Microsoft Store (free), SignPath Foundation (free, for the GitHub release), or both. Recommended: both.</li>
 </ol>
 <h2 id="w-14-sources">14. Sources</h2>
 <p>See <a href="https://github.com/jatsrahul/lookleap/blob/main/docs/SOURCES.md" target="_blank" rel="noopener noreferrer">SOURCES.md</a>.</p></div></div></article>
