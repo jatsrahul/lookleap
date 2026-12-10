@@ -124,7 +124,8 @@ jobs:
             echo "app: ${{ steps.app.outcome }}"
             echo "selftest: ${{ steps.selftest.outcome }}"
             echo "launch: ${{ steps.launch.outcome }}"
-            grep -E "Executed [0-9]+ tests" "$OUT/test.log" | tail -1 || true
+            echo "test cases passed: $(grep -c "Test Case '.*' passed" "$OUT/test.log" || true)"
+            echo "test cases failed: $(grep -c "Test Case '.*' failed" "$OUT/test.log" || true)"
             grep -E "error:" "$OUT/test.log" | head -60 || true
             grep -E "error:" "$OUT/app.log" | head -40 || true
           } | tee "$OUT/summary.txt"

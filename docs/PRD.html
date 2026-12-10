@@ -186,9 +186,9 @@ footer{border-top:1px solid var(--line);padding:26px 0 50px;font-size:13px;color
   <h1>Look at another display and your cursor is already there.</h1>
   <p class="lede">A small menu-bar app that watches which way you face through a camera you choose, and puts the cursor on the display you are looking at. Everything happens on your own computer.</p>
   <div class="facts">
-    <div><b>94</b><span>automated tests pass on a Mac build machine, three runs</span></div>
+    <div><b>94</b><span>automated tests pass on macOS 15, 26 and 27 build machines</span></div>
     <div><b>1.4 MB</b><span>the whole Mac app; no model to download</span></div>
-    <div><b>0.3 ms</b><span>to move the cursor, measured; the look-to-jump delay is about 0.4 s by design</span></div>
+    <div><b>~1 ms</b><span>or less to move the cursor, measured; the look-to-jump delay is about 0.4 s by design</span></div>
     <div><b>0</b><span>pictures stored or sent. One optional network request: the update check</span></div>
   </div>
   <div class="banner"><b>Where this stands.</b> The Mac app is built and passes every check a machine can run. Nobody has yet used it at a real desk with a real camera and two or three displays. The Windows version is a plan, not a build.</div>
@@ -213,7 +213,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 50px;font-size:13px;color
 </tr>
 <tr>
 <td>Product status</td>
-<td>0.1.0, first test build. Built and automatically tested; not yet tried by a person at a real camera.</td>
+<td>First test build: 0.1.0 is released, 0.1.1 is on the main branch. Built and automatically tested on macOS 15, 26 and 27; not yet tried by a person at a real camera.</td>
 </tr>
 <tr>
 <td>Repository</td>
@@ -571,8 +571,8 @@ Jumps since start: 37</pre></div><figcaption>Numbers are examples. Nothing shown
 </tr>
 <tr>
 <td class="id">S-11</td>
-<td>Option: also bring the window under the cursor to the front. No click is sent. While this is on, no jump within 2 s of typing.</td>
-<td>Needs Accessibility.</td>
+<td>Option, off by default: also bring the window under the cursor to the front. No click is sent. While this is on, no jump within 2 s of typing.</td>
+<td>Needs the window-control permission (section 8.7), which macOS 27.3 makes harder to grant.</td>
 <td><span class="pill amber">Built, untested by hand</span></td>
 </tr>
 </tbody>
@@ -695,13 +695,13 @@ Jumps since start: 37</pre></div><figcaption>Numbers are examples. Nothing shown
 <tr>
 <td class="id">P-5</td>
 <td>Memory in use.</td>
-<td>Under 100 MB while watching. Measured so far: 40 MB just after launch with the camera off.</td>
+<td>Under 100 MB while watching. Measured so far, just after launch with the camera off: 40 MB on macOS 15, 60 MB on macOS 26, 68 MB on macOS 27.</td>
 <td><span class="pill amber">To measure on a real Mac</span></td>
 </tr>
 <tr>
 <td class="id">P-6</td>
 <td>Processor use while watching a person who sits still.</td>
-<td>Under 5% of one core. One analysis took 72 to 86 ms on GitHub's virtual Mac, which has no graphics hardware; real Macs are unmeasured. <code>scripts/doctor.sh</code> reports the figure for the Mac it runs on.</td>
+<td>Under 5% of one core. One analysis took 42 to 86 ms on GitHub's virtual Macs, which have no graphics hardware. A third-party benchmark measured about 7.5 ms for one Vision face request on an M1 MacBook Air, which suggests a real Mac is several times faster; LookLeap itself has not been measured on one. <code>scripts/doctor.sh</code> reports the figure for the Mac it runs on.</td>
 <td><span class="pill amber">To measure on a real Mac</span></td>
 </tr>
 <tr>
@@ -740,7 +740,7 @@ Jumps since start: 37</pre></div><figcaption>Numbers are examples. Nothing shown
 </tr>
 <tr>
 <td>Analyse the frame and move the cursor</td>
-<td>Cursor call measured at 0.0002 to 0.0004 s; analysis measured at 0.07 to 0.09 s on a virtual Mac without graphics hardware, to be measured on a real one</td>
+<td>Cursor call measured at 0.0002 to 0.0012 s; analysis measured at 0.04 to 0.09 s on virtual Macs without graphics hardware, to be measured on a real one</td>
 <td>Automated runs</td>
 </tr>
 <tr>
@@ -750,7 +750,7 @@ Jumps since start: 37</pre></div><figcaption>Numbers are examples. Nothing shown
 </tr>
 </tbody>
 </table><div class="lat"><div class="lat-bar"><span style="flex:15;background:#94a3b8">Head turns<br>~0.15 s</span><span style="flex:5;background:#cbd5e1;color:#1e293b">Next frame<br>~0.05 s</span><span style="flex:20;background:#0e7490">The look has to last<br>0.20 s</span><span class="tiny" style="flex:1.2;background:#312e81"></span></div>
-<div class="lat-key"><span><i style="background:#94a3b8"></i>Human</span><span><i style="background:#cbd5e1"></i>Waiting for the camera</span><span><i style="background:#0e7490"></i>Deliberate check, adjustable down to 0.1 s</span><span><i style="background:#312e81"></i>Moving the cursor: 0.0002 to 0.0004 s measured</span></div></div>
+<div class="lat-key"><span><i style="background:#94a3b8"></i>Human</span><span><i style="background:#cbd5e1"></i>Waiting for the camera</span><span><i style="background:#0e7490"></i>Deliberate check, adjustable down to 0.1 s</span><span><i style="background:#312e81"></i>Moving the cursor: 0.0002 to 0.0012 s measured</span></div></div>
 <p>The requirement is that the cursor has arrived by the time the hand is on the mouse. A dwell
 shorter than 0.1 s would make every passing glance move the cursor: in simulation the 0.1 s setting
 already produces two to three stray jumps an hour where 0.2 s produces none.</p>
@@ -777,7 +777,7 @@ All <strong>Built</strong>; start at login and the shortcut are untested by hand
 <td>Status line, warning icon, a dialog with a button that opens the right Settings page</td>
 </tr>
 <tr>
-<td>Accessibility</td>
+<td>Window control</td>
 <td>Only option S-11</td>
 <td>When that option is switched on</td>
 <td>The option does nothing; the menu offers to open Settings</td>
@@ -790,6 +790,13 @@ All <strong>Built</strong>; start at login and the shortcut are untested by hand
 </tr>
 </tbody>
 </table>
+<p>"Window control" is LookLeap's own name for the permission that lets one app act on another's
+windows, because Apple's name for it is changing. Up to macOS 26 it is <strong>Accessibility</strong>. macOS 27
+lists it as <strong>Device Control and Data Access</strong>, and macOS 27.3 (in beta on 16 November 2026) splits
+that into <strong>Accessibility</strong>, for assistive apps, and <strong>System &amp; App Protection Override</strong>, where
+the user picks the apps that may be controlled, can be asked every time, and sees an indicator
+while it happens. LookLeap's core never needs it. Option S-11 does, which is one more reason it is
+off by default; whether it stays worth offering on macOS 27.3 is an open question (section 14).</p>
 <p>Moving the cursor needs no permission. Knowing how recently the mouse or keyboard was used comes
 from system counters that need no permission and reveal no content.</p>
 <table>
@@ -808,13 +815,18 @@ from system counters that need no permission and reveal no content.</p>
 </tr>
 <tr>
 <td class="id">R-2</td>
-<td>One action opens the correct page of System Settings.</td>
+<td>One action opens the correct page of System Settings. Because Apple has moved these pages more than once, LookLeap tries the current address, then the older one, then the Privacy &amp; Security page itself.</td>
 <td><span class="pill amber">Built, untested by hand</span></td>
 </tr>
 <tr>
 <td class="id">R-3</td>
-<td>"Reset and Ask Again" clears LookLeap's entries so that macOS asks afresh. This is the cure when a permission is shown as allowed but does not work, which can happen after an update of an app that is not signed with a paid Apple certificate.</td>
+<td>"Reset and Ask Again" clears LookLeap's entries so that macOS asks afresh. This is the cure when a permission is shown as allowed but does not work. Apple documents the cause: macOS remembers a permission against the app's signing identity, and for an app signed "ad hoc" (no certificate) that identity is tied to one exact version, so every update looks like a different app.</td>
 <td><span class="pill amber">Built, untested by hand</span></td>
+</tr>
+<tr>
+<td class="id">R-4</td>
+<td>Sign releases with one stable certificate so that permissions survive updates. A self-signed certificate kept as a secret of the repository is enough for this and costs nothing; it does not remove the Gatekeeper warning, which only Apple's Developer ID does.</td>
+<td><span class="pill grey">Planned</span>; needs a secret added to the repository</td>
 </tr>
 </tbody>
 </table>
@@ -1019,31 +1031,31 @@ which confirms the signal is continuous and has the expected size.</p>
 <tr>
 <td>Engine</td>
 <td>72 unit tests and simulated desks</td>
-<td>Linux and macOS</td>
+<td>Linux; macOS 15, 26 and 27</td>
 <td><span class="pill green">Pass</span></td>
 </tr>
 <tr>
 <td>Vision</td>
 <td>Three face pictures and an empty frame through the real Vision framework; calibrate and classify from pictures</td>
-<td>macOS runner</td>
-<td><span class="pill green">Pass</span></td>
+<td>macOS 15, 26 and 27 build machines</td>
+<td><span class="pill green">Pass</span>, identical angles on all three</td>
 </tr>
 <tr>
 <td>Display and cursor</td>
 <td>Read the arrangement; move the real cursor and read it back</td>
-<td>macOS runner</td>
+<td>macOS 15, 26 and 27 build machines</td>
 <td><span class="pill green">Pass</span>, 0 points off</td>
 </tr>
 <tr>
 <td>Updater</td>
 <td>Checksum, bundle identity, download address rules</td>
-<td>macOS runner</td>
+<td>macOS 15, 26 and 27 build machines</td>
 <td><span class="pill green">Pass</span></td>
 </tr>
 <tr>
 <td>App</td>
 <td>Build, sign, <code>--selftest</code>, launch and stay up, screenshot</td>
-<td>macOS runner</td>
+<td>macOS 15, 26 and 27 build machines</td>
 <td><span class="pill green">Pass</span></td>
 </tr>
 <tr>
@@ -1089,8 +1101,13 @@ which confirms the signal is continuous and has the expected size.</p>
 <td>Needs the repository made public</td>
 </tr>
 <tr>
+<td>Stable identity (free)</td>
+<td>Releases signed with one self-signed certificate: permissions survive updates. Gatekeeper still warns on a browser download.</td>
+<td>Needs a secret added to the repository</td>
+</tr>
+<tr>
 <td>Signed</td>
-<td>Apple Developer ID and notarisation: double-click install, no warnings, permissions survive updates, Homebrew cask.</td>
+<td>Apple Developer ID and notarisation: double-click install, no warnings, permissions survive updates, Homebrew cask (Homebrew accepts only apps that pass Gatekeeper).</td>
 <td>Needs an Apple Developer account</td>
 </tr>
 </tbody>
@@ -1129,7 +1146,19 @@ which confirms the signal is continuous and has the expected size.</p>
 <td>Unsigned app: permissions need re-granting after an update</td>
 <td>High</td>
 <td>Annoyance after each update</td>
-<td>"Reset and Ask Again"; Developer ID removes it</td>
+<td>"Reset and Ask Again"; a stable self-signed certificate (R-4) or Developer ID removes it</td>
+</tr>
+<tr>
+<td>macOS 27.3 makes the window-control permission a multi-step grant</td>
+<td>High for option S-11, none for the core</td>
+<td>The "bring that window to the front" option becomes awkward to enable</td>
+<td>The option is off by default and the core needs only the camera; decide after 27.3 ships whether to keep it</td>
+</tr>
+<tr>
+<td>macOS 13 and 14 cannot be tested on GitHub's machines (macOS 14 machines were retired on 2 November 2026)</td>
+<td>Medium</td>
+<td>A fault on older systems would go unnoticed</td>
+<td>Test by hand on such a Mac, or raise the minimum to macOS 15</td>
 </tr>
 <tr>
 <td>A camera in a laptop lid sees the user from below and to one side</td>
@@ -1156,7 +1185,7 @@ which confirms the signal is continuous and has the expected size.</p>
 <li><strong>Public or private.</strong> Other people can install and update only from a public repository.</li>
 <li><strong>Licence.</strong> The repository carries an MIT licence as a proposal.</li>
 <li><strong>Name.</strong> "LookLeap" was free on GitHub on 11 December 2026. "GlanceHop" was not.</li>
-<li><strong>Apple Developer account</strong> (99 US dollars a year) for signed, notarised builds.</li>
+<li><strong>Signing.</strong> Free: a self-signed certificate as a repository secret, which keeps permissions across updates (you would need to add the secret). Paid: an Apple Developer account (99 US dollars a year), which also removes the install warning.</li>
 <li><strong>Saccade.</strong> Keep as a separate, larger project, or retire it in favour of LookLeap.</li>
 <li><strong>Windows.</strong> Go-ahead for the build described in the Windows requirements.</li>
 </ol>
@@ -1175,7 +1204,7 @@ which confirms the signal is continuous and has the expected size.</p>
 </tr>
 <tr>
 <td>0.2</td>
-<td>Fixes from the first hands-on test. Processor and memory measured on real hardware.</td>
+<td>Fixes from the first hands-on test. Processor and memory measured on real hardware. Releases signed with a stable self-signed certificate so that permissions survive updates.</td>
 </tr>
 <tr>
 <td>0.3</td>

@@ -10,8 +10,9 @@ mouse across screens and no hunting for the pointer.
 Everything happens on your Mac. No picture is saved or sent anywhere, there is no account
 and nothing runs in the cloud.
 
-> **Status: 0.1.0, first test build.** See [What has been tested](#what-has-been-tested)
-> for exactly what has and has not been checked yet.
+> **Status: first test build** (0.1.1 in this repository, 0.1.0 on the Releases page). It passes
+> its automated checks on macOS 15, 26 and 27. Nobody has used it at a real desk yet. See
+> [What has been tested](#what-has-been-tested).
 
 ## Install
 
@@ -92,12 +93,16 @@ Mac LookLeap analyses fewer frames rather than use more power.
 | Permission | Needed for | When it is asked |
 | --- | --- | --- |
 | Camera | Seeing which way you face | The first time you calibrate |
-| Accessibility | Only for the option "Also Bring That Window to the Front" | When you switch that option on |
+| Window control | Only for the option "Also Bring That Window to the Front" | When you switch that option on |
+
+"Window control" is what macOS calls Accessibility up to macOS 26, and "Device Control and Data
+Access" or "System & App Protection Override" on macOS 27.
 
 Moving the cursor needs no permission. LookLeap never asks for Input Monitoring or Screen Recording.
 
-If a permission shows as allowed but does not work (this can happen after an update, because
-LookLeap is not signed with a paid Apple certificate), choose **Permissions > Reset and Ask Again**.
+After an update macOS may ask for the camera again, or show a permission as allowed although it
+no longer works. LookLeap is not yet signed with a certificate, so macOS sees each version as a
+different app. Choose **Permissions > Reset and Ask Again**.
 
 ## Troubleshooting
 

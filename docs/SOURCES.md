@@ -37,6 +37,11 @@ own test runs, it is marked "own measurement" and the record is in [TESTING.md](
 | Revision 3 of the face-rectangles request "can calculate face pitch, in addition to roll and yaw… all three properties… are now reported in contiguous manner" | Apple's header comment, as reproduced at https://docs.rs/objc2-vision/latest/objc2_vision/static.VNDetectFaceRectanglesRequestRevision3.html ; context in WWDC21 "Detect people, faces, and poses using Vision": https://developer.apple.com/videos/play/wwdc2021/10040/ |
 | The landmark request on its own returned yaw -0.785 (45 degrees exactly) and no pitch for a head turned 43 degrees; the face-rectangles request returned -0.743 and a pitch | Own measurement, macOS 15.8, Xcode 16.4 |
 | The cursor call takes 0.2 to 0.4 ms and lands exactly where sent | Own measurement |
+| About 7.5 ms for one Vision face request on an 8 GB M1 MacBook Air (macOS 27.0, 1280 x 720 input, 100 runs) | Third-party benchmark in the README of https://github.com/radito/faceml . Not LookLeap's own pipeline, which makes two requests per analysed frame |
+| macOS remembers a permission against the app's "designated requirement"; for ad hoc signed code that requirement "is tied to that specific version of the code", so "macOS can't reliably track the identity of the code" and repeats the prompt after a change | Apple, TN3127 "Inside Code Signing: Requirements": https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements |
+| macOS 27.3 (beta 2 on 16 November 2026) splits "Device Control and Data Access" into "System & App Protection Override" and "Accessibility", adds per-app choices, an ask-every-time option and an indicator; permissions already granted stay in effect | Apple Developer news: https://developer.apple.com/news/?id=oqng0zjk ; Apple Support: https://support.apple.com/en-us/149699 |
+| GitHub offers build machines with macOS 15.8, macOS 26.7 (`macos-26`) and macOS 27.0 (`xcode-27`); macOS 14 machines were retired on 2 November 2026 | GitHub runner images: https://github.com/actions/runner-images/blob/main/README.md and the image pages linked from it |
+| Homebrew casks "must pass Homebrew's Gatekeeper checks" and must not need Gatekeeper bypassed | Homebrew, "Acceptable Casks": https://docs.brew.sh/Acceptable-Casks |
 
 ## Windows
 
@@ -64,6 +69,8 @@ own test runs, it is marked "own measurement" and the record is in [TESTING.md](
 
 ## Not verified
 
-- How long one face analysis takes on a real Mac with graphics hardware. Only GitHub's virtual Mac was measured.
+- How long one face analysis takes in LookLeap on a real Mac with graphics hardware. Only GitHub's virtual Macs were measured.
+- Whether the "Open Settings" buttons land on the exact privacy list on macOS 27.3, where Apple is rearranging those pages. LookLeap falls back to the Privacy & Security page.
+- Whether macOS 27.3 still shows a prompt when an app asks for the window-control permission.
 - Everything in the Windows requirements marked "To prove".
 - Whether the MediaPipe runtime library uploads usage logs, as the eye-tracker project's documentation states.

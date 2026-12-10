@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | Rahul Jatania |
 | Document version | 1.0, 11 December 2026 |
-| Product status | 0.1.0, first test build. Built and automatically tested; not yet tried by a person at a real camera. |
+| Product status | First test build: 0.1.0 is released, 0.1.1 is on the main branch. Built and automatically tested on macOS 15, 26 and 27; not yet tried by a person at a real camera. |
 | Repository | `jatsrahul/lookleap` (private) |
 | Companion | [Windows requirements](PRD-windows.md) |
 
@@ -227,7 +227,7 @@ Grades: Excellent from 97%, Good from 90%, Fair from 75%, Poor below.
 │ Speed                                       ▸ │  Instant 0.1 s · Fast 0.2 s ✓ · Balanced 0.35 s · Relaxed 0.6 s
 │ Near the Screen Edge                        ▸ │  Eager · Normal ✓ · Careful
 │ Options                                     ▸ │  see 8.6
-│ Permissions                                 ▸ │  Camera: allowed ✓ · Accessibility: not needed ·
+│ Permissions                                 ▸ │  Camera: allowed ✓ · Window control: not needed ·
 │                                               │  Reset and Ask Again…
 ├───────────────────────────────────────────────┤
 │ Update to 0.2.0…                              │  ← only when a newer release exists
@@ -329,7 +329,7 @@ For checking the camera angle and for troubleshooting. Nothing in it is recorded
 | S-8 | No jump back to the display just left for 0.6 s. Carrying on to a third display is not delayed. | Unit tests. | Built |
 | S-9 | A blink or one unreadable frame does not restart the dwell (0.25 s tolerance). | Unit test. | Built |
 | S-10 | With more than one face in view, the largest face is the user. | Code path; untested with two real people. | Built, untested by hand |
-| S-11 | Option: also bring the window under the cursor to the front. No click is sent. While this is on, no jump within 2 s of typing. | Needs Accessibility. | Built, untested by hand |
+| S-11 | Option, off by default: also bring the window under the cursor to the front. No click is sent. While this is on, no jump within 2 s of typing. | Needs the window-control permission (section 8.7), which macOS 27.3 makes harder to grant. | Built, untested by hand |
 
 ### 8.2 Calibration
 
@@ -360,8 +360,8 @@ For checking the camera angle and for troubleshooting. Nothing in it is recorded
 | P-2a | Face analysis never takes more than a fifth of one processor core at rest, or half while a look is being confirmed. On a slow Mac LookLeap analyses fewer frames instead of using more power. | Rule unit-tested | Built |
 | P-3 | Do not analyse a frame in which nothing moved; reuse the last answer for up to one second. Never during calibration or while a look is being confirmed. | Most frames skipped while reading or typing | Built; gate unit-tested on still images; saving unmeasured on a real camera |
 | P-4 | Option: camera off on battery. | | Built |
-| P-5 | Memory in use. | Under 100 MB while watching. Measured so far: 40 MB just after launch with the camera off. | To measure on a real Mac |
-| P-6 | Processor use while watching a person who sits still. | Under 5% of one core. One analysis took 72 to 86 ms on GitHub's virtual Mac, which has no graphics hardware; real Macs are unmeasured. `scripts/doctor.sh` reports the figure for the Mac it runs on. | To measure on a real Mac |
+| P-5 | Memory in use. | Under 100 MB while watching. Measured so far, just after launch with the camera off: 40 MB on macOS 15, 60 MB on macOS 26, 68 MB on macOS 27. | To measure on a real Mac |
+| P-6 | Processor use while watching a person who sits still. | Under 5% of one core. One analysis took 42 to 86 ms on GitHub's virtual Macs, which have no graphics hardware. A third-party benchmark measured about 7.5 ms for one Vision face request on an M1 MacBook Air, which suggests a real Mac is several times faster; LookLeap itself has not been measured on one. `scripts/doctor.sh` reports the figure for the Mac it runs on. | To measure on a real Mac |
 | P-7 | App size. | Under 5 MB. Measured: 1.4 MB. | Built |
 
 ### 8.5 Speed
@@ -373,7 +373,7 @@ For checking the camera angle and for troubleshooting. Nothing in it is recorded
 | The head follows the eyes across the border between displays | 0.10 to 0.20 s | Human; modelled |
 | Wait for the next analysed frame | 0 to 0.10 s | 10 frames a second at rest |
 | The look has to last | 0.20 s (0.10 s on Instant) | Setting |
-| Analyse the frame and move the cursor | Cursor call measured at 0.0002 to 0.0004 s; analysis measured at 0.07 to 0.09 s on a virtual Mac without graphics hardware, to be measured on a real one | Automated runs |
+| Analyse the frame and move the cursor | Cursor call measured at 0.0002 to 0.0012 s; analysis measured at 0.04 to 0.09 s on virtual Macs without graphics hardware, to be measured on a real one | Automated runs |
 | **Total, look to cursor** | **about 0.4 s on Fast, 0.3 s on Instant (median, simulated)** | Simulation |
 
 The requirement is that the cursor has arrived by the time the hand is on the mouse. A dwell
@@ -392,8 +392,16 @@ All **Built**; start at login and the shortcut are untested by hand.
 | Permission | Needed for | Asked | If missing |
 | --- | --- | --- | --- |
 | Camera | Everything | At first calibration | Status line, warning icon, a dialog with a button that opens the right Settings page |
-| Accessibility | Only option S-11 | When that option is switched on | The option does nothing; the menu offers to open Settings |
+| Window control | Only option S-11 | When that option is switched on | The option does nothing; the menu offers to open Settings |
 | Input Monitoring, Screen Recording | Never requested | | |
+
+"Window control" is LookLeap's own name for the permission that lets one app act on another's
+windows, because Apple's name for it is changing. Up to macOS 26 it is **Accessibility**. macOS 27
+lists it as **Device Control and Data Access**, and macOS 27.3 (in beta on 16 November 2026) splits
+that into **Accessibility**, for assistive apps, and **System & App Protection Override**, where
+the user picks the apps that may be controlled, can be asked every time, and sees an indicator
+while it happens. LookLeap's core never needs it. Option S-11 does, which is one more reason it is
+off by default; whether it stays worth offering on macOS 27.3 is an open question (section 14).
 
 Moving the cursor needs no permission. Knowing how recently the mouse or keyboard was used comes
 from system counters that need no permission and reveal no content.
@@ -401,8 +409,9 @@ from system counters that need no permission and reveal no content.
 | ID | Requirement | Status |
 | --- | --- | --- |
 | R-1 | The menu shows each permission's state at all times. | Built |
-| R-2 | One action opens the correct page of System Settings. | Built, untested by hand |
-| R-3 | "Reset and Ask Again" clears LookLeap's entries so that macOS asks afresh. This is the cure when a permission is shown as allowed but does not work, which can happen after an update of an app that is not signed with a paid Apple certificate. | Built, untested by hand |
+| R-2 | One action opens the correct page of System Settings. Because Apple has moved these pages more than once, LookLeap tries the current address, then the older one, then the Privacy & Security page itself. | Built, untested by hand |
+| R-3 | "Reset and Ask Again" clears LookLeap's entries so that macOS asks afresh. This is the cure when a permission is shown as allowed but does not work. Apple documents the cause: macOS remembers a permission against the app's signing identity, and for an app signed "ad hoc" (no certificate) that identity is tied to one exact version, so every update looks like a different app. | Built, untested by hand |
+| R-4 | Sign releases with one stable certificate so that permissions survive updates. A self-signed certificate kept as a secret of the repository is enough for this and costs nothing; it does not remove the Gatekeeper warning, which only Apple's Developer ID does. | Planned; needs a secret added to the repository |
 
 ### 8.8 Updates
 
@@ -501,11 +510,11 @@ display arrangement, cursor position, hand activity ─────────�
 
 | Layer | What | Where | Result |
 | --- | --- | --- | --- |
-| Engine | 72 unit tests and simulated desks | Linux and macOS | Pass |
-| Vision | Three face pictures and an empty frame through the real Vision framework; calibrate and classify from pictures | macOS runner | Pass |
-| Display and cursor | Read the arrangement; move the real cursor and read it back | macOS runner | Pass, 0 points off |
-| Updater | Checksum, bundle identity, download address rules | macOS runner | Pass |
-| App | Build, sign, `--selftest`, launch and stay up, screenshot | macOS runner | Pass |
+| Engine | 72 unit tests and simulated desks | Linux; macOS 15, 26 and 27 | Pass |
+| Vision | Three face pictures and an empty frame through the real Vision framework; calibrate and classify from pictures | macOS 15, 26 and 27 build machines | Pass, identical angles on all three |
+| Display and cursor | Read the arrangement; move the real cursor and read it back | macOS 15, 26 and 27 build machines | Pass, 0 points off |
+| Updater | Checksum, bundle identity, download address rules | macOS 15, 26 and 27 build machines | Pass |
+| App | Build, sign, `--selftest`, launch and stay up, screenshot | macOS 15, 26 and 27 build machines | Pass |
 | **Person at a camera, two and three displays** | Section 11.1 | Rahul's Mac | **Not done** |
 
 The automated record is in [TESTING.md](TESTING.md).
@@ -529,7 +538,8 @@ The automated record is in [TESTING.md](TESTING.md).
 | --- | --- | --- |
 | Now, private repository | `git clone` and `./install.sh` builds on the user's Mac. No Gatekeeper warning, because nothing is downloaded as an app. | Built |
 | Public repository | A one-line installer fetches the release archive; in-app updates work for everyone. | Needs the repository made public |
-| Signed | Apple Developer ID and notarisation: double-click install, no warnings, permissions survive updates, Homebrew cask. | Needs an Apple Developer account |
+| Stable identity (free) | Releases signed with one self-signed certificate: permissions survive updates. Gatekeeper still warns on a browser download. | Needs a secret added to the repository |
+| Signed | Apple Developer ID and notarisation: double-click install, no warnings, permissions survive updates, Homebrew cask (Homebrew accepts only apps that pass Gatekeeper). | Needs an Apple Developer account |
 
 ## 13. Success measures
 
@@ -545,7 +555,9 @@ There is no telemetry, so success is judged by the acceptance list above and by 
 | --- | --- | --- | --- |
 | The model that works in simulation is less accurate on a real face | Medium | Missed or wrong jumps | Honest calibration grade; live preview shows the numbers; sensitivity setting; first hands-on test is the next step |
 | Face analysis costs more battery than hoped | Medium | People switch it off | Still-frame gate; low rates; camera off rules; measure with `--selftest` on real hardware |
-| Unsigned app: permissions need re-granting after an update | High | Annoyance after each update | "Reset and Ask Again"; Developer ID removes it |
+| Unsigned app: permissions need re-granting after an update | High | Annoyance after each update | "Reset and Ask Again"; a stable self-signed certificate (R-4) or Developer ID removes it |
+| macOS 27.3 makes the window-control permission a multi-step grant | High for option S-11, none for the core | The "bring that window to the front" option becomes awkward to enable | The option is off by default and the core needs only the camera; decide after 27.3 ships whether to keep it |
+| macOS 13 and 14 cannot be tested on GitHub's machines (macOS 14 machines were retired on 2 November 2026) | Medium | A fault on older systems would go unnoticed | Test by hand on such a Mac, or raise the minimum to macOS 15 |
 | A camera in a laptop lid sees the user from below and to one side | Medium | Weaker separation for some desks | Calibration is per desk and assumes nothing about camera position; advice in troubleshooting |
 | Users who move only their eyes | Medium | Looks near the border are missed | "Eager" setting; planned eye-led prediction |
 | macOS changes privacy or Vision behaviour | Low | Breakage | Built on long-standing public interfaces only |
@@ -555,7 +567,7 @@ There is no telemetry, so success is judged by the acceptance list above and by 
 1. **Public or private.** Other people can install and update only from a public repository.
 2. **Licence.** The repository carries an MIT licence as a proposal.
 3. **Name.** "LookLeap" was free on GitHub on 11 December 2026. "GlanceHop" was not.
-4. **Apple Developer account** (99 US dollars a year) for signed, notarised builds.
+4. **Signing.** Free: a self-signed certificate as a repository secret, which keeps permissions across updates (you would need to add the secret). Paid: an Apple Developer account (99 US dollars a year), which also removes the install warning.
 5. **Saccade.** Keep as a separate, larger project, or retire it in favour of LookLeap.
 6. **Windows.** Go-ahead for the build described in the Windows requirements.
 
@@ -564,7 +576,7 @@ There is no telemetry, so success is judged by the acceptance list above and by 
 | Version | Content |
 | --- | --- |
 | 0.1 | This build. |
-| 0.2 | Fixes from the first hands-on test. Processor and memory measured on real hardware. |
+| 0.2 | Fixes from the first hands-on test. Processor and memory measured on real hardware. Releases signed with a stable self-signed certificate so that permissions survive updates. |
 | 0.3 | Learn from the mouse: when the user moves the cursor to a display by hand, treat it as a correction and refine the calibration. Wrong-jump counter in the menu. |
 | 0.4 | Eye-led prediction: use the eyes' head start to cut the delay, calibrated with one extra step. |
 | 1.0 | Signed and notarised; one-line installer; Homebrew cask; public release. |

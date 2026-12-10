@@ -1,23 +1,28 @@
 # What has been tested
 
-Last updated 11 December 2026, for version 0.1.0 (commit `0de2848`).
+Last updated 11 December 2026, for version 0.1.1 (commit `1c48747`).
 
 **In one line:** everything that can be checked without a person sitting in front of a camera has
-been checked and passes. Nobody has yet used LookLeap at a real desk with a real camera and two or
-three displays. That is the next step, and it is the one that matters most.
+been checked and passes, on three versions of macOS. Nobody has yet used LookLeap at a real desk
+with a real camera and two or three displays. That is the next step, and it is the one that
+matters most.
 
 ## Automated checks
 
-Each run happens on a GitHub-hosted Mac (Apple silicon, macOS 15.8, Xcode 16.4, Swift 6.1.2). The
-raw output of the latest run is in [`ci-results/`](../ci-results).
+Each run happens on GitHub-hosted Macs (Apple silicon, virtual, one display, no camera). The raw
+output of the latest run is in [`ci-results/`](../ci-results), one folder per machine.
 
-| Run | Commit | Tests | Result |
-| --- | --- | ---: | --- |
-| 1 | `8423306` | 87 | All pass. First build on a Mac; compiled without changes |
-| 2 | `c7336be` | 93 | All pass. Adds the still-frame check, the app icon and timing of each analysis step |
-| 3 | `0de2848` | 94 | All pass. Adds the cap on processor share |
+| Run | Commit | Machine | Tests | Result |
+| --- | --- | --- | ---: | --- |
+| 1 | `8423306` | macOS 15.8, Xcode 16.4, Swift 6.1 | 87 | All pass. First build on a Mac; compiled without changes |
+| 2 | `c7336be` | macOS 15.8 | 93 | All pass. Adds the still-frame check, the app icon and timing of each analysis step |
+| 3 | `0de2848` | macOS 15.8 | 94 | All pass. Adds the cap on processor share |
+| 4 | `1c48747` | macOS 15.8.3, Xcode 16.4, Swift 6.1.2 | 94 | All pass |
+| 4 | `1c48747` | macOS 26.7.2, Xcode 26.6, Swift 6.3.3 | 94 | All pass |
+| 4 | `1c48747` | macOS 27.0.1, Xcode 27.1, Swift 6.4 | 94 | All pass |
 
-The engine's 72 tests also pass on Linux (Swift 6.0.3), where the engine was developed.
+The engine's 72 tests also pass on Linux (Swift 6.0.3), where the engine was developed. On macOS 27
+the test tool reports the two test bundles separately (22 and 72), which adds up to the same 94.
 
 ### What the 94 tests cover
 
@@ -42,25 +47,30 @@ The engine's 72 tests also pass on Linux (Swift 6.0.3), where the engine was dev
 
 ### Measurements from the Mac runs
 
-| Measurement | Value |
-| --- | --- |
-| Head yaw reported by Apple Vision for the three test pictures (turned left, straight, turned right) | -42.6°, 0.0°, +38.9° |
-| Nose-offset measure for the same pictures | -0.217, +0.007, +0.226 |
-| Cursor: where it landed compared with where it was sent | 0 points off, every time |
-| Cursor: time for the move call | 0.18 to 0.43 ms |
-| App size (Apple silicon) | 1.4 MB |
-| Memory eight seconds after launch, camera off | 40 MB |
-| Time to analyse one frame on the virtual Mac (no graphics hardware) | 57 to 86 ms: about 45 to 67 ms to find the face, 16 to 28 ms for the landmarks |
-| Resting analysis rate the cap allows on that virtual Mac | 3.5 a second |
-| Vision's landmark request on its own, for the head turned 43° | yaw -45.0° exactly, no pitch (which is why LookLeap runs the face-finding request too) |
+| Measurement | macOS 15 | macOS 26 | macOS 27 |
+| --- | --- | --- | --- |
+| Head yaw from Apple Vision for the three test pictures (left, straight, right) | -42.6°, 0.0°, +38.9° | the same | the same |
+| Cursor: where it landed compared with where it was sent | 0 points off | 0 points off | 0 points off |
+| Cursor: time for the move call | 0.18 to 0.43 ms | 0.28 ms | 1.18 ms |
+| Memory eight seconds after launch, camera off | 40 MB | 60 MB | 68 MB |
+| Time to analyse one frame (virtual Mac, no graphics hardware) | 57 to 86 ms | 51 to 53 ms | 42 to 45 ms |
+| of which finding the face / the landmarks | 44 to 67 ms / 16 to 28 ms | 39 ms / 11 ms | 34 ms / 12 ms |
+| Resting analysis rate the processor cap allows on that machine | 2.6 to 3.5 a second | 3.9 a second | 4.7 a second |
+| App size (Apple silicon) | 1.4 MB | 1.4 MB | 1.4 MB |
+
+On all three systems Vision's landmark request on its own reported the head turned 43° as exactly
+-45.0° with no pitch, which is why LookLeap runs the face-finding request too.
+
+For comparison, a third-party benchmark measured about 7.5 ms for one Vision face request on a
+real M1 MacBook Air (see [SOURCES.md](SOURCES.md)). LookLeap has not been timed on a real Mac.
 
 The release workflow has also run once: it repeated the tests, built the app for Apple silicon and
 Intel together, packaged it and published release 0.1.0 (the tag `v0.1.0` exists in the
-repository).
+repository). Version 0.1.1, tested above, has not been released.
 
 The launch test starts the built app, waits eight seconds, confirms it is still running and takes
-a screenshot. The screenshot shows the welcome window with the app icon and the eye in the menu
-bar.
+a screenshot. On all three systems the screenshot shows the welcome window with the app icon and
+the eye in the menu bar.
 
 ### Simulated desks
 
@@ -96,11 +106,12 @@ They are not a measurement of accuracy on a real face.
 | The calibration screens | They need a person and several displays | Calibrate once and watch |
 | Camera choice, unplugging, iPhone as camera | No camera on the build machines | Try each in the Camera menu |
 | The camera permission prompt and its repair | The prompt needs a person to answer it | Refuse once, then use Permissions in the menu |
-| Processor and battery use on a real Mac | The virtual Mac has no graphics hardware, so its 57 to 86 ms a frame says little | Run `scripts/doctor.sh`, then watch Activity Monitor for ten minutes |
+| Processor and battery use on a real Mac | The virtual Macs have no graphics hardware, so their 42 to 86 ms a frame says little | Run `scripts/doctor.sh`, then watch Activity Monitor for ten minutes |
 | "Also Bring That Window to the Front" | Needs the Accessibility permission and real windows | Switch it on |
 | Start at login, the keyboard shortcut | They need a logged-in desktop session with a person | Try them |
 | Installing an update from a real release | The repository is private, so the app cannot see its releases | Becomes testable when the repository is public |
-| Intel Macs, macOS 13 and 14, macOS 26 | The runs used Apple silicon on macOS 15 | Install on such a Mac |
+| Intel Macs; macOS 13 and 14 | GitHub retired its macOS 14 machines on 2 November 2026 and the runs used Apple silicon | Install on such a Mac |
+| The new permission screens of macOS 27.3 | 27.3 was still in beta; the build machine runs 27.0 | Try "Also Bring That Window to the Front" on 27.3 |
 
 ## Running the checks yourself
 
@@ -110,6 +121,7 @@ scripts/build-app.sh       # builds build/LookLeap.app
 scripts/doctor.sh          # self-test of the installed app: displays, cursor, vision, cameras, permissions
 ```
 
-A build-and-test run on GitHub starts only when the number in `.ci-trigger` is changed, because Mac
-build minutes are charged at 0.062 US dollars each on a private repository. The three runs so far
-took about five minutes each.
+A build-and-test run on GitHub starts only when `.ci-trigger` is changed, because Mac build minutes
+are charged at 0.062 US dollars each on a private repository. The file holds a run number and the
+machines to use, for example `5 macos-15 macos-26 xcode-27`. So far there have been four test runs
+(six machine jobs of about five minutes each) and one release run.
