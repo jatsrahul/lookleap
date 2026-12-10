@@ -1,9 +1,9 @@
 Signed with this Mac's own LookLeap identity
 Built build/LookLeap.app (version 0.2.0, build 1)
-first build:  designated => identifier "com.jatsrahul.lookleap" and certificate leaf = H"a264c62a7e8cee699b7995245f929a7ecd6b7b5b"
+first build:  designated => identifier "com.jatsrahul.lookleap" and certificate leaf = H"57361a3d7c8de7fc7b1ea0ae99e9096503eeda06"
 Signed with this Mac's own LookLeap identity
 Built build/LookLeap.app (version 9.9.9, build 1)
-second build: designated => identifier "com.jatsrahul.lookleap" and certificate leaf = H"a264c62a7e8cee699b7995245f929a7ecd6b7b5b"
+second build: designated => identifier "com.jatsrahul.lookleap" and certificate leaf = H"57361a3d7c8de7fc7b1ea0ae99e9096503eeda06"
 9.9.9
 same identity across two different builds: yes
 build/LookLeap.app: replacing existing signature

@@ -3,6 +3,6 @@ app: success
 selftest: success
 launch: success
 signing: success
-end-to-end: failure
+end-to-end: success
 test cases passed: 111
 test cases failed: 0
