@@ -1,0 +1,230 @@
+import AVFoundation
+import Foundation
+import LookLeapCore
+
+public struct CameraDevice: Equatable {
+    public let id: String
+    public let name: String
+}
+
+/// Owns the camera. Frames are analysed on a background queue and only the
+/// resulting numbers are handed on; no frame is kept, written or sent anywhere.
+public final class CameraManager: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+    public enum Failure: Error, CustomStringConvertible {
+        case noCamera
+        case cannotOpen(String)
+
+        public var description: String {
+            switch self {
+            case .noCamera: return "No camera found."
+            case .cannotOpen(let why): return "The camera could not be opened: \(why)"
+            }
+        }
+    }
+
+    /// Called on the main queue for every analysed frame; the sample is nil
+    /// when no face was found.
+    public var onReading: ((FaceSample?, TimeInterval) -> Void)?
+    /// Called on the main queue when the list of cameras changes.
+    public var onDevicesChanged: (() -> Void)?
+    /// Called on the main queue when the running camera stops by itself
+    /// (unplugged, taken by the system).
+    public var onInterrupted: (() -> Void)?
+
+    public let session = AVCaptureSession()
+    public private(set) var isRunning = false
+    public private(set) var activeDeviceID: String?
+
+    private let sessionQueue = DispatchQueue(label: "com.jatsrahul.lookleap.session")
+    private let videoQueue = DispatchQueue(label: "com.jatsrahul.lookleap.video", qos: .userInitiated)
+    private let analyzer = FaceAnalyzer()
+    private let lock = NSLock()
+    private var interval: TimeInterval = 0.1
+    private var nextAnalysis: TimeInterval = 0
+    private var observers: [NSObjectProtocol] = []
+
+    public override init() {
+        super.init()
+        let center = NotificationCenter.default
+        for name in ["AVCaptureDeviceWasConnectedNotification", "AVCaptureDeviceWasDisconnectedNotification"] {
+            observers.append(center.addObserver(forName: Notification.Name(name), object: nil, queue: .main) {
+                [weak self] _ in self?.devicesChanged()
+            })
+        }
+        observers.append(center.addObserver(
+            forName: Notification.Name("AVCaptureSessionRuntimeErrorNotification"), object: session, queue: .main
+        ) { [weak self] _ in
+            guard let self = self, self.isRunning else { return }
+            self.stop()
+            self.onInterrupted?()
+        })
+    }
+
+    deinit {
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+    }
+
+    // MARK: Devices
+
+    private static func discoverySession() -> AVCaptureDevice.DiscoverySession {
+        // Raw names keep this compiling against older SDKs, where the newer
+        // device types do not exist as symbols.
+        var types: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera]
+        if #available(macOS 14.0, *) {
+            types.append(AVCaptureDevice.DeviceType(rawValue: "AVCaptureDeviceTypeExternal"))
+            types.append(AVCaptureDevice.DeviceType(rawValue: "AVCaptureDeviceTypeContinuityCamera"))
+        } else {
+            types.append(AVCaptureDevice.DeviceType(rawValue: "AVCaptureDeviceTypeExternalUnknown"))
+        }
+        return AVCaptureDevice.DiscoverySession(deviceTypes: types, mediaType: .video, position: .unspecified)
+    }
+
+    /// Every camera the Mac can see: built-in, USB and iPhone (Continuity Camera).
+    public static func devices() -> [CameraDevice] {
+        var seen = Set<String>()
+        var list: [CameraDevice] = []
+        for device in discoverySession().devices where !seen.contains(device.uniqueID) {
+            seen.insert(device.uniqueID)
+            list.append(CameraDevice(id: device.uniqueID, name: device.localizedName))
+        }
+        return list
+    }
+
+    public static func defaultDeviceID() -> String? {
+        AVCaptureDevice.default(for: .video)?.uniqueID ?? devices().first?.id
+    }
+
+    /// The camera a setting refers to: the chosen one if it is connected,
+    /// otherwise the system default.
+    public static func resolve(_ preferred: String?) -> String? {
+        if let id = preferred, devices().contains(where: { $0.id == id }) { return id }
+        return defaultDeviceID()
+    }
+
+    private func devicesChanged() {
+        if isRunning, let id = activeDeviceID, !CameraManager.devices().contains(where: { $0.id == id }) {
+            stop()
+            onInterrupted?()
+        }
+        onDevicesChanged?()
+    }
+
+    // MARK: Running
+
+    /// Sets how often a frame is analysed. Frames in between are dropped unread.
+    public func setAnalysisInterval(_ seconds: TimeInterval) {
+        lock.lock()
+        interval = max(seconds, 1.0 / 30.0)
+        // A shorter interval takes effect at once.
+        nextAnalysis = min(nextAnalysis, AppInfo.now + interval)
+        lock.unlock()
+    }
+
+    /// Opens `deviceID` and starts delivering readings. Safe to call again
+    /// with another camera.
+    public func start(deviceID: String, completion: @escaping (Result<Void, Failure>) -> Void) {
+        sessionQueue.async { [weak self] in
+            guard let self = self else { return }
+            let result = self.configure(deviceID: deviceID)
+            if case .success = result {
+                self.session.startRunning()
+            }
+            DispatchQueue.main.async {
+                if case .success = result {
+                    self.isRunning = true
+                    self.activeDeviceID = deviceID
+                }
+                completion(result)
+            }
+        }
+    }
+
+    public func stop() {
+        isRunning = false
+        activeDeviceID = nil
+        sessionQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.session.isRunning { self.session.stopRunning() }
+            self.session.beginConfiguration()
+            for input in self.session.inputs { self.session.removeInput(input) }
+            for output in self.session.outputs { self.session.removeOutput(output) }
+            self.session.commitConfiguration()
+        }
+    }
+
+    private func configure(deviceID: String) -> Result<Void, Failure> {
+        guard let device = AVCaptureDevice(uniqueID: deviceID) else { return .failure(.noCamera) }
+        let input: AVCaptureDeviceInput
+        do {
+            input = try AVCaptureDeviceInput(device: device)
+        } catch {
+            return .failure(.cannotOpen(error.localizedDescription))
+        }
+        if session.isRunning { session.stopRunning() }
+        session.beginConfiguration()
+        for old in session.inputs { session.removeInput(old) }
+        for old in session.outputs { session.removeOutput(old) }
+        // A small picture is plenty for a face at arm's length and costs the least.
+        if session.canSetSessionPreset(.vga640x480) {
+            session.sessionPreset = .vga640x480
+        } else if session.canSetSessionPreset(.medium) {
+            session.sessionPreset = .medium
+        }
+        guard session.canAddInput(input) else {
+            session.commitConfiguration()
+            return .failure(.cannotOpen("the camera is not available"))
+        }
+        session.addInput(input)
+        let output = AVCaptureVideoDataOutput()
+        output.alwaysDiscardsLateVideoFrames = true
+        output.setSampleBufferDelegate(self, queue: videoQueue)
+        guard session.canAddOutput(output) else {
+            session.commitConfiguration()
+            return .failure(.cannotOpen("the camera's video cannot be read"))
+        }
+        session.addOutput(output)
+        session.commitConfiguration()
+        lowerFrameRate(of: device)
+        lock.lock()
+        nextAnalysis = 0
+        lock.unlock()
+        return .success(())
+    }
+
+    /// Asks the camera for 15 frames a second when it offers that rate.
+    /// Twenty analysed frames a second is the most the engine ever wants.
+    private func lowerFrameRate(of device: AVCaptureDevice) {
+        let wanted = 15.0
+        let supported = device.activeFormat.videoSupportedFrameRateRanges.contains {
+            $0.minFrameRate <= wanted && wanted <= $0.maxFrameRate && $0.minFrameRate < $0.maxFrameRate
+        }
+        guard supported else { return }
+        do {
+            try device.lockForConfiguration()
+            let duration = CMTime(value: 1, timescale: 15)
+            device.activeVideoMinFrameDuration = duration
+            device.activeVideoMaxFrameDuration = duration
+            device.unlockForConfiguration()
+        } catch {
+            // The camera keeps its own rate; frames in between are dropped.
+        }
+    }
+
+    // MARK: Frames
+
+    public func captureOutput(
+        _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection
+    ) {
+        let now = AppInfo.now
+        lock.lock()
+        let due = now >= nextAnalysis
+        if due { nextAnalysis = now + interval * 0.9 }
+        lock.unlock()
+        guard due, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let sample = analyzer.analyze(pixelBuffer: pixelBuffer, time: now)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.isRunning else { return }
+            self.onReading?(sample, now)
+        }
+    }
+}
