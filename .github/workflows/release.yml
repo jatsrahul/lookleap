@@ -1,0 +1,69 @@
+name: Release
+
+# Publishes the version named in the VERSION file as a GitHub release with the
+# zipped app and its checksum. The app's own "Check for Updates" reads these.
+# Starts only when .release-trigger changes or by hand, never on an ordinary push.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".release-trigger"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "exists=yes" >> "$GITHUB_OUTPUT"
+            echo "Release v$VERSION already exists. Raise the number in VERSION to publish a new one."
+          else
+            echo "exists=no" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Test
+        if: steps.version.outputs.exists == 'no'
+        run: swift test
+
+      - name: Build for Apple silicon and Intel
+        if: steps.version.outputs.exists == 'no'
+        run: UNIVERSAL=1 scripts/build-app.sh
+
+      - name: Package
+        if: steps.version.outputs.exists == 'no'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          cd build
+          ditto -c -k --keepParent LookLeap.app "LookLeap-$VERSION.zip"
+          shasum -a 256 "LookLeap-$VERSION.zip" > "LookLeap-$VERSION.zip.sha256"
+          cat "LookLeap-$VERSION.zip.sha256"
+
+      - name: Publish
+        if: steps.version.outputs.exists == 'no'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          NOTES="$(awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)"
+          gh release create "v$VERSION" \
+            "build/LookLeap-$VERSION.zip" "build/LookLeap-$VERSION.zip.sha256" \
+            --title "LookLeap $VERSION" --notes "${NOTES:-LookLeap $VERSION}" --target "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}

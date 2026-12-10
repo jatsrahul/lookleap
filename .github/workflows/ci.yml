@@ -1,0 +1,106 @@
+name: CI
+
+# macOS runner minutes count ten-fold on a private repository, so nothing here
+# runs on an ordinary push. A run starts only when the file .ci-trigger changes
+# (bump the number in it once a batch of commits is in) or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".ci-trigger"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Build, test and smoke-test on macOS
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          mkdir -p ci-results
+          {
+            echo "run: $GITHUB_RUN_ID  commit: $GITHUB_SHA  trigger: $(cat .ci-trigger 2>/dev/null || echo manual)"
+            sw_vers
+            uname -m
+            swift --version 2>&1
+            xcodebuild -version 2>&1 || true
+            system_profiler SPDisplaysDataType 2>/dev/null | grep -E "Resolution|Display Type|Main Display" || true
+          } | tee ci-results/environment.txt
+
+      - name: Unit tests (engine, vision on still images, displays, cursor, updater)
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee ci-results/test.log
+
+      - name: Build the app
+        id: app
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          scripts/build-app.sh 2>&1 | tee ci-results/app.log
+          lipo -info build/LookLeap.app/Contents/MacOS/LookLeap | tee -a ci-results/app.log
+          du -sh build/LookLeap.app | tee -a ci-results/app.log
+
+      - name: Self-test of the built app
+        id: selftest
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          build/LookLeap.app/Contents/MacOS/LookLeap --version | tee ci-results/selftest.json
+          build/LookLeap.app/Contents/MacOS/LookLeap --selftest | tee -a ci-results/selftest.json
+
+      - name: Launch smoke test (menu-bar app starts and stays up)
+        id: launch
+        continue-on-error: true
+        run: |
+          open build/LookLeap.app
+          sleep 8
+          if pgrep -x LookLeap >/dev/null; then
+            echo "alive after 8 s" | tee ci-results/launch.txt
+            ps -o pid=,rss=,pcpu=,etime= -p "$(pgrep -x LookLeap | head -1)" | tee -a ci-results/launch.txt
+          else
+            echo "not running after 8 s" | tee ci-results/launch.txt
+            log show --last 1m --predicate 'process == "LookLeap"' 2>/dev/null | tail -40 >> ci-results/launch.txt || true
+            exit 1
+          fi
+          screencapture -x -t jpg ci-results/launch.jpg || true
+          if [ -f ci-results/launch.jpg ]; then sips -Z 1600 ci-results/launch.jpg >/dev/null 2>&1 || true; fi
+          pkill -x LookLeap || true
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "tests: ${{ steps.tests.outcome }}"
+            echo "app: ${{ steps.app.outcome }}"
+            echo "selftest: ${{ steps.selftest.outcome }}"
+            echo "launch: ${{ steps.launch.outcome }}"
+            grep -E "Executed [0-9]+ tests" ci-results/test.log | tail -1 || true
+            grep -E "error:" ci-results/test.log | head -60 || true
+            grep -E "error:" ci-results/app.log | head -40 || true
+          } | tee ci-results/summary.txt
+
+      - name: Keep the results in the repository
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f ci-results
+          git commit -m "CI results for $(git rev-parse --short "$GITHUB_SHA")" || exit 0
+          git pull --rebase origin main || true
+          git push origin HEAD:main
+
+      - name: Fail the run if a step failed
+        if: steps.tests.outcome != 'success' || steps.app.outcome != 'success' || steps.selftest.outcome != 'success' || steps.launch.outcome != 'success'
+        run: exit 1
