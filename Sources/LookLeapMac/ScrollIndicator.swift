@@ -80,7 +80,7 @@ public final class ScrollIndicator {
 
     /// Shows a short message in the pill for a moment, for example why a
     /// shortcut did nothing. A shortcut that fails without a word looks broken.
-    public func say(_ text: String, near cursor: ScreenPoint, in layout: ScreenLayout) {
+    func say(_ text: String, near cursor: ScreenPoint, in layout: ScreenLayout) {
         show(text, near: cursor, in: layout)
         hideAt?.invalidate()
         let timer = Timer(timeInterval: 2.5, repeats: false) { [weak self] _ in self?.hide() }
@@ -89,7 +89,7 @@ public final class ScrollIndicator {
     }
 
     /// Shows the pill near the cursor, or moves it there when it is showing.
-    public func show(
+    func show(
         _ text: String = PanelText.scrollPill, near cursor: ScreenPoint, in layout: ScreenLayout
     ) {
         if isVisible, shownAt == cursor, showsText == text { return }
