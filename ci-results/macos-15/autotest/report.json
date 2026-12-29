@@ -1,5 +1,5 @@
 {
-  "analysisMillisecondsPerFrame" : 65.007000000000005,
+  "analysisMillisecondsPerFrame" : 72.472999999999999,
   "appVersion" : "0.3.0",
   "calibration" : {
     "accuracy" : 1,
@@ -33,11 +33,11 @@
       "name" : "Right half"
     }
   ],
-  "durationSeconds" : 122.071,
+  "durationSeconds" : 127.633,
   "exitCode" : 0,
   "eyes" : {
     "blink" : {
-      "analysisMilliseconds" : 65.007000000000005,
+      "analysisMilliseconds" : 72.472999999999999,
       "clip" : "plain",
       "framesShown" : 144,
       "indicatorShown" : false,
@@ -77,16 +77,16 @@
         "landings" : [
           {
             "landedAt" : [
-              408,
-              664
+              6,
+              761
             ],
-            "place" : "80% across, 86% down",
+            "place" : "1% across, 99% down",
             "screen" : 1,
             "screenID" : "test-left",
-            "seconds" : 0.42399999999999999,
+            "seconds" : 0.628,
             "sentTo" : [
-              408,
-              664
+              6,
+              761
             ]
           }
         ],
@@ -101,16 +101,16 @@
         "landings" : [
           {
             "landedAt" : [
-              879,
-              6
+              867,
+              761
             ],
-            "place" : "72% across, 1% down",
+            "place" : "69% across, 99% down",
             "screen" : 2,
             "screenID" : "test-right",
-            "seconds" : 0.623,
+            "seconds" : 0.71499999999999997,
             "sentTo" : [
-              879,
-              6
+              867,
+              761
             ]
           }
         ],
@@ -141,7 +141,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 0.42099999999999999,
+      "firstJumpDelay" : 0.125,
       "frames" : 46,
       "index" : 1,
       "judged" : true,
@@ -153,7 +153,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 0.42099999999999999,
+          "seconds" : 0.125,
           "sentTo" : [
             256,
             384
@@ -167,7 +167,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.80200000000000005,
+      "firstJumpDelay" : 0.91200000000000003,
       "frames" : 25,
       "index" : 2,
       "judged" : true,
@@ -179,7 +179,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.80200000000000005,
+          "seconds" : 0.91200000000000003,
           "sentTo" : [
             768,
             384
@@ -193,7 +193,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 1.21,
+      "firstJumpDelay" : 1.2230000000000001,
       "frames" : 26,
       "index" : 3,
       "judged" : true,
@@ -205,7 +205,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 1.21,
+          "seconds" : 1.2230000000000001,
           "sentTo" : [
             256,
             384
@@ -233,7 +233,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 1.133,
+      "firstJumpDelay" : 1.1040000000000001,
       "frames" : 26,
       "index" : 5,
       "judged" : true,
@@ -245,7 +245,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 1.133,
+          "seconds" : 1.1040000000000001,
           "sentTo" : [
             768,
             384
@@ -259,7 +259,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 1.1759999999999999,
+      "firstJumpDelay" : 1.165,
       "frames" : 21,
       "index" : 6,
       "judged" : true,
@@ -271,7 +271,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 1.1759999999999999,
+          "seconds" : 1.165,
           "sentTo" : [
             256,
             384
@@ -355,7 +355,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.64000000000000001,
+      "firstJumpDelay" : 0.621,
       "frames" : 23,
       "index" : 12,
       "judged" : true,
@@ -367,7 +367,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.64000000000000001,
+          "seconds" : 0.621,
           "sentTo" : [
             768,
             384
