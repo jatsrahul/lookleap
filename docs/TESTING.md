@@ -16,8 +16,8 @@ real displays has been tried by a person with version 0.2; the eye features of 0
 | Scroll shortcut | Started and ended in the end-to-end run |
 | Double blink | Apple's face analysis on the blink footage, then the blink detector. The end-to-end run judges it only on Macs faster than GitHub's, which need over 40 ms for a picture; an M4 needs 5 to 9 ms |
 
-Not tested by a machine: posting scroll events, sending windows and bringing them to the front need the
-Window control permission, which the build machines do not give.
+Not run by a machine: sending a window and bringing one to the front. Scroll events are posted in the
+end-to-end run only where the machine allows it (Window control).
 
 The rest of this page describes the checks as they were for 0.1.1; they all still run.
 
