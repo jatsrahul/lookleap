@@ -1,11 +1,25 @@
 # What has been tested
 
-Last updated 11 December 2026, for version 0.1.1 (commit `1c48747`).
+Last updated 29 December 2026, for version 0.3.0.
 
-**In one line:** everything that can be checked without a person sitting in front of a camera has
-been checked and passes, on three versions of macOS. Nobody has yet used LookLeap at a real desk
-with a real camera and two or three displays. That is the next step, and it is the one that
-matters most.
+**In one line:** everything that can be checked without a person passes on macOS 15, 26 and 27 (run 12,
+266 tests on each, and the end-to-end run of the real app with recorded footage). Jumping between two
+real displays has been tried by a person with version 0.2; the eye features of 0.3 have not yet.
+
+## New in 0.3.0
+
+| What | How it is checked |
+| --- | --- |
+| Follow inside a screen | Rules by unit tests; in simulation every look was followed with a steady head (92% with an uneven one), landing a median of 7% of the display's width off, and it moved while the look rested 1.6 times an hour |
+| Where on a display a look falls | The eyes take part only if leaving out each calibration dot in turn shows that they help |
+| Nine dots always, saved by itself | Unit tests with a clock of their own; the end-to-end run makes a five-dot calibration first and checks that the panel says it is not enough |
+| Scroll shortcut | Started and ended in the end-to-end run |
+| Double blink | Apple's face analysis on the blink footage, then the blink detector. The end-to-end run judges it only on Macs faster than GitHub's, which need over 40 ms for a picture; an M4 needs 5 to 9 ms |
+
+Not tested by a machine: posting scroll events, sending windows and bringing them to the front need the
+Window control permission, which the build machines do not give.
+
+The rest of this page describes the checks as they were for 0.1.1; they all still run.
 
 ## Automated checks
 

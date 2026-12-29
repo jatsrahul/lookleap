@@ -69,6 +69,12 @@ All of them are switches on the **Eyes (beta)** card of the panel, off until you
 | **Also bring that window to the front** | After a jump, the window under the cursor comes forward and takes the keyboard. |
 | **Cursor lands: Where I look** (Options card) | A jump lands in the part of the screen you are looking at, not where the cursor was last. |
 
+<p>
+  <img src="docs/images/panel-eyes.png" alt="The Eyes card, here waiting for a new calibration" width="300">
+</p>
+
+*The panel turns orange when a feature is waiting for something, here a new calibration.*
+
 **How exact is it?** A webcam sees roughly which *part* of a screen you look at, not which word.
 Expect to land within a few centimetres, more exact across than up and down, and let your hand do
 the rest. Turning your head a little with your eyes helps a lot. LookLeap tests during calibration
@@ -156,7 +162,9 @@ with pictures of every screen (download it and open it in a browser).
 
 ## What has been tested
 
-See [docs/TESTING.md](docs/TESTING.md).
+Version 0.3.0 passes 266 automated tests on macOS 15, 26 and 27, and a whole session with the real app
+and recorded footage in place of the camera. The jumps between displays have been tried by a person at a real desk with two displays;
+the eye features new in 0.3 have not been used by a person yet. Details: [docs/TESTING.md](docs/TESTING.md).
 
 ## Credit
 
