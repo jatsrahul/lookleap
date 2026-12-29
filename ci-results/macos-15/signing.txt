@@ -1,2 +1,11 @@
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
+Signed with this Mac's own LookLeap identity
+Built build/LookLeap.app (version 0.3.0, build 1)
+first build:  designated => identifier "com.jatsrahul.lookleap" and certificate leaf = H"36fc6d695de54f8cc3a80d3306764aac6db8cb6d"
+Signed with this Mac's own LookLeap identity
+Built build/LookLeap.app (version 9.9.9, build 1)
+second build: designated => identifier "com.jatsrahul.lookleap" and certificate leaf = H"36fc6d695de54f8cc3a80d3306764aac6db8cb6d"
+9.9.9
+same identity across two different builds: yes
+build/LookLeap.app: replacing existing signature
+Signed with an ad hoc signature
+Built build/LookLeap.app (version 0.3.0, build 1)

@@ -1,31 +1,31 @@
 Building for debugging...
 [0/15] /Users/runner/work/lookleap/lookleap/.build/arm64-apple-macosx/debug/LookLeapPackageTests.derived/runner.swift
-[1/15] Write sources
-[1/15] Write LookLeap-entitlement.plist
+[0/15] Write sources
+[2/15] Write LookLeap-entitlement.plist
 [8/15] Copying Fixtures
 [9/15] Write swift-version--79AA4F9932D1E87A.txt
-[11/30] Emitting module LookLeapCore
-[12/37] Compiling LookLeapCore PowerPolicy.swift
-[13/37] Compiling LookLeapCore ProfileStore.swift
-[14/37] Compiling LookLeapCore ScrollController.swift
-[15/37] Compiling LookLeapCore Settings.swift
-[16/37] Compiling LookLeapCore SwitchDecider.swift
-[17/37] Compiling LookLeapCore TouchToAppear.swift
-[18/37] Compiling LookLeapCore Updates.swift
-[19/37] Compiling LookLeapCore FollowInside.swift
-[20/37] Compiling LookLeapCore GazeEstimate.swift
-[21/37] Compiling LookLeapCore GazeModel.swift
-[22/37] Compiling LookLeapCore Geometry.swift
-[23/37] Compiling LookLeapCore LookLeapAssistant.swift
-[24/37] Compiling LookLeapCore OneEuroFilter.swift
-[25/37] Compiling LookLeapCore PlaceModel.swift
-[26/37] Compiling LookLeapCore AssistOutput.swift
-[27/37] Compiling LookLeapCore BlinkDetector.swift
-[28/37] Compiling LookLeapCore Calibration.swift
-[29/37] Compiling LookLeapCore CalibrationDetail.swift
-[30/37] Compiling LookLeapCore CursorMemory.swift
-[31/37] Compiling LookLeapCore Engine.swift
-[32/37] Compiling LookLeapCore FaceSample.swift
+[11/30] Compiling LookLeapCore FollowInside.swift
+[12/30] Compiling LookLeapCore GazeEstimate.swift
+[13/30] Compiling LookLeapCore GazeModel.swift
+[14/30] Compiling LookLeapCore Geometry.swift
+[15/30] Compiling LookLeapCore LookLeapAssistant.swift
+[16/30] Compiling LookLeapCore OneEuroFilter.swift
+[17/30] Compiling LookLeapCore PlaceModel.swift
+[18/37] Compiling LookLeapCore AssistOutput.swift
+[19/37] Compiling LookLeapCore BlinkDetector.swift
+[20/37] Compiling LookLeapCore Calibration.swift
+[21/37] Compiling LookLeapCore CalibrationDetail.swift
+[22/37] Compiling LookLeapCore CursorMemory.swift
+[23/37] Compiling LookLeapCore Engine.swift
+[24/37] Compiling LookLeapCore FaceSample.swift
+[25/37] Emitting module LookLeapCore
+[26/37] Compiling LookLeapCore PowerPolicy.swift
+[27/37] Compiling LookLeapCore ProfileStore.swift
+[28/37] Compiling LookLeapCore ScrollController.swift
+[29/37] Compiling LookLeapCore Settings.swift
+[30/37] Compiling LookLeapCore SwitchDecider.swift
+[31/37] Compiling LookLeapCore TouchToAppear.swift
+[32/37] Compiling LookLeapCore Updates.swift
 [33/66] Emitting module LookLeapMac
 [34/75] Compiling LookLeapMac SampleFace.swift
 [35/75] Compiling LookLeapMac Scenario.swift
@@ -36,90 +36,75 @@ Building for debugging...
 [40/75] Compiling LookLeapMac TestMode.swift
 [41/75] Compiling LookLeapMac Updater.swift
 [42/75] Compiling LookLeapMac WindowMover.swift
-[43/75] Compiling LookLeapMac FrameGate.swift
-[44/75] Compiling LookLeapMac HotKey.swift
-[45/75] Compiling LookLeapMac Overlays.swift
-[46/75] Compiling LookLeapMac OwnInput.swift
-[47/75] Compiling LookLeapMac PanelModel.swift
-[48/75] Compiling LookLeapMac PanelText.swift
-[49/75] Compiling LookLeapMac PanelView.swift
-[50/75] Compiling LookLeapMac Platform.swift
-[51/75] Compiling LookLeapMac ReplaySource.swift
-[52/75] Compiling LookLeapMac AppCoordinator.swift
-[53/75] Compiling LookLeapMac AssistActions.swift
-[54/75] Compiling LookLeapMac AutoTest.swift
-[55/75] Compiling LookLeapMac AutoTestEyes.swift
-[56/79] Emitting module LookLeapCoreTests
-[57/79] Compiling LookLeapMac BlinkFootage.swift
-[58/79] Compiling LookLeapMac CalibrationController.swift
-[59/79] Compiling LookLeapMac CameraManager.swift
-[60/79] Compiling LookLeapMac EyeOpenness.swift
-[61/79] Compiling LookLeapMac FaceAnalyzer.swift
-[62/79] Compiling LookLeapCoreTests LearningStudy.swift
-[63/79] Compiling LookLeapCoreTests LearningTests.swift
-[64/79] Compiling LookLeapCoreTests PolicyTests.swift
-[65/79] Compiling LookLeapCoreTests SimulationTests.swift
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
-/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
-480 |                 }
-481 |                 scene.content = .message(
-    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
-483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
+[43/75] Compiling LookLeapMac AppCoordinator.swift
+[44/75] Compiling LookLeapMac AssistActions.swift
+[45/75] Compiling LookLeapMac AutoTest.swift
+[46/75] Compiling LookLeapMac AutoTestEyes.swift
+[47/75] Compiling LookLeapMac BlinkFootage.swift
+[48/75] Compiling LookLeapMac CalibrationController.swift
+[49/75] Compiling LookLeapMac CameraManager.swift
+[50/75] Compiling LookLeapMac EyeOpenness.swift
+[51/75] Compiling LookLeapMac FaceAnalyzer.swift
+[52/75] Compiling LookLeapMac FrameGate.swift
+[53/75] Compiling LookLeapMac HotKey.swift
+[54/75] Compiling LookLeapMac Overlays.swift
+[55/75] Compiling LookLeapMac OwnInput.swift
+[56/75] Compiling LookLeapMac PanelModel.swift
+[57/75] Compiling LookLeapMac PanelText.swift
+[58/75] Compiling LookLeapMac PanelView.swift
+[59/75] Compiling LookLeapMac Platform.swift
+[60/75] Compiling LookLeapMac ReplaySource.swift
+[61/80] Emitting module LookLeap
+[62/80] Compiling LookLeap main.swift
+[62/80] Write Objects.LinkFileList
+[67/84] Linking LookLeap
+[68/84] Applying LookLeap
+[70/84] Compiling LookLeapCoreTests LearningStudy.swift
+[71/84] Compiling LookLeapCoreTests LearningTests.swift
+[72/84] Compiling LookLeapCoreTests PolicyTests.swift
+[73/84] Compiling LookLeapCoreTests SimulationTests.swift
+[74/84] Emitting module LookLeapCoreTests
+[80/84] Emitting module LookLeapMacTests
+[81/84] Compiling LookLeapMacTests ScenarioTests.swift
+[82/84] Compiling LookLeapMacTests MacTests.swift
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:33: error: generic parameter 'T' could not be inferred
+474 |             var open: [Double] = [], shut: [Double] = []
+475 |             for frame in clip.frames where clip.isOpen(frame) || clip.isClosed(frame) {
+476 |                 let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: name, number: frame)))
+    |                                 `- error: generic parameter 'T' could not be inferred
+477 |                 guard let value = analyzer.analyze(cgImage: image, time: Double(frame))?.eyeOpenness else { continue }
+478 |                 if clip.isOpen(frame) { open.append(value) } else { shut.append(value) }
+
+XCTest.XCTUnwrap:1:13: note: in call to function 'XCTUnwrap(_:_:file:line:)'
+1 | public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  |             `- note: in call to function 'XCTUnwrap(_:_:file:line:)'
+
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:56: error: type 'ReplaySource' has no member 'image'
+474 |             var open: [Double] = [], shut: [Double] = []
+475 |             for frame in clip.frames where clip.isOpen(frame) || clip.isClosed(frame) {
+476 |                 let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: name, number: frame)))
+    |                                                        `- error: type 'ReplaySource' has no member 'image'
+477 |                 guard let value = analyzer.analyze(cgImage: image, time: Double(frame))?.eyeOpenness else { continue }
+478 |                 if clip.isOpen(frame) { open.append(value) } else { shut.append(value) }
+
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:29: error: generic parameter 'T' could not be inferred
+494 |         var time = 0.0
+495 |         for frame in clip.frames {
+496 |             let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: "plain", number: frame)))
+    |                             `- error: generic parameter 'T' could not be inferred
+497 |             let value = analyzer.analyze(cgImage: image, time: time)?.eyeOpenness
+498 |             for _ in 0..<BlinkFootage.deliberateHold {
+
+XCTest.XCTUnwrap:1:13: note: in call to function 'XCTUnwrap(_:_:file:line:)'
+1 | public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  |             `- note: in call to function 'XCTUnwrap(_:_:file:line:)'
+
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:52: error: type 'ReplaySource' has no member 'image'
+494 |         var time = 0.0
+495 |         for frame in clip.frames {
+496 |             let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: "plain", number: frame)))
+    |                                                    `- error: type 'ReplaySource' has no member 'image'
+497 |             let value = analyzer.analyze(cgImage: image, time: time)?.eyeOpenness
+498 |             for _ in 0..<BlinkFootage.deliberateHold {
+[83/85] Compiling LookLeapMacTests resource_bundle_accessor.swift
 error: fatalError

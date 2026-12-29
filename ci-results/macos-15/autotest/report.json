@@ -1,0 +1,389 @@
+{
+  "analysisMillisecondsPerFrame" : 103.002,
+  "appVersion" : "0.3.0",
+  "calibration" : {
+    "accuracy" : 1,
+    "completed" : true,
+    "featureSet" : "head",
+    "grade" : "excellent",
+    "perScreen" : {
+      "test-left" : 1,
+      "test-right" : 1
+    }
+  },
+  "displays" : [
+    {
+      "frame" : [
+        0,
+        0,
+        512,
+        768
+      ],
+      "id" : "test-left",
+      "name" : "Left half"
+    },
+    {
+      "frame" : [
+        512,
+        0,
+        512,
+        768
+      ],
+      "id" : "test-right",
+      "name" : "Right half"
+    }
+  ],
+  "durationSeconds" : 124.557,
+  "exitCode" : 0,
+  "eyes" : {
+    "blink" : {
+      "analysisMilliseconds" : 96.640000000000001,
+      "clip" : "plain",
+      "framesShown" : 144,
+      "indicatorShown" : false,
+      "judged" : false,
+      "linesAskedFor" : 0,
+      "linesPosted" : 0,
+      "played" : true,
+      "scrollEventsPosted" : 0,
+      "scrollModeStarted" : false,
+      "scrollModeStartedAtFrame" : null,
+      "stepsInScrollMode" : 0,
+      "timesEachPictureIsShown" : 3,
+      "windowControlAllowed" : true
+    },
+    "calibration" : {
+      "accuracy" : 1,
+      "dots" : 18,
+      "dotsShownTheBlinkFace" : 3,
+      "dotsWalked" : 18,
+      "featureSet" : "head",
+      "grade" : "excellent",
+      "nineDotProfileInUse" : true
+    },
+    "finished" : true,
+    "panelAskedForFinerCalibration" : true,
+    "pass" : true,
+    "scrollShortcut" : {
+      "ended" : true,
+      "started" : true
+    },
+    "steps" : [
+      {
+        "endScreen" : 1,
+        "expect" : "1",
+        "frames" : 46,
+        "index" : 1,
+        "landings" : [
+          {
+            "landedAt" : [
+              6,
+              593
+            ],
+            "place" : "1% across, 77% down",
+            "screen" : 1,
+            "screenID" : "test-left",
+            "seconds" : 0.58199999999999996,
+            "sentTo" : [
+              6,
+              593
+            ]
+          }
+        ],
+        "name" : "look at screen 1 and stay",
+        "pass" : true
+      },
+      {
+        "endScreen" : 2,
+        "expect" : "2",
+        "frames" : 25,
+        "index" : 2,
+        "landings" : [
+          {
+            "landedAt" : [
+              876,
+              6
+            ],
+            "place" : "71% across, 1% down",
+            "screen" : 2,
+            "screenID" : "test-right",
+            "seconds" : 1.056,
+            "sentTo" : [
+              876,
+              6
+            ]
+          }
+        ],
+        "name" : "turn to screen 2",
+        "pass" : true
+      }
+    ],
+    "switchesOn" : true
+  },
+  "pictures" : [
+    "panel-before.png",
+    "calibration-intro.png",
+    "calibration-dot-left.png",
+    "calibration-dot-right.png",
+    "calibration-result.png",
+    "live-preview.png",
+    "panel-after.png",
+    "panel-whole.png",
+    "panel-eyes.png",
+    "panel-eyes-whole.png",
+    "calibration-nine.png"
+  ],
+  "problems" : [
+
+  ],
+  "result" : "PASS",
+  "steps" : [
+    {
+      "endScreen" : 1,
+      "expect" : "1",
+      "firstJumpDelay" : 0.68400000000000005,
+      "frames" : 46,
+      "index" : 1,
+      "judged" : true,
+      "jumps" : [
+        {
+          "landedAt" : [
+            256,
+            384
+          ],
+          "screen" : 1,
+          "screenID" : "test-left",
+          "seconds" : 0.68400000000000005,
+          "sentTo" : [
+            256,
+            384
+          ]
+        }
+      ],
+      "name" : "look at screen 1 and stay",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 2,
+      "expect" : "2",
+      "firstJumpDelay" : 0.874,
+      "frames" : 25,
+      "index" : 2,
+      "judged" : true,
+      "jumps" : [
+        {
+          "landedAt" : [
+            768,
+            384
+          ],
+          "screen" : 2,
+          "screenID" : "test-right",
+          "seconds" : 0.874,
+          "sentTo" : [
+            768,
+            384
+          ]
+        }
+      ],
+      "name" : "turn to screen 2",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "1",
+      "firstJumpDelay" : 1.292,
+      "frames" : 26,
+      "index" : 3,
+      "judged" : true,
+      "jumps" : [
+        {
+          "landedAt" : [
+            256,
+            384
+          ],
+          "screen" : 1,
+          "screenID" : "test-left",
+          "seconds" : 1.292,
+          "sentTo" : [
+            256,
+            384
+          ]
+        }
+      ],
+      "name" : "turn back to screen 1",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "stay",
+      "firstJumpDelay" : null,
+      "frames" : 12,
+      "index" : 4,
+      "judged" : true,
+      "jumps" : [
+
+      ],
+      "name" : "look down at a phone: nothing may move",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 2,
+      "expect" : "2",
+      "firstJumpDelay" : 1.1279999999999999,
+      "frames" : 26,
+      "index" : 5,
+      "judged" : true,
+      "jumps" : [
+        {
+          "landedAt" : [
+            768,
+            384
+          ],
+          "screen" : 2,
+          "screenID" : "test-right",
+          "seconds" : 1.1279999999999999,
+          "sentTo" : [
+            768,
+            384
+          ]
+        }
+      ],
+      "name" : "up from the phone to screen 2",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "1",
+      "firstJumpDelay" : 1.6719999999999999,
+      "frames" : 21,
+      "index" : 6,
+      "judged" : true,
+      "jumps" : [
+        {
+          "landedAt" : [
+            256,
+            384
+          ],
+          "screen" : 1,
+          "screenID" : "test-left",
+          "seconds" : 1.6719999999999999,
+          "sentTo" : [
+            256,
+            384
+          ]
+        }
+      ],
+      "name" : "to screen 1 again",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "stay",
+      "firstJumpDelay" : null,
+      "frames" : 1,
+      "index" : 7,
+      "judged" : true,
+      "jumps" : [
+
+      ],
+      "name" : "one-frame glance at screen 2: nothing may move",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "stay",
+      "firstJumpDelay" : null,
+      "frames" : 21,
+      "index" : 8,
+      "judged" : true,
+      "jumps" : [
+
+      ],
+      "name" : "still on screen 1",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "any",
+      "firstJumpDelay" : null,
+      "frames" : 13,
+      "index" : 9,
+      "judged" : false,
+      "jumps" : [
+
+      ],
+      "name" : "straight at the camera, between the screens (reported, not judged)",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "any",
+      "firstJumpDelay" : null,
+      "frames" : 18,
+      "index" : 10,
+      "judged" : false,
+      "jumps" : [
+
+      ],
+      "name" : "a smaller turn to the left than calibrated (reported, not judged)",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 1,
+      "expect" : "any",
+      "firstJumpDelay" : null,
+      "frames" : 17,
+      "index" : 11,
+      "judged" : false,
+      "jumps" : [
+
+      ],
+      "name" : "a smaller turn to the right than calibrated (reported, not judged)",
+      "pass" : true,
+      "played" : true
+    },
+    {
+      "endScreen" : 2,
+      "expect" : "2",
+      "firstJumpDelay" : 0.57199999999999995,
+      "frames" : 23,
+      "index" : 12,
+      "judged" : true,
+      "jumps" : [
+        {
+          "landedAt" : [
+            768,
+            384
+          ],
+          "screen" : 2,
+          "screenID" : "test-right",
+          "seconds" : 0.57199999999999995,
+          "sentTo" : [
+            768,
+            384
+          ]
+        }
+      ],
+      "name" : "finish on screen 2",
+      "pass" : true,
+      "played" : true
+    }
+  ],
+  "system" : "macOS Version 15.8.3 (Build 24H241)",
+  "totals" : {
+    "confirmed" : 7,
+    "jumps" : 8,
+    "manualCrossings" : 0,
+    "undone" : 0
+  }
+}
