@@ -1,5 +1,15 @@
-tests: success
+tests: failure
 app: success
 selftest: success
 launch: success
-	 Executed 72 tests, with 0 failures (0 unexpected) in 2.716 (2.727) seconds
+signing: success
+end-to-end: cancelled
+test cases passed: 0
+test cases failed: 0
+error: SwiftCompile normal arm64 /Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift failed with a nonzero exit code. Command line:     cd /Users/runner/work/lookleap
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:56: [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
+    [0;36m|[0;0m                                                        `- [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:52: [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
+    [0;36m|[0;0m                                                    `- [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
+error: Build failed
+error: fatalError
