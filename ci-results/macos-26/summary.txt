@@ -1,9 +1,8 @@
-tests: failure
+tests: success
 app: success
 selftest: success
 launch: success
 signing: success
 end-to-end: success
-test cases passed: 265
-test cases failed: 1
-/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:484: error: -[LookLeapMacTests.BlinkVisionTests testClosedEyesReadFarBelowOpenOnes] : XCTAssertLessThan failed: ("0.1503906810785633") is not less than ("0.1423436053490095") - plain
+test cases passed: 266
+test cases failed: 0
