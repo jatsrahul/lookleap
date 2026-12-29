@@ -1,5 +1,5 @@
 {
-  "analysisMillisecondsPerFrame" : 65.903000000000006,
+  "analysisMillisecondsPerFrame" : 42.776000000000003,
   "appVersion" : "0.3.0",
   "calibration" : {
     "accuracy" : 1,
@@ -33,22 +33,22 @@
       "name" : "Right half"
     }
   ],
-  "durationSeconds" : 128.905,
-  "exitCode" : 1,
+  "durationSeconds" : 135.20699999999999,
+  "exitCode" : 0,
   "eyes" : {
     "blink" : {
-      "analysisMilliseconds" : 65.903000000000006,
+      "analysisMilliseconds" : 42.776000000000003,
       "clip" : "plain",
       "framesShown" : 144,
-      "indicatorShown" : true,
+      "indicatorShown" : false,
       "judged" : false,
-      "linesAskedFor" : 3,
-      "linesPosted" : 3,
+      "linesAskedFor" : 0,
+      "linesPosted" : 0,
       "played" : true,
-      "scrollEventsPosted" : 1,
-      "scrollModeStarted" : true,
-      "scrollModeStartedAtFrame" : 1000,
-      "stepsInScrollMode" : 3,
+      "scrollEventsPosted" : 0,
+      "scrollModeStarted" : false,
+      "scrollModeStartedAtFrame" : null,
+      "stepsInScrollMode" : 0,
       "timesEachPictureIsShown" : 3,
       "windowControlAllowed" : true
     },
@@ -63,9 +63,9 @@
     },
     "finished" : true,
     "panelAskedForFinerCalibration" : true,
-    "pass" : false,
+    "pass" : true,
     "scrollShortcut" : {
-      "ended" : false,
+      "ended" : true,
       "started" : true
     },
     "steps" : [
@@ -77,16 +77,16 @@
         "landings" : [
           {
             "landedAt" : [
-              287,
-              761
+              89,
+              6
             ],
-            "place" : "56% across, 99% down",
+            "place" : "17% across, 1% down",
             "screen" : 1,
             "screenID" : "test-left",
-            "seconds" : 0.48099999999999998,
+            "seconds" : 0.44900000000000001,
             "sentTo" : [
-              287,
-              761
+              89,
+              6
             ]
           }
         ],
@@ -101,16 +101,16 @@
         "landings" : [
           {
             "landedAt" : [
-              870,
-              6
+              864,
+              390
             ],
-            "place" : "70% across, 1% down",
+            "place" : "69% across, 51% down",
             "screen" : 2,
             "screenID" : "test-right",
-            "seconds" : 0.74199999999999999,
+            "seconds" : 0.59499999999999997,
             "sentTo" : [
-              870,
-              6
+              864,
+              390
             ]
           }
         ],
@@ -131,18 +131,17 @@
     "panel-whole.png",
     "panel-eyes.png",
     "panel-eyes-whole.png",
-    "calibration-nine.png",
-    "scroll-indicator.png"
+    "calibration-nine.png"
   ],
   "problems" : [
 
   ],
-  "result" : "FAIL",
+  "result" : "PASS",
   "steps" : [
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 0.59599999999999997,
+      "firstJumpDelay" : 0.65300000000000002,
       "frames" : 46,
       "index" : 1,
       "judged" : true,
@@ -154,7 +153,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 0.59599999999999997,
+          "seconds" : 0.65300000000000002,
           "sentTo" : [
             256,
             384
@@ -168,7 +167,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.85699999999999998,
+      "firstJumpDelay" : 0.89900000000000002,
       "frames" : 25,
       "index" : 2,
       "judged" : true,
@@ -180,7 +179,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.85699999999999998,
+          "seconds" : 0.89900000000000002,
           "sentTo" : [
             768,
             384
@@ -194,7 +193,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 0.95399999999999996,
+      "firstJumpDelay" : 1.325,
       "frames" : 26,
       "index" : 3,
       "judged" : true,
@@ -206,7 +205,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 0.95399999999999996,
+          "seconds" : 1.325,
           "sentTo" : [
             256,
             384
@@ -234,7 +233,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.82199999999999995,
+      "firstJumpDelay" : 0.85899999999999999,
       "frames" : 26,
       "index" : 5,
       "judged" : true,
@@ -246,7 +245,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.82199999999999995,
+          "seconds" : 0.85899999999999999,
           "sentTo" : [
             768,
             384
@@ -260,7 +259,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 1.135,
+      "firstJumpDelay" : 1.198,
       "frames" : 21,
       "index" : 6,
       "judged" : true,
@@ -272,7 +271,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 1.135,
+          "seconds" : 1.198,
           "sentTo" : [
             256,
             384
@@ -356,7 +355,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.68500000000000005,
+      "firstJumpDelay" : 0.59699999999999998,
       "frames" : 23,
       "index" : 12,
       "judged" : true,
@@ -368,7 +367,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.68500000000000005,
+          "seconds" : 0.59699999999999998,
           "sentTo" : [
             768,
             384
@@ -382,7 +381,7 @@
   ],
   "system" : "macOS Version 26.7.3 (Build 25G342)",
   "totals" : {
-    "confirmed" : 5,
+    "confirmed" : 7,
     "jumps" : 8,
     "manualCrossings" : 0,
     "undone" : 0
