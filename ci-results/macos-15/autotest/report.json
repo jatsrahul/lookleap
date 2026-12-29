@@ -1,5 +1,5 @@
 {
-  "analysisMillisecondsPerFrame" : 103.002,
+  "analysisMillisecondsPerFrame" : 65.007000000000005,
   "appVersion" : "0.3.0",
   "calibration" : {
     "accuracy" : 1,
@@ -33,11 +33,11 @@
       "name" : "Right half"
     }
   ],
-  "durationSeconds" : 124.557,
+  "durationSeconds" : 122.071,
   "exitCode" : 0,
   "eyes" : {
     "blink" : {
-      "analysisMilliseconds" : 96.640000000000001,
+      "analysisMilliseconds" : 65.007000000000005,
       "clip" : "plain",
       "framesShown" : 144,
       "indicatorShown" : false,
@@ -77,16 +77,16 @@
         "landings" : [
           {
             "landedAt" : [
-              6,
-              593
+              408,
+              664
             ],
-            "place" : "1% across, 77% down",
+            "place" : "80% across, 86% down",
             "screen" : 1,
             "screenID" : "test-left",
-            "seconds" : 0.58199999999999996,
+            "seconds" : 0.42399999999999999,
             "sentTo" : [
-              6,
-              593
+              408,
+              664
             ]
           }
         ],
@@ -101,15 +101,15 @@
         "landings" : [
           {
             "landedAt" : [
-              876,
+              879,
               6
             ],
-            "place" : "71% across, 1% down",
+            "place" : "72% across, 1% down",
             "screen" : 2,
             "screenID" : "test-right",
-            "seconds" : 1.056,
+            "seconds" : 0.623,
             "sentTo" : [
-              876,
+              879,
               6
             ]
           }
@@ -141,7 +141,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 0.68400000000000005,
+      "firstJumpDelay" : 0.42099999999999999,
       "frames" : 46,
       "index" : 1,
       "judged" : true,
@@ -153,7 +153,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 0.68400000000000005,
+          "seconds" : 0.42099999999999999,
           "sentTo" : [
             256,
             384
@@ -167,7 +167,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.874,
+      "firstJumpDelay" : 0.80200000000000005,
       "frames" : 25,
       "index" : 2,
       "judged" : true,
@@ -179,7 +179,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.874,
+          "seconds" : 0.80200000000000005,
           "sentTo" : [
             768,
             384
@@ -193,7 +193,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 1.292,
+      "firstJumpDelay" : 1.21,
       "frames" : 26,
       "index" : 3,
       "judged" : true,
@@ -205,7 +205,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 1.292,
+          "seconds" : 1.21,
           "sentTo" : [
             256,
             384
@@ -233,7 +233,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 1.1279999999999999,
+      "firstJumpDelay" : 1.133,
       "frames" : 26,
       "index" : 5,
       "judged" : true,
@@ -245,7 +245,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 1.1279999999999999,
+          "seconds" : 1.133,
           "sentTo" : [
             768,
             384
@@ -259,7 +259,7 @@
     {
       "endScreen" : 1,
       "expect" : "1",
-      "firstJumpDelay" : 1.6719999999999999,
+      "firstJumpDelay" : 1.1759999999999999,
       "frames" : 21,
       "index" : 6,
       "judged" : true,
@@ -271,7 +271,7 @@
           ],
           "screen" : 1,
           "screenID" : "test-left",
-          "seconds" : 1.6719999999999999,
+          "seconds" : 1.1759999999999999,
           "sentTo" : [
             256,
             384
@@ -355,7 +355,7 @@
     {
       "endScreen" : 2,
       "expect" : "2",
-      "firstJumpDelay" : 0.57199999999999995,
+      "firstJumpDelay" : 0.64000000000000001,
       "frames" : 23,
       "index" : 12,
       "judged" : true,
@@ -367,7 +367,7 @@
           ],
           "screen" : 2,
           "screenID" : "test-right",
-          "seconds" : 0.57199999999999995,
+          "seconds" : 0.64000000000000001,
           "sentTo" : [
             768,
             384
@@ -381,7 +381,7 @@
   ],
   "system" : "macOS Version 15.8.3 (Build 24H241)",
   "totals" : {
-    "confirmed" : 7,
+    "confirmed" : 5,
     "jumps" : 8,
     "manualCrossings" : 0,
     "undone" : 0
