@@ -75,8 +75,18 @@ enum AssistSession {
     private static let doubleBlinks: [Double] = [12.0, 18.0, 20.5, 23.0, 26.5]
     static let end = 34.5
 
+    /// The same with the cursor following the look inside a display, and scrolling off.
+    static let followName = "follow_session"
+    static var followSettings: LookLeapSettings {
+        var s = LookLeapSettings()
+        s.jumpTarget = .gaze
+        s.warpOnTouch = true
+        s.followInside = true
+        return s
+    }
+
     /// Runs the session. Returns the camera frames of the calibration and every step.
-    static func run() -> (recorder: CalibrationRecorder, profile: CalibrationProfile, steps: [AssistGoldenStep], assistant: LookLeapAssistant)? {
+    static func run(_ settings: LookLeapSettings = AssistSession.settings) -> (recorder: CalibrationRecorder, profile: CalibrationProfile, steps: [AssistGoldenStep], assistant: LookLeapAssistant)? {
         var rng = SeededRNG(seed: seed)
         let desk = self.desk
         let recorder = AssistSimulator.record(desk: desk, rng: &rng, detail: .precise)
@@ -450,11 +460,22 @@ final class AssistGoldenExport: XCTestCase {
         guard let path = ProcessInfo.processInfo.environment["LOOKLEAP_GOLDEN_OUT"], !path.isEmpty else { return }
         let directory = URL(fileURLWithPath: path, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        guard let session = AssistSession.run() else { return XCTFail("the calibration did not train") }
+        try write(AssistSession.name, AssistSession.settings, to: directory)
+        try write(AssistSession.followName, AssistSession.followSettings, to: directory)
+    }
+
+    func testTheFollowSessionFollows() throws {
+        guard let session = AssistSession.run(AssistSession.followSettings) else { return XCTFail("the calibration did not train") }
+        XCTAssertGreaterThanOrEqual(session.assistant.assistStats.follows, 2)
+        XCTAssertEqual(session.assistant.assistStats.scrollSessions, 0)
+    }
+
+    private func write(_ name: String, _ settings: LookLeapSettings, to directory: URL) throws {
+        guard let session = AssistSession.run(settings) else { return XCTFail("the calibration did not train") }
 
         let file = AssistGoldenFile(
-            about: AssistGoldenFile.about, desk: AssistSession.name, seed: AssistSession.seed,
-            seconds: session.steps.last?.time ?? 0, settings: AssistSession.settings,
+            about: AssistGoldenFile.about, desk: name, seed: AssistSession.seed,
+            seconds: session.steps.last?.time ?? 0, settings: settings,
             cameraID: session.profile.cameraID, layout: AssistSession.desk.layout.screens,
             calibration: AssistGoldenCalibration(points: session.recorder.points, samples: session.recorder.samples),
             columns: AssistGoldenFile.columns, steps: session.steps.map(AssistGoldenRow.init),
@@ -462,7 +483,7 @@ final class AssistGoldenExport: XCTestCase {
         )
         let text = try file.text()
         XCTAssertLessThan(text.utf8.count, AssistGoldenExport.sizeLimit, "the session has to be made shorter")
-        let url = directory.appendingPathComponent("\(AssistSession.name).json")
+        let url = directory.appendingPathComponent("\(name).json")
         try Data(text.utf8).write(to: url, options: .atomic)
 
         // Read the file back and replay it here first. If this engine cannot
@@ -483,7 +504,6 @@ final class AssistGoldenExport: XCTestCase {
             return XCTFail("the recorded calibration no longer trains")
         }
         let layout = ScreenLayout(screens: file.layout)
-        XCTAssertEqual(file.settings, AssistSession.settings)
         var assistant = LookLeapAssistant(settings: file.settings, profile: CalibrationProfile(
             layoutSignature: layout.signature, cameraID: file.cameraID,
             createdAt: Date(timeIntervalSince1970: 0), model: fit.model, quality: fit.quality

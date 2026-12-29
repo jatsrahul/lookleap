@@ -166,7 +166,7 @@ public struct GazeModel: Codable, Equatable, Sendable {
     }
 
     /// Least-squares plane through the dots of one screen, feature by feature.
-    private static func region(for id: String, dots: [TargetStats]) -> ScreenRegion {
+    static func region(for id: String, dots: [TargetStats]) -> ScreenRegion {
         let n = GazeFeature.count
         let fallback = ScreenRegion(
             screenID: id, origin: [Double](repeating: 0, count: n),

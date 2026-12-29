@@ -31,7 +31,7 @@ struct TouchToAppear: Sendable {
     /// The look must also be this far from the cursor in units of the
     /// camera's own noise. On a display that the camera sees as small, a
     /// quarter of the width can be little more than the estimate's wobble.
-    static let minimumNoiseUnits = 6.0
+    static let minimumNoiseUnits = 3.5
     /// The cursor is not moved again this soon after a jump or after it was
     /// last brought to the look.
     static let quiet: TimeInterval = 1.0
@@ -82,7 +82,7 @@ struct TouchToAppear: Sendable {
     /// what `handHasJustReached` said for this step. Call before `noteLook`.
     func target(
         reached: Bool, now: TimeInterval, environment: EngineContext, reading: GazeReading?,
-        model: GazeModel, jumped: Bool
+        places: PlaceModel, jumped: Bool
     ) -> ScreenPoint? {
         guard reached, !jumped, !environment.activity.mouseButtonDown,
               now - lastMoved >= TouchToAppear.quiet,
@@ -93,7 +93,7 @@ struct TouchToAppear: Sendable {
               screen.id == seen.estimate.screenID, screen.frame.width > 0,
               seen.estimate.point.distance(to: environment.cursor)
                   >= TouchToAppear.minimumDistance * screen.frame.width,
-              let region = model.regions.first(where: { $0.screenID == screen.id })
+              let (model, region) = places.model(for: screen.id)
         else { return nil }
         let look = seen.estimate
 

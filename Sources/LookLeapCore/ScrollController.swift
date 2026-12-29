@@ -12,8 +12,13 @@ struct ScrollController: Sendable {
     /// Nothing scrolls while the look is within this share of the display's
     /// height of where it was at the start.
     static let deadZone = 0.10
-    /// The speed is highest once the look is this far from the start.
-    static let fullSpeedAt = 0.45
+    /// The speed is highest once the look is this far beyond that zone.
+    static let fullSpeedAfter = 0.35
+    /// How far the zone reaches on a display where the camera tells high from
+    /// low less well: this many units of the camera's noise, but never more
+    /// than `widestDeadZone`. Otherwise the wobble alone would move the page.
+    static let deadZoneNoiseUnits = 1.0
+    static let widestDeadZone = 0.25
     /// Lines per second at the highest speed. A page of text is some fifty
     /// lines, so this is a page in under two seconds.
     static let fastest = 30.0
@@ -38,12 +43,17 @@ struct ScrollController: Sendable {
     private var lastSeen: TimeInterval = 0
     private var previousStep: TimeInterval = 0
     private var speed = 0.0
+    private var zone = ScrollController.deadZone
 
     var isScrolling: Bool { session != nil }
     var screenID: String? { session?.screenID }
     var startedAt: TimeInterval? { session?.startedAt }
 
-    mutating func start(on screenID: String, height: Double, now: TimeInterval) {
+    /// `noiseUnits` is how many units of noise lie between the top and the
+    /// bottom of the display.
+    mutating func start(on screenID: String, height: Double, noiseUnits: Double, now: TimeInterval) {
+        let needed = noiseUnits > 0 ? ScrollController.deadZoneNoiseUnits / noiseUnits : ScrollController.widestDeadZone
+        zone = min(max(ScrollController.deadZone, needed), ScrollController.widestDeadZone)
         session = (screenID, height, now)
         lastSeen = now
         previousStep = now
@@ -58,10 +68,10 @@ struct ScrollController: Sendable {
     /// Lines per second for a look `offset` display-heights below (positive)
     /// or above (negative) the start. Slow just outside the dead zone, where
     /// the user is still reading, and rising steeply further out.
-    static func linesPerSecond(offset: Double) -> Double {
+    static func linesPerSecond(offset: Double, deadZone: Double = ScrollController.deadZone) -> Double {
         let beyond = abs(offset) - deadZone
         guard beyond > 0 else { return 0 }
-        let part = min(beyond / (fullSpeedAt - deadZone), 1)
+        let part = min(beyond / fullSpeedAfter, 1)
         let size = fastest * part * part
         return offset < 0 ? -size : size
     }
@@ -79,7 +89,9 @@ struct ScrollController: Sendable {
                 session?.startHeight = seen.height
                 speed = 0
             } else {
-                speed = ScrollController.linesPerSecond(offset: seen.height - current.startHeight)
+                speed = ScrollController.linesPerSecond(
+                    offset: seen.height - current.startHeight, deadZone: zone
+                )
             }
         } else if now - lastSeen >= ScrollController.lostAfter {
             stop()

@@ -222,4 +222,66 @@ final class AssistSimulationTests: XCTestCase {
         XCTAssertEqual(uneven.untouched, 0)
         XCTAssertEqual(uneven.jumpAndWarpTogether, 0)
     }
+
+    // MARK: Follow inside a display
+
+    /// Someone who looks at one place for a while and then at another on the
+    /// same display, hands off. How often does the cursor follow, how near
+    /// does it land, and how often does it move although the look rested?
+    func testFollowInside() {
+        for (name, share) in [("steady", nil), ("uneven", AssistSimulationTests.unevenHead)] as [(String, ClosedRange<Double>?)] {
+            var looks = 0, followed = 0, stray = 0
+            var errors: [Double] = []
+            var resting = 0.0
+            for desk in AssistSimulationTests.desks {
+                var rng = SeededRNG(seed: 21)
+                guard let profile = AssistSimulator.profile(desk: desk, rng: &rng, detail: .precise) else { return XCTFail() }
+                var s = LookLeapSettings()
+                s.followInside = true
+                var assistant = LookLeapAssistant(settings: s, profile: profile)
+                var person = AssistSimulator.Person(desk: desk, headShare: share)
+                let frame = desk.screens[0].info.frame
+                var cursor = frame.center
+                var t = 0.0
+                var at = (u: 0.5, v: 0.5)
+                person.look(screen: 0, u: 0.5, v: 0.5, rng: &rng)
+                for trial in 0..<60 {
+                    var next = at
+                    while abs(next.u - at.u) < 0.3 { next = (rng.uniform(0.08, 0.92), rng.uniform(0.1, 0.9)) }
+                    if trial > 0 { at = next; looks += 1 }
+                    person.look(screen: 0, u: at.u, v: at.v, rng: &rng)
+                    let start = t
+                    var moves = 0
+                    while t < start + 12 {
+                        let out = assistant.step(
+                            sample: FaceSample(time: t, features: person.frame(at: t, rng: &rng)), now: t,
+                            environment: EngineContext(layout: desk.layout, cursor: cursor)
+                        )
+                        if let jump = out.engine.jump { cursor = jump.point }
+                        if let warp = out.warp {
+                            cursor = warp
+                            if t - start < 2.5 { moves += 1 } else { stray += 1 }
+                        }
+                        t += out.nextInterval
+                    }
+                    resting += 9.5
+                    if trial > 0, moves > 0 {
+                        followed += 1
+                        errors.append(cursor.distance(to: frame.point(u: at.u, v: at.v)) / frame.width)
+                    }
+                }
+            }
+            let perHour = Double(stray) / (resting / 3600)
+            print(String(
+                format: "ASSIST follow, head %@: %d looks, followed %.1f%%, median %.3f of the width off, 90th pct %.3f; moved while the look rested: %.1f an hour",
+                name as NSString, looks, 100 * Double(followed) / Double(looks),
+                AssistSimulator.percentile(errors, 0.5), AssistSimulator.percentile(errors, 0.9), perHour
+            ))
+            if share == nil {
+                XCTAssertGreaterThan(Double(followed) / Double(looks), 0.9)
+                XCTAssertLessThan(perHour, 6)
+                XCTAssertLessThan(AssistSimulator.percentile(errors, 0.5), 0.1)
+            }
+        }
+    }
 }

@@ -977,9 +977,9 @@ final class AssistTouchTests: XCTestCase {
     }
 
     func testNoWarpOnADisplayTheCameraSeesAsSmall() {
-        // Here a display is only 10 noise units wide: half its width is 5.
+        // Here a display is only 6 noise units wide: half its width is 3.
         func small(_ id: String, _ u: Double, _ v: Double) -> [Double] {
-            [(id == "A" ? -0.5 : 0.3) + 0.2 * u, 0.075 - 0.15 * v, 0, 0, 0, 0]
+            [(id == "A" ? -0.5 : 0.3) + 0.12 * u, 0.075 - 0.15 * v, 0, 0, 0, 0]
         }
         let profile = assistProfile(assistModel(offsets: CalibrationPlan.preciseOffsets, seen: small))
         XCTAssertTrue(profile.isPrecise)
@@ -990,8 +990,8 @@ final class AssistTouchTests: XCTestCase {
         let waiting = bench.run(1.5)
         XCTAssertEqual(waiting.last?.gaze?.steady, true)
         XCTAssertEqual(waiting.last?.gaze?.point, ScreenPoint(x: 900, y: 400))
-        XCTAssertNil(bench.step(moving: true).warp, "half the width, but only 5 units of noise")
-        // 0.7 of the width is 7 units.
+        XCTAssertNil(bench.step(moving: true).warp, "half the width, but only 3 units of noise")
+        // 0.7 of the width is 4.2 units.
         var far = AssistBench(settings: settings(), profile: profile)
         far.seen = small
         far.cursor = ScreenPoint(x: 200, y: 400)
@@ -1565,5 +1565,203 @@ final class BlinkDetectorTests: XCTestCase {
         // A reading from the past changes nothing either.
         XCTAssertNil(detector.note(openness: 0.01, at: 0.1))
         XCTAssertFalse(detector.isBlinking(at: 0.2))
+    }
+}
+
+// MARK: - Follow inside a display
+
+final class FollowInsideTests: XCTestCase {
+    private func bench(_ change: (inout LookLeapSettings) -> Void = { _ in }, profile: CalibrationProfile? = preciseProfile()) -> AssistBench {
+        var s = LookLeapSettings()
+        s.followInside = true
+        change(&s)
+        var bench = AssistBench(settings: s, profile: profile)
+        bench.look = ("A", 0.5, 0.5)
+        bench.run(1.5)
+        return bench
+    }
+
+    func testTheCursorFollowsTheLookFromOnePlaceToAnother() {
+        var b = bench()
+        XCTAssertEqual(b.cursor, ScreenPoint(x: 500, y: 400), "already there: nothing moves")
+        for place in [(0.2, 0.2), (0.8, 0.3), (0.5, 0.8)] {
+            b.look = ("A", place.0, place.1)
+            let moves = b.run(1.2).compactMap { $0.warp }
+            XCTAssertEqual(moves.count, 1, "one move for one look")
+            XCTAssertLessThan(b.cursor.distance(to: ScreenPoint(x: 1000 * place.0, y: 800 * place.1)), 40)
+        }
+        XCTAssertEqual(b.assistant.assistStats.follows, 3)
+        XCTAssertEqual(b.assistant.assistStats.warps, 0)
+    }
+
+    func testItMovesOnlyOnceTheLookHasComeToRest() {
+        var b = bench()
+        b.look = ("A", 0.2, 0.2)
+        XCTAssertTrue(b.run(0.3).allSatisfy { $0.warp == nil }, "a glance is not a look")
+        b.look = ("A", 0.5, 0.5)
+        XCTAssertTrue(b.run(1.5).allSatisfy { $0.warp == nil })
+    }
+
+    func testSmallMovementsOfReadingMoveNothing() {
+        var b = bench()
+        for u in stride(from: 0.44, through: 0.56, by: 0.02) {
+            b.look = ("A", u, 0.52)
+            XCTAssertTrue(b.run(0.5).allSatisfy { $0.warp == nil })
+        }
+    }
+
+    func testTheHandAlwaysWins() {
+        var b = bench()
+        b.look = ("A", 0.2, 0.2)
+        XCTAssertTrue(b.run(2.0, moving: true).allSatisfy { $0.warp == nil }, "never while the mouse moves")
+        // The hand leaves the cursor somewhere else while the user looks at (0.2, 0.2).
+        b.cursor = ScreenPoint(x: 700, y: 600)
+        XCTAssertTrue(b.run(3.0).allSatisfy { $0.warp == nil }, "the hand's choice stands while the look rests")
+        b.look = ("A", 0.7, 0.2)
+        XCTAssertEqual(b.run(1.5).compactMap { $0.warp }.count, 1, "a new look is followed again")
+    }
+
+    func testNotWhileTypingOrDragging() {
+        var b = bench()
+        b.look = ("A", 0.2, 0.2)
+        for _ in 0..<60 { XCTAssertNil(b.step(typing: true).warp) }
+        var d = bench()
+        d.buttonDown = true
+        d.look = ("A", 0.2, 0.2)
+        XCTAssertTrue(d.run(2).allSatisfy { $0.warp == nil })
+    }
+
+    func testAPostureThatIsOffDoesNotPullTheCursorAway() {
+        // Everything reads a quarter of the display further right than it is.
+        var b = bench()
+        b.run(0.2, moving: true)
+        b.posture[0] = 0.02
+        XCTAssertTrue(b.run(3).allSatisfy { $0.warp == nil })
+    }
+
+    func testOffByDefaultAndNeedsNineDots() {
+        XCTAssertFalse(LookLeapSettings().followInside)
+        var off = AssistBench()
+        off.run(1.5)
+        off.look = ("A", 0.1, 0.1)
+        XCTAssertTrue(off.run(2).allSatisfy { $0.warp == nil })
+        var five = bench(profile: standardProfile())
+        five.look = ("A", 0.1, 0.1)
+        XCTAssertTrue(five.run(2).allSatisfy { $0.warp == nil })
+        XCTAssertTrue(five.assistant.isHeldBackByCalibration)
+        XCTAssertFalse(bench().assistant.isHeldBackByCalibration)
+        XCTAssertFalse(AssistBench(profile: standardProfile()).assistant.isHeldBackByCalibration, "no switch on: nothing held back")
+    }
+
+    func testAJumpToAnotherDisplayIsThenCorrectedToTheLook() {
+        var b = bench()
+        b.look = ("B", 0.8, 0.2)
+        b.run(2.5)
+        XCTAssertLessThan(b.cursor.distance(to: ScreenPoint(x: 1800, y: 160)), 40)
+    }
+
+    func testNeverInScrollMode() {
+        var b = bench { $0.blinkScroll = true }
+        b.assistant.toggleScroll()
+        b.run(0.5)
+        b.look = ("A", 0.5, 0.9)
+        let out = b.run(2)
+        XCTAssertTrue(out.allSatisfy { $0.warp == nil && $0.scrolling })
+        XCTAssertGreaterThan(out.reduce(0) { $0 + $1.scrollLines }, 5)
+    }
+}
+
+// MARK: - The scroll shortcut
+
+final class ScrollShortcutTests: XCTestCase {
+    private func bench() -> AssistBench {
+        var s = LookLeapSettings()
+        s.blinkScroll = true
+        var b = AssistBench(settings: s)
+        b.rate = 30
+        b.look = ("A", 0.5, 0.4)
+        b.run(1.5)
+        return b
+    }
+
+    func testTheShortcutStartsAndEndsScrollMode() {
+        var b = bench()
+        b.assistant.toggleScroll()
+        XCTAssertTrue(b.step(typing: true).scrolling, "the key press of the shortcut itself does not stand in the way")
+        XCTAssertEqual(b.run(1).last?.scrolling, true)
+        b.look = ("A", 0.5, 0.8)
+        XCTAssertGreaterThan(b.run(1.5).reduce(0) { $0 + $1.scrollLines }, 5)
+        b.assistant.toggleScroll()
+        XCTAssertFalse(b.step(typing: true).scrolling)
+        XCTAssertEqual(b.assistant.assistStats.scrollSessions, 1)
+    }
+
+    func testAKeyAfterwardsStillEndsIt() {
+        var b = bench()
+        b.assistant.toggleScroll()
+        b.step(typing: true)
+        b.run(1.2)
+        XCTAssertFalse(b.step(typing: true).scrolling)
+    }
+
+    func testItWorksWhenTheEyesCannotBeRead() {
+        var b = bench()
+        b.openness = nil
+        b.assistant.toggleScroll()
+        XCTAssertTrue(b.step().scrolling)
+    }
+
+    func testNothingWithTheSwitchOff() {
+        var b = AssistBench()
+        b.run(1)
+        b.assistant.toggleScroll()
+        XCTAssertTrue(b.run(1).allSatisfy { !$0.scrolling })
+    }
+
+    func testTheDeadZoneGrowsWithTheCamerasNoise() {
+        var sure = ScrollController(), unsure = ScrollController()
+        sure.start(on: "A", height: 0.4, noiseUnits: 30, now: 0)
+        unsure.start(on: "A", height: 0.4, noiseUnits: 5, now: 0)
+        func reading(_ h: Double) -> GazeReading {
+            GazeReading(estimate: GazeEstimate(screenID: "A", point: ScreenPoint(x: 0, y: 0), u: 0.5, v: h, steady: true), fresh: true, height: h)
+        }
+        for i in 1...20 { _ = sure.step(reading: reading(0.4), now: 0.05 * Double(i)); _ = unsure.step(reading: reading(0.4), now: 0.05 * Double(i)) }
+        XCTAssertGreaterThan(sure.step(reading: reading(0.58), now: 1.05), 0)
+        XCTAssertEqual(unsure.step(reading: reading(0.58), now: 1.05), 0)
+        XCTAssertGreaterThan(unsure.step(reading: reading(0.75), now: 1.1), 0)
+    }
+}
+
+// MARK: - Where on a display: head alone, or head and eyes
+
+final class PlaceModelTests: XCTestCase {
+    private func model(eyes: (Double, Double, Int) -> (Double, Double)) -> GazeModel {
+        var targets: [TargetStats] = []
+        for (s, id) in ["A", "B"].enumerated() {
+            for (n, o) in CalibrationPlan.preciseOffsets.enumerated() {
+                let e = eyes(o.u, o.v, n)
+                // The head does little of the look and does it unevenly.
+                let off = [0.05, -0.04, 0.02, -0.05, 0.04, -0.02, 0.05, -0.03, 0.01][n]
+                targets.append(TargetStats(
+                    screenID: id, u: o.u, v: o.v,
+                    mean: [Double(s) - 0.5 + 0.3 * o.u + off, 0.2 - 0.3 * o.v + off, 0, 0, e.0, e.1],
+                    variance: [Double](repeating: 0.0001, count: 6), count: 20
+                ))
+            }
+        }
+        return GazeModel.fit(targets: targets, featureSet: FeatureSet.candidates[0])!
+    }
+
+    func testTheEyesTakePartWhenTheyHelp() {
+        let places = PlaceModel(model { u, v, _ in (0.4 * u, 0.4 * v) })
+        XCTAssertTrue(places.usesEyes(on: "A"))
+    }
+
+    func testTheEyesStayOutWhenTheyDoNotHelp() {
+        let noise = [0.1, -0.2, 0.15, 0.05, -0.1, 0.2, -0.15, 0.0, -0.05]
+        let places = PlaceModel(model { _, _, n in (noise[n], -noise[n]) })
+        XCTAssertFalse(places.usesEyes(on: "A"))
+        XCTAssertNotNil(places.model(for: "A"))
+        XCTAssertNil(places.model(for: "nowhere"))
     }
 }
