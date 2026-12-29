@@ -481,7 +481,10 @@ final class BlinkVisionTests: XCTestCase {
             XCTAssertGreaterThan(shut.count, 6)
             let usual = median(open)
             print("BLINK \(name): open \(usual), shut at most \(shut.max() ?? 0)")
-            XCTAssertLessThan(try XCTUnwrap(shut.max()), 0.55 * usual, name)
+            // Shut eyes read as shut; and none of the frames, the last ones
+            // with the lids already rising included, reads as open again.
+            XCTAssertLessThan(median(shut), BlinkDetector.closedLevel * usual, name)
+            XCTAssertLessThan(try XCTUnwrap(shut.max()), BlinkDetector.reopenedLevel * usual, name)
         }
     }
 
