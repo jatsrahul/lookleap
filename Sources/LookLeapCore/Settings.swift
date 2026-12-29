@@ -95,7 +95,11 @@ public struct LookLeapSettings: Codable, Equatable, Sendable {
     /// Bring the cursor to where the user looks when the hand starts moving
     /// the mouse after a pause (inside one display). Off unless asked for.
     public var warpOnTouch: Bool = false
-    /// Two deliberate blinks start scrolling by looking up or down. Off unless
+    /// Let the cursor follow the look from one place to another inside a
+    /// display, whenever the look comes to rest and the hands are off the
+    /// mouse and the keyboard. Off unless asked for.
+    public var followInside: Bool = false
+    /// Two deliberate blinks (or a shortcut) start scrolling by looking up or down. Off unless
     /// asked for; while it is on, frames are analysed more often.
     public var blinkScroll: Bool = false
     /// Register the global shortcut that sends the frontmost window to the
@@ -106,16 +110,34 @@ public struct LookLeapSettings: Codable, Equatable, Sendable {
 
     /// True when a switch is on that has to know where on a display the user
     /// looks, not only which display. That takes the calibration with nine
-    /// dots per display; five dots are enough for everything else.
+    /// dots per display, which every new calibration has. One saved by
+    /// version 0.2 or earlier may have five.
     public var needsPreciseCalibration: Bool {
-        jumpTarget == .gaze || warpOnTouch || blinkScroll
+        jumpTarget == .gaze || warpOnTouch || followInside || blinkScroll
     }
+
+    /// Every feature that goes by where the user looks, on or off together.
+    public var allEyeFeaturesOn: Bool {
+        jumpTarget == .gaze && warpOnTouch && followInside && blinkScroll && sendWindowHotkey && focusWindowAfterJump
+    }
+
+    public mutating func turnOnAllEyeFeatures() {
+        jumpTarget = .gaze
+        warpOnTouch = true
+        followInside = true
+        blinkScroll = true
+        sendWindowHotkey = true
+        focusWindowAfterJump = true
+    }
+
+    /// A switch is on that controls other apps' windows.
+    public var needsWindowControl: Bool { blinkScroll || sendWindowHotkey || focusWindowAfterJump }
 
     private enum CodingKeys: String, CodingKey {
         case enabled, cameraID, responsiveness, jumpTarget, showJumpHighlight
         case focusWindowAfterJump, ignoreLookingAway, mouseGrace, hotkeyEnabled
         case sensitivity, pauseOnBattery, checkForUpdates, learnFromMouse
-        case warpOnTouch, blinkScroll, sendWindowHotkey
+        case warpOnTouch, followInside, blinkScroll, sendWindowHotkey
     }
 
     public init(from decoder: Decoder) throws {
@@ -142,6 +164,7 @@ public struct LookLeapSettings: Codable, Equatable, Sendable {
         // Settings saved before these switches existed do not have the keys:
         // every one of them is then off.
         warpOnTouch = (try? c.decodeIfPresent(Bool.self, forKey: .warpOnTouch)) ?? d.warpOnTouch
+        followInside = (try? c.decodeIfPresent(Bool.self, forKey: .followInside)) ?? d.followInside
         blinkScroll = (try? c.decodeIfPresent(Bool.self, forKey: .blinkScroll)) ?? d.blinkScroll
         sendWindowHotkey = (try? c.decodeIfPresent(Bool.self, forKey: .sendWindowHotkey)) ?? d.sendWindowHotkey
     }

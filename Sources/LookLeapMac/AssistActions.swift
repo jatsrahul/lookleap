@@ -75,7 +75,7 @@ final class AssistActions {
                 scrolling = true
                 lines.reset()
                 // Without the permission the system drops posted events, so
-                // none are posted; the panel says what is missing.
+                // none are posted; the pill and the panel say what is missing.
                 mayPost = mayPostScroll()
             }
             let whole = lines.add(output.scrollLines)
@@ -84,7 +84,12 @@ final class AssistActions {
                 lastOwnScroll = AppInfo.now
                 done.linesPosted = whole
             }
-            if showsOverlays { indicator.show(near: CursorController.location(), in: layout) }
+            if showsOverlays {
+                indicator.show(
+                    mayPost ? PanelText.scrollPill : PanelText.scrollPillNotAllowed,
+                    near: CursorController.location(), in: layout
+                )
+            }
         } else if scrolling {
             stopScrolling()
         }
@@ -97,6 +102,12 @@ final class AssistActions {
         scrolling = false
         lines.reset()
         indicator.hide()
+    }
+
+    /// Shows a short message near the cursor for a moment.
+    func say(_ text: String, in layout: ScreenLayout) {
+        guard showsOverlays, !scrolling else { return }
+        indicator.say(text, near: CursorController.location(), in: layout)
     }
 
     /// What the user's hands are doing at the time of a frame, with the

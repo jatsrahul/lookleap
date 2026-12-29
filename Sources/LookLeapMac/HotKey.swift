@@ -1,9 +1,10 @@
 import Carbon.HIToolbox
 import Foundation
 
-/// A system-wide keyboard shortcut. LookLeap has two: Control-Option-Command-G
+/// A system-wide keyboard shortcut. LookLeap has three: Control-Option-Command-G
 /// switches tracking on and off, Control-Option-Command-M sends the frontmost
-/// window to the display the user is facing. Carbon hot keys need no
+/// window to the display the user is facing, Control-Option-Command-S starts
+/// and stops scrolling with the eyes. Carbon hot keys need no
 /// permission and see no other keystrokes.
 public final class HotKey {
     /// The shortcuts LookLeap knows. Each has its own number, by which the
@@ -11,11 +12,13 @@ public final class HotKey {
     public enum Shortcut {
         case toggle
         case sendWindow
+        case scroll
 
         var identifier: UInt32 {
             switch self {
             case .toggle: return 1
             case .sendWindow: return 2
+            case .scroll: return 3
             }
         }
 
@@ -23,6 +26,7 @@ public final class HotKey {
             switch self {
             case .toggle: return UInt32(kVK_ANSI_G)
             case .sendWindow: return UInt32(kVK_ANSI_M)
+            case .scroll: return UInt32(kVK_ANSI_S)
             }
         }
 
@@ -30,12 +34,14 @@ public final class HotKey {
             switch self {
             case .toggle: return "⌃⌥⌘G"
             case .sendWindow: return "⌃⌥⌘M"
+            case .scroll: return "⌃⌥⌘S"
             }
         }
     }
 
     public static let displayName = Shortcut.toggle.displayName
     public static let sendWindowDisplayName = Shortcut.sendWindow.displayName
+    public static let scrollDisplayName = Shortcut.scroll.displayName
 
     private let shortcut: Shortcut
     private var hotKeyRef: EventHotKeyRef?

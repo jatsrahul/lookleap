@@ -227,6 +227,11 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
 
         let windowControlAllowed = PermissionCenter.accessibilityGranted
         state.warpOnTouch = settings.warpOnTouch
+        state.followInside = settings.followInside
+        state.allEyesOn = settings.allEyeFeaturesOn
+        state.scrollCaption = PanelText.blinkScrollCaption(
+            shortcut: HotKey.scrollDisplayName, taken: settings.blinkScroll && !app.scrollShortcutRegistered
+        )
         state.blinkScroll = settings.blinkScroll
         state.sendWindow = settings.sendWindowHotkey
         state.sendWindowCaption = PanelText.sendWindowCaption(
@@ -243,7 +248,7 @@ final class StatusMenuController: NSObject, NSPopoverDelegate {
         state.cameraPermission = app.cameraPermission
         if windowControlAllowed {
             state.windowControl = .allowed
-        } else if settings.focusWindowAfterJump || settings.blinkScroll || settings.sendWindowHotkey {
+        } else if settings.needsWindowControl {
             // An option that controls other apps' windows is on.
             state.windowControl = .needed
         } else {

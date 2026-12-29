@@ -49,32 +49,41 @@ enum WindowPlacement {
 /// Accessibility); without it nothing happens. Nothing about the window is
 /// read but its position and size.
 enum WindowMover {
+    /// What became of a request to send a window.
+    enum Outcome: Equatable {
+        case moved
+        case notAllowed
+        case noWindow
+        case alreadyThere
+        case refused
+    }
+
     /// Moves the frontmost app's focused window to `target`, unless it is
-    /// already there. Returns true when a window was moved.
+    /// already there.
     @discardableResult
-    static func sendFrontWindow(to target: ScreenInfo, in layout: ScreenLayout) -> Bool {
-        guard AXIsProcessTrusted(),
-              let front = NSWorkspace.shared.frontmostApplication,
+    static func sendFrontWindow(to target: ScreenInfo, in layout: ScreenLayout) -> Outcome {
+        guard AXIsProcessTrusted() else { return .notAllowed }
+        guard let front = NSWorkspace.shared.frontmostApplication,
               front.processIdentifier != ProcessInfo.processInfo.processIdentifier
-        else { return false }
+        else { return .noWindow }
         let app = AXUIElementCreateApplication(front.processIdentifier)
 
         var found: CFTypeRef?
         guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &found) == .success,
               let raw = found, CFGetTypeID(raw) == AXUIElementGetTypeID()
-        else { return false }
+        else { return .noWindow }
         let window = unsafeBitCast(raw, to: AXUIElement.self)
 
         guard let position = point(of: window), let size = size(of: window),
               size.width > 0, size.height > 0
-        else { return false }
+        else { return .noWindow }
         let frame = ScreenRect(
             x: Double(position.x), y: Double(position.y),
             width: Double(size.width), height: Double(size.height)
         )
         // The display a window is on is the one that holds its middle.
         guard let current = layout.screen(containing: frame.center), current.id != target.id else {
-            return false
+            return .alreadyThere
         }
         let source = ScreenProvider.visibleFrame(of: current) ?? current.frame
         let destination = ScreenProvider.visibleFrame(of: target) ?? target.frame
@@ -87,7 +96,7 @@ enum WindowMover {
         if resizes { set(size: wanted, of: window) }
         let moved = set(position: wanted, of: window)
         if resizes { set(size: wanted, of: window) }
-        return moved
+        return moved ? .moved : .refused
     }
 
     private static func point(of window: AXUIElement) -> CGPoint? {

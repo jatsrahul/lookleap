@@ -4,19 +4,21 @@ import Foundation
 ///
 /// The engine decides which display the user faces and when the cursor jumps
 /// there. The assistant runs the engine on every step, hands its answer on,
-/// and adds three things, each behind its own switch and each off unless the
+/// and adds four things, each behind its own switch and each off unless the
 /// user turned it on:
 ///
 /// - Land where I look: a jump lands in the area of the display the user is
 ///   looking at, instead of where the cursor last was.
 /// - Touch to appear: when the hand reaches for the mouse after a pause, the
 ///   cursor appears where the user has been looking, inside the same display.
+/// - Follow inside a display: whenever the look comes to rest somewhere else
+///   on the display and the hands are off, the cursor moves there.
 /// - Scroll with a double blink: two deliberate blinks start scroll mode, in
 ///   which looking lower or higher scrolls the page.
 ///
-/// All three need to know where on a display the user looks, which only a
+/// All four need to know where on a display the user looks, which only a
 /// calibration with nine dots per display can tell. With any other
-/// calibration, and with all three switches off, a step returns exactly what
+/// calibration, and with every switch off, a step returns exactly what
 /// the engine returned.
 ///
 /// The app holds one of these where it used to hold a `LookLeapEngine` and
@@ -32,6 +34,8 @@ public struct LookLeapAssistant: Sendable {
     /// A blink is over in a few tenths of a second. To time one, frames must
     /// be analysed at least this often while "scroll with a double blink" is on…
     public static let blinkWatchInterval: TimeInterval = 1.0 / 20.0
+    /// …this often while the cursor follows the look inside a display…
+    public static let followInterval: TimeInterval = 1.0 / 12.0
     /// …and this often while scroll mode is on, so that the page moves evenly.
     public static let scrollInterval: TimeInterval = 1.0 / 30.0
     /// A double blink asks for scroll mode. If the look cannot be placed in
@@ -39,7 +43,16 @@ public struct LookLeapAssistant: Sendable {
     /// the first step within this time in which it can.
     static let scrollStartsWithin: TimeInterval = 0.3
 
+    /// A shortcut asks for scroll mode just as clearly, and leaves more time:
+    /// the hand has yet to leave the keys.
+    static let shortcutStartsWithin: TimeInterval = 1.5
+    /// Letting go of the shortcut's keys is not a touch that ends scroll mode.
+    static let shortcutRelease: TimeInterval = 0.7
+
     private var estimator = GazeEstimator()
+    private var follow = FollowInside()
+    /// Where on a display a look falls; made anew for every calibration.
+    private var places: PlaceModel?
     private var blinks = DoubleBlinkDetector()
     private var touch = TouchToAppear()
     private var scroll = ScrollController()
@@ -47,6 +60,10 @@ public struct LookLeapAssistant: Sendable {
     private var faced: (screenID: String, at: TimeInterval)?
     /// When a double blink asked for scroll mode that has not started yet.
     private var scrollAskedAt: TimeInterval?
+    /// True when it was the shortcut that asked for scroll mode.
+    private var askedByShortcut = false
+    /// The shortcut was pressed since the last step.
+    private var shortcutPressed = false
 
     /// For measurements only: also place the look with a five-dot
     /// calibration, to compare it with nine dots. The app never sets this.
@@ -54,6 +71,19 @@ public struct LookLeapAssistant: Sendable {
 
     public init(settings: LookLeapSettings = LookLeapSettings(), profile: CalibrationProfile? = nil) {
         engine = LookLeapEngine(settings: settings, profile: profile)
+        places = profile.map { PlaceModel($0.model) }
+    }
+
+    /// True when a switch is on that cannot work with the calibration in use,
+    /// because it has fewer than nine dots per display. The app has to say so.
+    public var isHeldBackByCalibration: Bool {
+        guard engine.settings.needsPreciseCalibration, let profile = engine.profile else { return false }
+        return !profile.isPrecise
+    }
+
+    /// The scroll shortcut was pressed: starts scroll mode, or ends it.
+    public mutating func toggleScroll() {
+        shortcutPressed = true
     }
 
     public mutating func update(settings: LookLeapSettings) {
@@ -67,6 +97,8 @@ public struct LookLeapAssistant: Sendable {
 
     public mutating func update(profile: CalibrationProfile?) {
         engine.update(profile: profile)
+        places = profile.map { PlaceModel($0.model) }
+        follow.reset()
         // Everything gathered so far was measured against the old calibration.
         estimator.reset()
         blinks.reset()
@@ -81,6 +113,7 @@ public struct LookLeapAssistant: Sendable {
         estimator.reset()
         blinks.reset()
         touch.reset()
+        follow.reset()
         endScrolling()
         faced = nil
     }
@@ -106,7 +139,12 @@ public struct LookLeapAssistant: Sendable {
         // The mouse is watched on every step, so that "it had rested" is
         // known the moment the switch is turned on.
         let reached = touch.handHasJustReached(now: now, activity: activity)
-        if out.jump != nil { touch.cursorWasMoved(at: now) }
+        if out.jump != nil {
+            touch.cursorWasMoved(at: now)
+            follow.cursorWasMoved(at: now)
+        }
+        let shortcut = shortcutPressed
+        shortcutPressed = false
 
         // The display the user is clearly facing: the engine's own test for
         // a look that may move the cursor. Frames without a clear answer (a
@@ -124,7 +162,7 @@ public struct LookLeapAssistant: Sendable {
         // Where on a display the user looks can only be told with a
         // calibration of nine dots per display, made for these displays.
         // Without one there is nothing to add to the engine's answer.
-        guard let profile = engine.profile, layout.screens.count >= 2,
+        guard let profile = engine.profile, let places = places, layout.screens.count >= 2,
               profile.layoutSignature == layout.signature,
               profile.isPrecise || placesLooksWithAnyPatch
         else {
@@ -151,10 +189,12 @@ public struct LookLeapAssistant: Sendable {
                 // Looking at something that is not a display: there is no
                 // place on a display to speak of, not even the last one.
                 estimator.forgetLook()
-            } else if let id = facing {
+            } else if let id = facing ?? scroll.screenID {
+                // In scroll mode a look at the border still says how high or
+                // low the user looks, and the page should keep moving.
                 reading = estimator.place(
                     LookLeapAssistant.asCalibrated(smoothed, profile: profile, settings: settings),
-                    on: id, model: profile.model, layout: layout, now: now
+                    on: id, places: places, layout: layout, now: now
                 )
             } else {
                 reading = estimator.nothing(now: now)
@@ -178,16 +218,27 @@ public struct LookLeapAssistant: Sendable {
         if settings.warpOnTouch, !wasScrolling,
            let point = touch.target(
                reached: reached, now: now, environment: environment,
-               reading: reading, model: profile.model, jumped: out.jump != nil
+               reading: reading, places: places, jumped: out.jump != nil
            ) {
             warp = point
             assistStats.warps += 1
+            touch.cursorWasMoved(at: now)
+            follow.cursorWasMoved(at: now)
+        }
+        // Follow inside a display.
+        if settings.followInside, !wasScrolling, out.jump == nil, warp == nil, scrollAskedAt == nil,
+           let point = follow.target(now: now, environment: environment, reading: reading, places: places) {
+            warp = point
+            assistStats.follows += 1
             touch.cursorWasMoved(at: now)
         }
         // While the hand moves the mouse the user looks at what it is doing.
         // Not in a step in which the cursor was moved for them: there the
         // hand's movement belongs to where the cursor was before.
-        if out.jump == nil, warp == nil { touch.noteLook(reading, activity: activity) }
+        if out.jump == nil, warp == nil {
+            touch.noteLook(reading, activity: activity)
+            if activity.mouseButtonDown || activity.secondsSinceMouseMove < 0.1 { follow.noteHand(reading) }
+        }
 
         // Scroll with a double blink.
         var lines = 0.0
@@ -198,28 +249,35 @@ public struct LookLeapAssistant: Sendable {
             let sinceStart = now - (scroll.startedAt ?? now)
             // Any touch of the mouse or the keyboard since scroll mode began.
             let touched = activity.mouseButtonDown
-                || min(activity.secondsSinceMouseMove, activity.secondsSinceKey) < sinceStart
+                || min(activity.secondsSinceMouseMove, activity.secondsSinceKey)
+                    < sinceStart - (askedByShortcut ? LookLeapAssistant.shortcutRelease : 0)
             // The user has turned to another display: the engine has moved
             // the cursor there, or would have if nothing held it back.
             let turned = out.jump != nil || cursorScreen != scroll.screenID
                 || (out.pendingScreen != nil && out.dwellProgress >= 1)
-            if doubleBlink || touched || turned {
+            if doubleBlink || shortcut || touched || turned {
                 endScrolling()
             } else {
                 lines = scroll.step(reading: reading, now: now)
             }
         } else {
-            if doubleBlink { scrollAskedAt = now }
+            if doubleBlink || shortcut {
+                scrollAskedAt = now
+                askedByShortcut = shortcut
+            }
             if let asked = scrollAskedAt {
-                let handsOff = !activity.mouseButtonDown
+                let handsOff = askedByShortcut || !activity.mouseButtonDown
                     && min(activity.secondsSinceMouseMove, activity.secondsSinceKey) >= ScrollController.handsOffFor
-                if now - asked > LookLeapAssistant.scrollStartsWithin || !handsOff || out.jump != nil {
+                if now - asked > (askedByShortcut ? LookLeapAssistant.shortcutStartsWithin
+                    : LookLeapAssistant.scrollStartsWithin) || !handsOff || out.jump != nil {
                     scrollAskedAt = nil
                 } else if let seen = reading, seen.fresh, seen.estimate.screenID == cursorScreen {
                     // Scrolling goes to whatever is under the cursor, so the
                     // user must be looking at the display the cursor is on.
                     // And the start must be measured now, with open eyes.
-                    scroll.start(on: seen.estimate.screenID, height: seen.height, now: now)
+                    let place = places.model(for: seen.estimate.screenID)
+                    let units = place.flatMap { $0.model.noiseUnits(between: (0.5, 0), and: (0.5, 1), on: $0.region) }
+                    scroll.start(on: seen.estimate.screenID, height: seen.height, noiseUnits: units ?? 0, now: now)
                     assistStats.scrollSessions += 1
                     scrollAskedAt = nil
                 }
@@ -235,6 +293,11 @@ public struct LookLeapAssistant: Sendable {
                 interval,
                 scroll.isScrolling ? LookLeapAssistant.scrollInterval : LookLeapAssistant.blinkWatchInterval
             )
+            reuse = false
+        }
+        if settings.followInside {
+            // A look moved by the eyes alone changes very little of the picture.
+            interval = min(interval, LookLeapAssistant.followInterval)
             reuse = false
         }
 

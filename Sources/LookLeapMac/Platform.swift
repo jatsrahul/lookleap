@@ -11,7 +11,9 @@ public enum AppInfo {
     public static let name = "LookLeap"
     public static let bundleID = "com.jatsrahul.lookleap"
     /// Where releases are published and where the update check looks.
-    public static let updates = UpdateSource(owner: "jatsrahul", repository: "lookleap", assetPrefix: "LookLeap")
+    public static let updates = UpdateSource(
+        owner: "jatsrahul", repository: "lookleap", assetPrefix: "LookLeap", otherNames: ["lookleap-mac"]
+    )
 
     /// The version in Info.plist, or 0.0.0 when run outside an app bundle (tests, `swift run`).
     public static var version: SemanticVersion {
@@ -381,6 +383,11 @@ public enum WindowFocus {
             AXUIElementPerformAction(window, kAXRaiseAction as CFString)
             AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
         }
+        // Since macOS 14 the system ignores a background app that asks for
+        // another app to be activated. The permission to control windows
+        // reaches further: with it the app itself can be told to come forward.
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetAttributeValue(app, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
         NSRunningApplication(processIdentifier: pid)?.activate(options: [])
     }
 }

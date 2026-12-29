@@ -391,15 +391,6 @@ struct PanelMoreOptions: View {
         )
     }
 
-    /// Bringing windows to the front needs a permission, which the
-    /// coordinator asks for when the option is switched on.
-    private var focusWindow: Binding<Bool> {
-        Binding<Bool>(
-            get: { self.model.state.focusWindow },
-            set: { on in self.app.setFocusWindowAfterJump(on) }
-        )
-    }
-
     private var startAtLogin: Binding<Bool> {
         Binding<Bool>(
             get: { self.model.state.startAtLogin },
@@ -409,7 +400,6 @@ struct PanelMoreOptions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PanelSwitchRow(title: "Also bring that window to the front", isOn: focusWindow)
             PanelSwitchRow(
                 title: "Keep the camera off on battery",
                 isOn: setting({ $0.pauseOnBattery }, { $0.pauseOnBattery = $1 })
@@ -497,6 +487,20 @@ struct PanelEyesCard: View {
         )
     }
 
+    private var followInside: Binding<Bool> {
+        Binding<Bool>(
+            get: { self.model.state.followInside },
+            set: { on in self.app.setFollowInside(on) }
+        )
+    }
+
+    private var focusWindow: Binding<Bool> {
+        Binding<Bool>(
+            get: { self.model.state.focusWindow },
+            set: { on in self.app.setFocusWindowAfterJump(on) }
+        )
+    }
+
     private var sendWindow: Binding<Bool> {
         Binding<Bool>(
             get: { self.model.state.sendWindow },
@@ -506,19 +510,33 @@ struct PanelEyesCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PanelCardTitle(text: PanelText.eyesTitle)
+            HStack(alignment: .center, spacing: 8) {
+                PanelCardTitle(text: PanelText.eyesTitle)
+                Spacer(minLength: 8)
+                if !model.state.allEyesOn {
+                    Button(PanelText.allOnButton) { self.app.turnOnAllEyeFeatures() }
+                        .controlSize(.small)
+                        .fixedSize()
+                }
+            }
+            if model.state.needsFinerCalibration {
+                PanelFinerCalibrationLine(app: app)
+            }
+            PanelEyesRow(
+                title: PanelText.followInsideTitle, caption: PanelText.followInsideCaption, isOn: followInside
+            )
             PanelEyesRow(
                 title: PanelText.warpOnTouchTitle, caption: PanelText.warpOnTouchCaption, isOn: warpOnTouch
             )
             PanelEyesRow(
-                title: PanelText.blinkScrollTitle, caption: PanelText.blinkScrollCaption, isOn: blinkScroll
+                title: PanelText.blinkScrollTitle, caption: model.state.scrollCaption, isOn: blinkScroll
             )
             PanelEyesRow(
                 title: PanelText.sendWindowTitle, caption: model.state.sendWindowCaption, isOn: sendWindow
             )
-            if model.state.needsFinerCalibration {
-                PanelFinerCalibrationLine(app: app)
-            }
+            PanelEyesRow(
+                title: PanelText.focusWindowTitle, caption: PanelText.focusWindowCaption, isOn: focusWindow
+            )
             if model.state.needsWindowControl {
                 PanelAmberLine(text: PanelText.needsWindowControl)
             }

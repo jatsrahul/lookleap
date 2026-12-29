@@ -375,6 +375,28 @@ final class PanelTextTests: XCTestCase {
         XCTAssertEqual(PanelText.stats(jumps: 12, undone: 1), "12 jumps · 1 undone")
     }
 
+    func testTheWordsOfTheEyesCard() {
+        XCTAssertTrue(CalibrationText.intro(detail: .precise).contains("Nine dots per screen"))
+        XCTAssertTrue(PanelText.blinkScrollCaption(shortcut: "X", taken: false).contains("or press X"))
+        XCTAssertTrue(PanelText.blinkScrollCaption(shortcut: "X", taken: true).contains("in use by another app"))
+        XCTAssertNil(PanelText.sendWindow(.moved))
+        for outcome in [WindowMover.Outcome.notAllowed, .noWindow, .alreadyThere, .refused] {
+            XCTAssertNotNil(PanelText.sendWindow(outcome), "a shortcut that does nothing says why")
+        }
+        var settings = LookLeapSettings()
+        XCTAssertFalse(PanelText.asksForWindowControl(settings: settings, allowed: false))
+        settings.focusWindowAfterJump = true
+        XCTAssertTrue(PanelText.asksForWindowControl(settings: settings, allowed: false))
+        XCTAssertFalse(PanelText.asksForWindowControl(settings: settings, allowed: true))
+    }
+
+    func testEveryShortcutIsItsOwn() {
+        let all: [HotKey.Shortcut] = [.toggle, .sendWindow, .scroll]
+        XCTAssertEqual(Set(all.map { $0.identifier }).count, 3)
+        XCTAssertEqual(Set(all.map { $0.keyCode }).count, 3)
+        XCTAssertEqual(Set(all.map { $0.displayName }).count, 3)
+    }
+
     func testAnUnchangedPanelIsNotRedrawn() {
         // The controller publishes a new state only when it differs.
         var a = PanelState()

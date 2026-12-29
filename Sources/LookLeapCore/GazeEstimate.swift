@@ -187,9 +187,9 @@ struct GazeEstimator: Sendable {
     /// Second half of a step with a usable frame: where `measurements` fall on
     /// the display `screenID`, which the user is clearly facing.
     mutating func place(
-        _ measurements: [Double], on screenID: String, model: GazeModel, layout: ScreenLayout, now: TimeInterval
+        _ measurements: [Double], on screenID: String, places: PlaceModel, layout: ScreenLayout, now: TimeInterval
     ) -> GazeReading? {
-        guard let region = model.regions.first(where: { $0.screenID == screenID }), region.isPatch,
+        guard let (model, region) = places.model(for: screenID),
               let screen = layout.screen(withID: screenID), screen.frame.width > 0, screen.frame.height > 0
         else { return nothing(now: now) }
 

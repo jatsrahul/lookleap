@@ -26,16 +26,14 @@ struct CalibrationScene {
 /// The wording of the calibration pages that depends on how many dots are
 /// shown. Kept apart from the drawing so that a test can check it.
 enum CalibrationText {
-    /// Added to the first page when nine dots per display are used.
-    static let preciseNote = "Nine dots per screen this time, for the eye features."
-
     /// The first page.
     static func intro(detail: CalibrationDetail) -> String {
         "Sit the way you normally work. A dot will appear on each display in turn.\n"
             + "Look at each dot the way you naturally would: turn your head as much as you "
             + "usually do, no more and no less.\n\n"
-            + "It takes about ten seconds per display."
-            + (detail == .precise ? " " + preciseNote : "")
+            + (detail == .precise
+                ? "Nine dots per screen, about twenty seconds each."
+                : "It takes about ten seconds per display.")
             + "\n\n"
             + "Press Space to start.  Esc cancels."
     }
@@ -173,9 +171,10 @@ public final class CalibrationController {
     var clock: () -> TimeInterval = { AppInfo.now }
 
     /// `detail` says how many dots each display gets: five (`.standard`) for
-    /// telling the displays apart, nine (`.precise`) when a feature has to
-    /// know where on a display the user looks.
-    public init(layout: ScreenLayout, cameraID: String, detail: CalibrationDetail = .standard) {
+    /// telling the displays apart, nine (`.precise`) for that and for where on
+    /// a display the user looks. Every calibration the user makes has nine, so
+    /// that a feature switched on later never finds one that is too coarse.
+    public init(layout: ScreenLayout, cameraID: String, detail: CalibrationDetail = .precise) {
         self.layout = layout
         self.cameraID = cameraID
         self.detail = detail
@@ -183,11 +182,10 @@ public final class CalibrationController {
         self.recorder = CalibrationRecorder(points: points)
     }
 
-    /// The level of detail the settings ask for: nine dots per display when
-    /// a switch is on that needs to know where on a display the user looks.
-    public static func detail(for settings: LookLeapSettings) -> CalibrationDetail {
-        settings.needsPreciseCalibration ? .precise : .standard
-    }
+    /// A finished calibration that is good enough is saved by itself after
+    /// this long. Leaving the result page with the wrong key used to lose it.
+    static let savesItselfAfter: TimeInterval = 10
+    private var resultSince: TimeInterval = 0
 
     /// How many dots this calibration shows in all.
     var dotCount: Int { points.count }
@@ -215,8 +213,12 @@ public final class CalibrationController {
         for entry in windows { entry.window.orderFrontRegardless() }
         windows.first?.window.makeKeyAndOrderFront(nil)
 
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            self?.key(event.keyCode)
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { [weak self] event in
+            if event.type == .leftMouseDown {
+                self?.accept()
+            } else {
+                self?.key(event.keyCode)
+            }
             return nil
         }
         let timer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in self?.tick() }
@@ -318,22 +320,33 @@ public final class CalibrationController {
         case 53:  // Esc
             finish(with: nil)
         case 49:  // Space
-            if case .intro = phase { startDot(0) }
+            if case .intro = phase { startDot(0) } else { accept() }
         case 15:  // R
             switch phase {
             case .result, .failed: restart()
             default: break
             }
         case 36, 76:  // Return, Enter
-            if case .result(let model, let quality) = phase {
-                finish(with: CalibrationProfile(
-                    layoutSignature: layout.signature, cameraID: cameraID, createdAt: Date(),
-                    model: model, quality: quality
-                ))
-            }
+            accept()
         default:
             break
         }
+    }
+
+    /// Saves the result, if there is one.
+    private func accept() {
+        guard case .result(let model, let quality) = phase else { return }
+        finish(with: CalibrationProfile(
+            layoutSignature: layout.signature, cameraID: cameraID, createdAt: Date(),
+            model: model, quality: quality
+        ))
+    }
+
+    /// The seconds left until the result saves itself, or nil when it does
+    /// not: a poor one should be repeated, not kept.
+    private var secondsUntilSaved: Int? {
+        guard case .result(_, let quality) = phase, quality.grade != .poor else { return nil }
+        return max(Int((CalibrationController.savesItselfAfter - (clock() - resultSince)).rounded(.up)), 0)
     }
 
     private func restart() {
@@ -382,6 +395,11 @@ public final class CalibrationController {
                         + "your face is lit from the front or the side, not from behind."
                 )
             }
+        case .result:
+            if secondsUntilSaved == 0 {
+                accept()
+                return
+            }
         default:
             break
         }
@@ -392,6 +410,7 @@ public final class CalibrationController {
         switch GazeModel.train(recorder: recorder) {
         case .success(let fit):
             phase = .result(fit.model, fit.quality)
+            resultSince = clock()
         case .failure(let error):
             phase = .failed(error.description)
         }
@@ -463,7 +482,10 @@ public final class CalibrationController {
                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
                         + "(\(Int((quality.accuracy * 100).rounded()))%)",
                     body: lines.joined(separator: "\n") + "\n\n" + advice
-                        + "\n\nPress Return to save.  R to try again.  Esc to cancel."
+                        + "\n\n"
+                        + (secondsUntilSaved.map { "Saving in \($0)…  Press Return to save now." }
+                            ?? "Press Return to save it anyway.")
+                        + "  R to try again.  Esc to throw it away."
                 )
             case .failed(let why):
                 scene.content = .message(

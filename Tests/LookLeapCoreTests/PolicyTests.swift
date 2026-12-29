@@ -62,6 +62,17 @@ final class PowerPolicyTests: XCTestCase {
 final class UpdateTests: XCTestCase {
     private let source = UpdateSource(owner: "jatsrahul", repository: "lookleap", assetPrefix: "LookLeap")
 
+    /// After the repository is renamed GitHub lists downloads under the new name.
+    func testARenamedRepositoryIsStillTrusted() {
+        let source = UpdateSource(owner: "o", repository: "old", assetPrefix: "X", otherNames: ["new"])
+        XCTAssertTrue(source.isTrustedDownload("https://github.com/o/old/releases/download/v1/X-1.0.0.zip"))
+        XCTAssertTrue(source.isTrustedDownload("https://github.com/o/new/releases/download/v1/X-1.0.0.zip"))
+        XCTAssertFalse(source.isTrustedDownload("https://github.com/o/newer/releases/download/v1/X-1.0.0.zip"))
+        XCTAssertFalse(source.isTrustedDownload("https://github.com/p/new/releases/download/v1/X-1.0.0.zip"))
+        XCTAssertFalse(source.isTrustedDownload("https://github.com/o/new/releases/download/../x.zip"))
+        XCTAssertEqual(source.latestReleaseURL, "https://api.github.com/repos/o/old/releases/latest")
+    }
+
     func testVersionsParseAndCompare() {
         XCTAssertEqual(SemanticVersion("v1.2.3"), SemanticVersion(major: 1, minor: 2, patch: 3))
         XCTAssertEqual(SemanticVersion("2.0"), SemanticVersion(major: 2, minor: 0, patch: 0))

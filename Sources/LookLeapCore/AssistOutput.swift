@@ -48,6 +48,8 @@ public struct AssistStats: Codable, Equatable, Sendable {
     public var warps = 0
     /// Times scroll mode was started.
     public var scrollSessions = 0
+    /// Times the cursor followed the look to another place on its display.
+    public var follows = 0
 
     public init() {}
 }
