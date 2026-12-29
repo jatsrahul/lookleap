@@ -1,15 +1,9 @@
 tests: failure
-app: success
-selftest: success
-launch: success
-signing: success
-end-to-end: cancelled
-test cases passed: 0
-test cases failed: 0
-error: SwiftCompile normal arm64 /Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift failed with a nonzero exit code. Command line:     cd /Users/runner/work/lookleap
-/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:56: [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
-    [0;36m|[0;0m                                                        `- [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
-/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:52: [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
-    [0;36m|[0;0m                                                    `- [1;31merror: [1;39mtype 'ReplaySource' has no member 'image'[0;0m
-error: Build failed
-error: fatalError
+app: cancelled
+selftest: skipped
+launch: skipped
+signing: skipped
+end-to-end: skipped
+test cases passed: 265
+test cases failed: 1
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:484: error: -[LookLeapMacTests.BlinkVisionTests testClosedEyesReadFarBelowOpenOnes] : XCTAssertLessThan failed: ("0.1503906810785633") is not less than ("0.1423436053490095") - plain

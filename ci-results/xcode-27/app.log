@@ -1,15 +1,19 @@
 Building for production...
 [Pre-planning 1 / 94]
 [Planning deferred tasks]
+[18 / 39] LookLeapCore
 [20 / 39]
 [21 / 40] LookLeapCore
-[29 / 75]
+[26 / 75]
 [32 / 75]
-[37 / 75]
+[33 / 75]
+[34 / 75]
 [39 / 75]
+[40 / 75]
 [41 / 75]
 [44 / 75]
-[46 / 75]
+[45 / 75]
+[47 / 75]
 [48 / 75]
 [50 / 75]
 [53 / 75]
@@ -17,41 +21,33 @@ Building for production...
 [55 / 75]
 [56 / 75]
 [57 / 75] LookLeapCore
+[64 / 76] LookLeapCore
 [64 / 76] LookLeapMac
-[69 / 130]
+[68 / 130]
+[72 / 130]
 [74 / 130]
 [77 / 130]
-[81 / 130]
-[83 / 130]
+[80 / 130]
+[82 / 130]
 [84 / 130]
-[86 / 130]
+[85 / 130]
+[87 / 130]
+[88 / 130]
 [89 / 130]
-[91 / 130]
-[94 / 130]
+[93 / 130]
 [96 / 130]
-[99 / 130]
+[97 / 130]
+[98 / 130]
 [101 / 130]
+[102 / 130]
 [103 / 130]
-[104 / 130]
-[106 / 130]
-[109 / 130]
+[105 / 130]
+[108 / 130]
+[110 / 130]
 [111 / 130]
 [112 / 130]
-[113 / 130]
 [114 / 130]
 [115 / 130]
 [116 / 130]
 [117 / 130]
 [118 / 130]
-[119 / 130] LookLeapMac
-[126 / 131] LookLeapMac
-[126 / 131] LookLeap-product
-[128 / 132] LookLeap-product
-[130 / 132] LookLeap-product
-[131 / 132] LookLeap-product
-Build complete! (52.38 sec)
-build/LookLeap.app: replacing existing signature
-Signed with an ad hoc signature
-Built build/LookLeap.app (version 0.3.0, build 1)
-Non-fat file: build/LookLeap.app/Contents/MacOS/LookLeap is architecture: arm64
-2.4M	build/LookLeap.app
