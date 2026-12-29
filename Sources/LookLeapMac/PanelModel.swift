@@ -56,6 +56,9 @@ struct PanelState: Equatable {
 
     // Eyes (beta)
     var warpOnTouch = false
+    var followInside = false
+    var allEyesOn = false
+    var scrollCaption = PanelText.blinkScrollCaption(shortcut: HotKey.scrollDisplayName, taken: false)
     var blinkScroll = false
     var sendWindow = false
     var sendWindowCaption = PanelText.sendWindowCaption(shortcut: HotKey.sendWindowDisplayName, taken: false)

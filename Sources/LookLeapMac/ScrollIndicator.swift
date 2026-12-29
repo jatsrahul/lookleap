@@ -58,6 +58,8 @@ public final class ScrollIndicator {
     private var pill: ScrollPillView?
     private var shownAt: ScreenPoint?
     public private(set) var isVisible = false
+    private var showsText = ""
+    private var hideAt: Timer?
 
     public init() {}
 
@@ -76,9 +78,27 @@ public final class ScrollIndicator {
         return ScreenPoint(x: x.rounded(), y: y.rounded())
     }
 
+    /// Shows a short message in the pill for a moment, for example why a
+    /// shortcut did nothing. A shortcut that fails without a word looks broken.
+    func say(_ text: String, near cursor: ScreenPoint, in layout: ScreenLayout) {
+        show(text, near: cursor, in: layout)
+        hideAt?.invalidate()
+        let timer = Timer(timeInterval: 2.5, repeats: false) { [weak self] _ in self?.hide() }
+        RunLoop.main.add(timer, forMode: .common)
+        hideAt = timer
+    }
+
     /// Shows the pill near the cursor, or moves it there when it is showing.
-    public func show(near cursor: ScreenPoint, in layout: ScreenLayout) {
-        if isVisible, shownAt == cursor { return }
+    func show(
+        _ text: String = PanelText.scrollPill, near cursor: ScreenPoint, in layout: ScreenLayout
+    ) {
+        if isVisible, shownAt == cursor, showsText == text { return }
+        if showsText != text {
+            window?.orderOut(nil)
+            window = nil
+            isVisible = false
+            showsText = text
+        }
         let window = self.window ?? makeWindow()
         self.window = window
         let size = window.frame.size
@@ -99,6 +119,8 @@ public final class ScrollIndicator {
     }
 
     public func hide() {
+        hideAt?.invalidate()
+        hideAt = nil
         guard isVisible else { return }
         isVisible = false
         shownAt = nil
@@ -109,7 +131,7 @@ public final class ScrollIndicator {
     var contentView: NSView? { isVisible ? pill : nil }
 
     private func makeWindow() -> NSWindow {
-        let view = ScrollPillView(text: PanelText.scrollPill)
+        let view = ScrollPillView(text: showsText)
         let window = NSWindow(
             contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false
         )

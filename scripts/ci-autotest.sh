@@ -12,8 +12,8 @@
 #    its second part, the eye features: it switches them on, calibrates again
 #    with nine dots per display, replays two steps and plays the blink footage.
 #    It leaves report.json, summary.txt and pictures of its own windows in the
-#    output folder. The app ends the run itself after 165 seconds at the
-#    latest; a watchdog stops it after 180.
+#    output folder. The app ends the run itself after 200 seconds at the
+#    latest; a watchdog stops it after 215.
 # 2. A picture of the whole screen with the control panel open, as a user
 #    would see it (screen-panel.jpg).
 #
@@ -45,11 +45,11 @@ sleep 1
 # 1. The scripted journey.
 "$BINARY" --test-layout split --replay "$CLIPS" --blink-clips "$BLINK" --autotest "$OUT" > "$OUT/autotest.log" 2>&1 &
 APP=$!
-LEFT=180
+LEFT=215
 STOPPED=0
 while kill -0 "$APP" 2>/dev/null; do
     if [ "$LEFT" -le 0 ]; then
-        echo "watchdog: LookLeap was still running after 180 seconds and was stopped" | tee -a "$OUT/autotest.log"
+        echo "watchdog: LookLeap was still running after 215 seconds and was stopped" | tee -a "$OUT/autotest.log"
         kill -9 "$APP" 2>/dev/null || true
         STOPPED=1
         break

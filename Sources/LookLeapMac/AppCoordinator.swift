@@ -20,6 +20,7 @@ public final class AppCoordinator: NSObject {
     private let preview = LivePreviewWindow()
     private let hotKey = HotKey(.toggle)
     private let sendWindowHotKey = HotKey(.sendWindow)
+    private let scrollHotKey = HotKey(.scroll)
     public let updater = Updater()
     private var menu: StatusMenuController?
     private var calibration: CalibrationController?
@@ -46,6 +47,8 @@ public final class AppCoordinator: NSObject {
     /// False while "send window" is switched on and its shortcut could not
     /// be had (another app owns it).
     public private(set) var sendWindowRegistered = false
+    /// The same for the shortcut that starts and stops scrolling.
+    public private(set) var scrollShortcutRegistered = false
     /// "Send window" acts on an output no older than this; an older one says
     /// nothing about where the user faces now.
     static let outputFreshness: TimeInterval = 1.5
@@ -105,7 +108,7 @@ public final class AppCoordinator: NSObject {
         refreshProfile()
         reconsider()
         if !TestMode.options.isActive {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.welcomeIfNeeded() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.greet() }
         }
         if TestMode.options.showPanel {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.showPanel() }
@@ -166,6 +169,12 @@ public final class AppCoordinator: NSObject {
         } else {
             sendWindowHotKey.unregister()
             sendWindowRegistered = false
+        }
+        if settings.blinkScroll {
+            scrollShortcutRegistered = scrollHotKey.register { [weak self] in self?.toggleScroll() }
+        } else {
+            scrollHotKey.unregister()
+            scrollShortcutRegistered = false
         }
     }
 
@@ -398,7 +407,9 @@ public final class AppCoordinator: NSObject {
 
     // MARK: Calibration
 
-    public func startCalibration() {
+    /// `detail` is nine dots per display, always; only the automated run asks
+    /// for five, to have a calibration such as version 0.2 made.
+    public func startCalibration(detail: CalibrationDetail = .precise) {
         guard calibration == nil else { return }
         menu?.closePanel()
         guard layout.screens.count >= 2 else {
@@ -414,12 +425,7 @@ public final class AppCoordinator: NSObject {
                 self.alert("No camera found", "Connect a camera, or pick one under Camera in LookLeap's panel (the eye in the menu bar).")
                 return
             }
-            // Nine dots per display when a feature has to know where on a
-            // display the user looks, five otherwise.
-            let controller = CalibrationController(
-                layout: self.layout, cameraID: cameraID,
-                detail: CalibrationController.detail(for: self.settings)
-            )
+            let controller = CalibrationController(layout: self.layout, cameraID: cameraID, detail: detail)
             controller.onFinish = { [weak self] profile in
                 guard let self = self else { return }
                 self.calibration = nil
@@ -430,6 +436,7 @@ public final class AppCoordinator: NSObject {
                 self.refreshProfile()
                 self.assistant.reset()
                 self.reconsider()
+                if profile != nil { self.askForWindowControlIfMissing() }
             }
             self.calibration = controller
             self.reconsider()
@@ -478,7 +485,14 @@ public final class AppCoordinator: NSObject {
         }
     }
 
+    ///
+    /// The old answer is cleared first. After an update macOS can show the
+    /// permission as allowed while it no longer applies to this version, and
+    /// switching it off and on again by hand is not something anyone guesses.
+    /// Where it does not apply there is nothing to lose by clearing it.
     public func fixAccessibility() {
+        guard !PermissionCenter.accessibilityGranted else { return }
+        PermissionCenter.reset(service: "Accessibility")
         PermissionCenter.promptAccessibility()
         PermissionCenter.openSettings(PermissionCenter.windowControlSettingsURLs)
     }
@@ -487,7 +501,7 @@ public final class AppCoordinator: NSObject {
     /// has just been switched on and it is missing. It is never asked for
     /// otherwise.
     private func askForWindowControlIfMissing() {
-        guard !PermissionCenter.accessibilityGranted else { return }
+        guard settings.needsWindowControl, !PermissionCenter.accessibilityGranted else { return }
         // An automated run has nobody to answer the system's question, and
         // must not leave System Settings open on the build machine. The
         // panel's amber line still says what is missing.
@@ -619,6 +633,7 @@ public final class AppCoordinator: NSObject {
         if resolvedCameraID == nil { return "No camera found" }
         if let error = cameraError { return error }
         if lastOutput?.scrolling == true { return PanelText.scrollingStatus }
+        if eyesHeldBack { return PanelText.heldBackStatus }
         switch lastOutput?.engine.status {
         case .some(.tracking): return "Following your eyes"
         case .some(.noFace): return "Looking for your face…"
@@ -636,7 +651,7 @@ public final class AppCoordinator: NSObject {
         if let reason = cameraOff {
             return reason == .needsCalibration ? .attention : .resting
         }
-        if resolvedCameraID == nil || cameraError != nil { return .attention }
+        if resolvedCameraID == nil || cameraError != nil || eyesHeldBack { return .attention }
         return .following
     }
 
@@ -657,6 +672,70 @@ public final class AppCoordinator: NSObject {
         box.runModal()
     }
 
+    // MARK: Features that wait for a new calibration
+
+    /// A switched-on feature cannot work with the calibration in use.
+    public var eyesHeldBack: Bool { assistant.isHeldBackByCalibration }
+
+    /// Says so, and offers the calibration that puts it right. `offerRest`
+    /// adds a box that switches the remaining eye features on as well.
+    private func warnIfHeldBack(offerRest: Bool = false) {
+        guard autotest == nil, !TestMode.options.isActive, calibration == nil,
+              eyesHeldBack, layout.screens.count >= 2
+        else { return }
+        menu?.closePanel()
+        NSApp.activate(ignoringOtherApps: true)
+        let box = NSAlert()
+        box.messageText = PanelText.heldBackTitle
+        box.informativeText = PanelText.heldBackText
+        box.addButton(withTitle: "Calibrate Now")
+        box.addButton(withTitle: "Later")
+        if offerRest, !settings.allEyeFeaturesOn {
+            box.showsSuppressionButton = true
+            box.suppressionButton?.title = PanelText.heldBackAlso
+            box.suppressionButton?.state = .off
+        }
+        guard box.runModal() == .alertFirstButtonReturn else { return }
+        if box.suppressionButton?.state == .on, offerRest {
+            updateSettings { $0.turnOnAllEyeFeatures() }
+        }
+        startCalibration()
+    }
+
+    /// The first moments after the app has started: a welcome, or what an
+    /// update has left to put right.
+    private func greet() {
+        let key = "lastVersionRun"
+        let before = UserDefaults.standard.string(forKey: key)
+        UserDefaults.standard.set("\(AppInfo.version)", forKey: key)
+        if stored.profiles.isEmpty {
+            welcomeIfNeeded()
+            return
+        }
+        // To macOS an update can look like a different app. The camera
+        // permission is then gone, and nothing would follow until the user
+        // found out why.
+        let updated = before != "\(AppInfo.version)"
+        if updated, settings.enabled, cameraPermission != .granted, cameraPermission != .restricted {
+            if cameraPermission == .denied { PermissionCenter.reset(service: "Camera") }
+            PermissionCenter.requestCamera { [weak self] _ in
+                self?.reconsider()
+                self?.greetAfterPermissions(updated: updated)
+            }
+        } else {
+            greetAfterPermissions(updated: updated)
+        }
+    }
+
+    private func greetAfterPermissions(updated: Bool) {
+        if eyesHeldBack {
+            // The calibration asks for the missing permission when it is done.
+            warnIfHeldBack(offerRest: true)
+        } else if updated {
+            askForWindowControlIfMissing()
+        }
+    }
+
     private func welcomeIfNeeded() {
         guard stored.profiles.isEmpty, UserDefaults.standard.bool(forKey: "welcomed") == false else { return }
         UserDefaults.standard.set(true, forKey: "welcomed")
@@ -666,7 +745,7 @@ public final class AppCoordinator: NSObject {
         box.informativeText = "Look at another display and your cursor is already there.\n\n"
             + "LookLeap lives in the menu bar (the eye icon). It watches through your camera, "
             + "entirely on this Mac: no picture is saved or sent anywhere.\n\n"
-            + "First it needs about ten seconds per display to learn where your screens are."
+            + "First it needs about twenty seconds per display to learn where your screens are."
         box.addButton(withTitle: layout.screens.count >= 2 ? "Calibrate Now" : "OK")
         if layout.screens.count >= 2 { box.addButton(withTitle: "Later") }
         if box.runModal() == .alertFirstButtonReturn, layout.screens.count >= 2 {
@@ -708,22 +787,55 @@ public final class AppCoordinator: NSObject {
     public func setFocusWindowAfterJump(_ on: Bool) {
         updateSettings { $0.focusWindowAfterJump = on }
         // Bringing another app's window to the front needs a permission.
-        if on, !PermissionCenter.accessibilityGranted { fixAccessibility() }
+        if on { askForWindowControlIfMissing() }
     }
 
     /// The three-way "Cursor lands" control.
     public func setLanding(_ target: JumpTarget) {
         updateSettings { $0.jumpTarget = target }
+        if target == .gaze { warnIfHeldBack() }
     }
 
     public func setWarpOnTouch(_ on: Bool) {
         updateSettings { $0.warpOnTouch = on }
+        if on { warnIfHeldBack() }
+    }
+
+    public func setFollowInside(_ on: Bool) {
+        updateSettings { $0.followInside = on }
+        if on { warnIfHeldBack() }
+    }
+
+    /// The button on the Eyes card: everything on, then whatever is missing
+    /// (the calibration, which goes on to the permission, or the permission).
+    public func turnOnAllEyeFeatures() {
+        updateSettings { $0.turnOnAllEyeFeatures() }
+        if eyesHeldBack {
+            warnIfHeldBack()
+        } else {
+            askForWindowControlIfMissing()
+        }
+    }
+
+    /// The scroll shortcut.
+    public func toggleScroll() {
+        guard settings.enabled, settings.blinkScroll else { return }
+        if eyesHeldBack {
+            actions.say(PanelText.heldBackStatus, in: layout)
+            return
+        }
+        assistant.toggleScroll()
     }
 
     public func setBlinkScroll(_ on: Bool) {
         updateSettings { $0.blinkScroll = on }
         // The system only lets an app with this permission post scroll events.
-        if on { askForWindowControlIfMissing() }
+        guard on else { return }
+        if eyesHeldBack {
+            warnIfHeldBack()
+        } else {
+            askForWindowControlIfMissing()
+        }
     }
 
     public func setSendWindow(_ on: Bool) {
@@ -736,12 +848,16 @@ public final class AppCoordinator: NSObject {
     /// to the display the user is facing. When that is not known, or the
     /// window is there already, nothing happens.
     public func sendWindowToFacedDisplay() {
-        guard settings.sendWindowHotkey, let output = lastOutput,
-              AppInfo.now - lastOutputTime <= AppCoordinator.outputFreshness,
+        guard settings.sendWindowHotkey else { return }
+        guard let output = lastOutput, AppInfo.now - lastOutputTime <= AppCoordinator.outputFreshness,
               let id = output.facingScreenID ?? output.gaze?.screenID,
               let target = layout.screen(withID: id)
-        else { return }
-        WindowMover.sendFrontWindow(to: target, in: layout)
+        else {
+            actions.say(PanelText.facingUnknown, in: layout)
+            return
+        }
+        let outcome = WindowMover.sendFrontWindow(to: target, in: layout)
+        if let why = PanelText.sendWindow(outcome) { actions.say(why, in: layout) }
     }
 
     public func setStartAtLogin(_ on: Bool) {

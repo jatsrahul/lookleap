@@ -89,14 +89,45 @@ enum PanelText {
     static let eyesTitle = "Eyes (beta)"
     static let warpOnTouchTitle = "Bring the cursor to where I look when I touch the mouse"
     static let warpOnTouchCaption = "Inside one screen. The cursor stays still until your hand moves."
-    static let blinkScrollTitle = "Scroll with a double blink"
-    static let blinkScrollCaption =
-        "Look up or down to scroll. Double blink or touch the mouse to stop. Uses more battery."
+    static let followInsideTitle = "Follow my eyes inside a screen"
+    static let followInsideCaption = "When your look rests somewhere new and your hands are off, the cursor goes "
+        + "there. Turn your head a little: a webcam reads the head better than the eyes."
+    static let blinkScrollTitle = "Scroll with my eyes"
+    /// `taken` is true when another app owns the shortcut; the blink still works.
+    static func blinkScrollCaption(shortcut: String, taken: Bool) -> String {
+        "Double blink slowly" + (taken ? "" : ", or press \(shortcut)")
+            + ", then look up or down. Do it again or touch the mouse to stop. Uses more battery."
+            + (taken ? " The shortcut \(shortcut) is in use by another app." : "")
+    }
+    static let focusWindowTitle = "Also bring that window to the front"
+    static let focusWindowCaption = "After a jump, the window under the cursor comes forward and takes the keyboard."
+    static let allOnButton = "Turn on all eye features"
     static let sendWindowTitle = "Send window to the screen I'm facing"
     static let shortcutTaken = "The shortcut is in use by another app."
-    static let needsFinerCalibration = "Needs a finer calibration (nine dots per screen)"
+    static let needsFinerCalibration = "These are waiting for a new calibration."
     static let calibrateButton = "Calibrate…"
     static let needsWindowControl = "Needs the Window control permission"
+
+    // MARK: Waiting for a new calibration
+
+    static let heldBackStatus = "Eye features are waiting for a new calibration"
+    static let heldBackTitle = "Your eye features need a new calibration"
+    static let heldBackText = "This calibration was made with five dots per screen. Scrolling, landing where you "
+        + "look and following your eyes need nine, so they cannot work yet. It takes about twenty seconds per screen."
+    static let heldBackAlso = "Also turn on the other eye features"
+
+    // MARK: Why "send window" did nothing
+
+    static func sendWindow(_ outcome: WindowMover.Outcome) -> String? {
+        switch outcome {
+        case .moved: return nil
+        case .notAllowed: return "LookLeap needs the Window control permission"
+        case .noWindow: return "No window to send"
+        case .alreadyThere: return "Already on the screen you're facing"
+        case .refused: return "That window cannot be moved"
+        }
+    }
+    static let facingUnknown = "Can't tell which screen you're facing"
 
     /// The line under "Send window": how to use it, or why it cannot be used.
     /// `taken` is true when the switch is on and another app owns the shortcut.
@@ -117,13 +148,14 @@ enum PanelText {
     /// in the card: scrolling or sending windows is switched on and the
     /// permission is missing.
     static func asksForWindowControl(settings: LookLeapSettings, allowed: Bool) -> Bool {
-        !allowed && (settings.blinkScroll || settings.sendWindowHotkey)
+        !allowed && settings.needsWindowControl
     }
 
     // MARK: While scrolling
 
     /// On the pill near the cursor.
     static let scrollPill = "Scrolling · double blink to stop"
+    static let scrollPillNotAllowed = "Can't scroll: allow LookLeap under Window control"
     /// In the panel's header and the tooltip of the eye in the menu bar.
     static let scrollingStatus = "Scrolling with your eyes"
 

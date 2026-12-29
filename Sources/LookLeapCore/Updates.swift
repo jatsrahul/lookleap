@@ -56,12 +56,19 @@ public struct UpdateSource: Equatable, Sendable {
     public var repository: String
     /// Release archives are named "<assetPrefix>-<version>.zip".
     public var assetPrefix: String
+    /// Other names of the same repository. GitHub forwards an old name to the
+    /// new one after a rename, but the downloads it then lists carry the new
+    /// name, and an app that does not know it would refuse them.
+    public var otherNames: [String]
 
-    public init(owner: String, repository: String, assetPrefix: String) {
+    public init(owner: String, repository: String, assetPrefix: String, otherNames: [String] = []) {
+        self.otherNames = otherNames
         self.owner = owner
         self.repository = repository
         self.assetPrefix = assetPrefix
     }
+
+    var names: [String] { [repository] + otherNames }
 
     /// The one address the app ever contacts.
     public var latestReleaseURL: String {
@@ -79,8 +86,8 @@ public struct UpdateSource: Equatable, Sendable {
               parts.host == "github.com", parts.user == nil, parts.password == nil,
               parts.port == nil
         else { return false }
-        let prefix = "/\(owner)/\(repository)/releases/download/"
-        return parts.path.hasPrefix(prefix) && !parts.path.contains("..")
+        guard !parts.path.contains("..") else { return false }
+        return names.contains { parts.path.hasPrefix("/\(owner)/\($0)/releases/download/") }
     }
 }
 
@@ -117,7 +124,7 @@ public struct ReleaseInfo: Equatable, Sendable {
             if name == wanted + ".sha256" { checksum = url }
         }
         let page = (json["html_url"] as? String).flatMap { url -> String? in
-            url.hasPrefix("https://github.com/\(source.owner)/\(source.repository)/") ? url : nil
+            source.names.contains { url.hasPrefix("https://github.com/\(source.owner)/\($0)/") } ? url : nil
         }
         return ReleaseInfo(
             version: version, tag: tag,

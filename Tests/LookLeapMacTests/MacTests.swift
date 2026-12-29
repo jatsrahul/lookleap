@@ -1,7 +1,7 @@
 import CoreGraphics
 import CoreVideo
 import ImageIO
-import LookLeapCore
+@testable import LookLeapCore
 import Vision
 import XCTest
 @testable import LookLeapMac
@@ -397,5 +397,109 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(image.width, 320)
         XCTAssertEqual(image.height, 240)
         XCTAssertNotNil(FaceAnalyzer().analyze(cgImage: image, time: 0))
+    }
+}
+
+
+final class CalibrationSavingTests: XCTestCase {
+    /// Walks a real calibration with its own clock and made-up readings.
+    private func walk() -> (controller: CalibrationController, time: Box, saved: Box2) {
+        let layout = ScreenLayout(screens: [
+            ScreenInfo(id: "A", name: "A", frame: ScreenRect(x: 0, y: 0, width: 1000, height: 800), isMain: true),
+            ScreenInfo(id: "B", name: "B", frame: ScreenRect(x: 1000, y: 0, width: 1000, height: 800)),
+        ])
+        let controller = CalibrationController(layout: layout, cameraID: "cam")
+        let time = Box(), saved = Box2()
+        controller.clock = { time.value }
+        controller.onFinish = { saved.calls += 1; saved.profile = $0 }
+        XCTAssertEqual(controller.dotCount, 18, "nine dots per display without being asked")
+        controller.simulateKey(49)
+        var n = 0.0
+        while controller.status.stage == .settling || controller.status.stage == .collecting {
+            time.value += 0.05
+            n += 1
+            if let dot = controller.currentDot {
+                let x = (dot.screenID == "A" ? -1.0 : 0.2) + 0.8 * dot.u
+                let wobble = 0.005 * (n.truncatingRemainder(dividingBy: 3) - 1)
+                controller.handle(sample: FaceSample(
+                    time: time.value, features: [x + wobble, 0.3 - 0.6 * dot.v + wobble, 0.4 * x + wobble, wobble, wobble, wobble]
+                ))
+            }
+            controller.tick()
+            if n > 5000 { break }
+        }
+        XCTAssertEqual(controller.status.stage, .result)
+        return (controller, time, saved)
+    }
+
+    final class Box { var value = 0.0 }
+    final class Box2 { var calls = 0; var profile: CalibrationProfile? }
+
+    func testAGoodResultSavesItself() {
+        let (controller, time, saved) = walk()
+        time.value += 5
+        controller.tick()
+        XCTAssertEqual(saved.calls, 0, "there is time to choose otherwise")
+        time.value += 6
+        controller.tick()
+        XCTAssertEqual(saved.calls, 1)
+        XCTAssertEqual(saved.profile?.isPrecise, true)
+    }
+
+    func testSpaceSavesAndEscThrowsAway() {
+        let a = walk()
+        a.controller.simulateKey(49)
+        XCTAssertNotNil(a.saved.profile)
+        let b = walk()
+        b.controller.simulateKey(53)
+        XCTAssertEqual(b.saved.calls, 1)
+        XCTAssertNil(b.saved.profile)
+    }
+}
+
+/// Apple's face analysis on the blink footage, with the blink detector behind
+/// it. The scripted run can only judge this on a fast Mac; here the speed of
+/// the machine does not matter, because the clock is the footage's own.
+final class BlinkVisionTests: XCTestCase {
+    private func footage() throws -> BlinkFootage {
+        let folder = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures", withExtension: nil))
+        return try BlinkFootage.load(from: folder.appendingPathComponent("blink"))
+    }
+
+    func testClosedEyesReadFarBelowOpenOnes() throws {
+        let blink = try footage()
+        let analyzer = FaceAnalyzer()
+        for name in ["plain", "glasses"] {
+            let clip = try XCTUnwrap(blink.clips[name])
+            var open: [Double] = [], shut: [Double] = []
+            for frame in clip.frames where clip.isOpen(frame) || clip.isClosed(frame) {
+                let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: name, number: frame)))
+                guard let value = analyzer.analyze(cgImage: image, time: Double(frame))?.eyeOpenness else { continue }
+                if clip.isOpen(frame) { open.append(value) } else { shut.append(value) }
+            }
+            XCTAssertGreaterThan(open.count, 8)
+            XCTAssertGreaterThan(shut.count, 6)
+            let usual = median(open)
+            print("BLINK \(name): open \(usual), shut at most \(shut.max() ?? 0)")
+            XCTAssertLessThan(try XCTUnwrap(shut.max()), 0.55 * usual, name)
+        }
+    }
+
+    func testTheClipHeldLongerStartsScrollMode() throws {
+        let blink = try footage()
+        let clip = try XCTUnwrap(blink.clips["plain"])
+        let analyzer = FaceAnalyzer()
+        var detector = DoubleBlinkDetector()
+        var seen = 0
+        var time = 0.0
+        for frame in clip.frames {
+            let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: "plain", number: frame)))
+            let value = analyzer.analyze(cgImage: image, time: time)?.eyeOpenness
+            for _ in 0..<BlinkFootage.deliberateHold {
+                time += 1 / 24.0
+                if detector.note(openness: value, at: time) { seen += 1 }
+            }
+        }
+        XCTAssertGreaterThanOrEqual(seen, 1)
     }
 }

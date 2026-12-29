@@ -32,6 +32,7 @@ final class EyesJourney {
     /// Labels of the frames this part plays, apart from those of the first part.
     static let stepTagBase = 1000
     static let blinkTagBase = 2000
+    static let shortcutTagBase = 3000
     /// How many of the scenario's steps are replayed.
     static let replayedSteps = 2
     /// Dots further left than this share of the blink clip's display are
@@ -48,6 +49,7 @@ final class EyesJourney {
         case calibrationResult
         case afterCalibration
         case steps
+        case shortcut
         case blinkClip
         case afterBlink
         case finished
@@ -100,6 +102,13 @@ final class EyesJourney {
     // Steps
     private var steps: [StepRecord] = []
     private var stepsJudged = 0
+
+    // Scroll shortcut
+    private var shortcutPressedAt: TimeInterval?
+    private var shortcutStarted = false
+    private var shortcutPressedAgain = false
+    private var shortcutEnded = false
+    private var shortcutFinished = false
 
     // Blink clip
     private var blinkFrames = 0
@@ -158,8 +167,10 @@ final class EyesJourney {
             app.setLanding(.gaze)
             app.setWarpOnTouch(true)
             app.setBlinkScroll(true)
+            app.setFollowInside(true)
             let settings = app.settings
             switchesOn = settings.jumpTarget == .gaze && settings.warpOnTouch && settings.blinkScroll
+                && settings.followInside && app.eyesHeldBack
             askedForFinerCalibration = PanelText.asksForFinerCalibration(
                 settings: settings, profile: app.currentProfile
             )
@@ -258,7 +269,21 @@ final class EyesJourney {
 
         case .steps:
             if stepsJudged >= steps.count {
-                // 5. The blink clip.
+                // 5. The scroll shortcut, looking on at the same display.
+                startShortcut()
+                enter(.shortcut)
+            }
+
+        case .shortcut:
+            if elapsed >= 0.8, shortcutPressedAt == nil {
+                shortcutPressedAt = now
+                app.toggleScroll()
+            } else if let pressed = shortcutPressedAt, now - pressed >= 2.0, !shortcutPressedAgain {
+                shortcutPressedAgain = true
+                app.toggleScroll()
+            } else if let pressed = shortcutPressedAt, now - pressed >= 3.0 {
+                shortcutFinished = true
+                // 6. The blink clip.
                 if startBlinkClip() {
                     enter(.blinkClip)
                 } else {
@@ -335,6 +360,17 @@ final class EyesJourney {
         replay.onFrameShown = { [weak self] frame in self?.frameShown(frame) }
         replay.onFrameHandled = { [weak self] frame in self?.frameHandled(frame) }
         replay.play(frames, loop: false)
+    }
+
+    /// The last frames of the last replayed step over and over: the user goes
+    /// on looking at the display the cursor is on.
+    private func startShortcut() {
+        guard let step = scenario.steps.prefix(EyesJourney.replayedSteps).last else { return }
+        let still = Scenario.frameURLs(of: step.stretch, in: replay.folder).suffix(6)
+        let frames = still.map { ReplayFrame(url: $0, tag: EyesJourney.shortcutTagBase) }
+        replay.onFrameShown = nil
+        replay.onFrameHandled = nil
+        replay.play(frames, loop: true)
     }
 
     private func stepIndex(of frame: ReplayFrame) -> Int? {
@@ -448,6 +484,14 @@ final class EyesJourney {
     /// Called by the journey after every step of the assistant during this
     /// part, with what the step asked for and what was done about it.
     func noteStep(_ output: AssistOutput, done: AssistActions.Done) {
+        if stage == .shortcut {
+            if output.scrolling {
+                shortcutStarted = true
+            } else if shortcutStarted, shortcutPressedAgain {
+                shortcutEnded = true
+            }
+            return
+        }
         guard stage == .blinkClip || stage == .afterBlink else { return }
         if output.scrolling {
             scrollSteps += 1
@@ -487,7 +531,7 @@ final class EyesJourney {
         guard isFinished, switchesOn, askedForFinerCalibration else { return false }
         let screens = app.currentLayout.screens.count
         guard dotCount == CalibrationProfile.preciseDotsPerScreen * screens, dotsWalked == dotCount,
-              preciseInUse, stepsPassed, blinkPlayed
+              preciseInUse, stepsPassed, shortcutStarted, shortcutEnded, blinkPlayed
         else { return false }
         if blinkIsJudged { return scrollStartedAtFrame != nil && indicatorShown }
         return true
@@ -552,6 +596,10 @@ final class EyesJourney {
             }
         }
         if steps.isEmpty { lines.append("EYES steps: not played") }
+        lines.append("Scroll shortcut: "
+            + (shortcutStarted ? "started scroll mode" : "did not start scroll mode") + ", "
+            + (shortcutEnded ? "and ended it again" : "did not end it")
+            + (shortcutFinished ? "" : " (not finished)"))
         lines.append(blinkLine())
         lines.append(blinkVerdictLine())
         return lines
@@ -602,6 +650,8 @@ final class EyesJourney {
             list.append(entry)
         }
         report["steps"] = list
+
+        report["scrollShortcut"] = ["started": shortcutStarted, "ended": shortcutEnded]
 
         var clip: [String: Any] = [:]
         clip["played"] = blinkPlayed

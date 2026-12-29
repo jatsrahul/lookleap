@@ -116,6 +116,23 @@ public struct LookLeapSettings: Codable, Equatable, Sendable {
         jumpTarget == .gaze || warpOnTouch || followInside || blinkScroll
     }
 
+    /// Every feature that goes by where the user looks, on or off together.
+    public var allEyeFeaturesOn: Bool {
+        jumpTarget == .gaze && warpOnTouch && followInside && blinkScroll && sendWindowHotkey && focusWindowAfterJump
+    }
+
+    public mutating func turnOnAllEyeFeatures() {
+        jumpTarget = .gaze
+        warpOnTouch = true
+        followInside = true
+        blinkScroll = true
+        sendWindowHotkey = true
+        focusWindowAfterJump = true
+    }
+
+    /// A switch is on that controls other apps' windows.
+    public var needsWindowControl: Bool { blinkScroll || sendWindowHotkey || focusWindowAfterJump }
+
     private enum CodingKeys: String, CodingKey {
         case enabled, cameraID, responsiveness, jumpTarget, showJumpHighlight
         case focusWindowAfterJump, ignoreLookingAway, mouseGrace, hotkeyEnabled

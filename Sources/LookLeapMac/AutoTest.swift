@@ -33,7 +33,7 @@ final class AutoTest {
     /// The whole run must be over within this many seconds. The two parts
     /// take about two minutes together; the build machine's own watchdog
     /// steps in at 180.
-    static let timeout: TimeInterval = 165
+    static let timeout: TimeInterval = 200
 
     private enum Stage {
         case settling
@@ -179,7 +179,7 @@ final class AutoTest {
         case .beforeCalibration:
             if elapsed >= 0.6 {
                 // 3. The same call the "Calibrate…" button makes.
-                app.startCalibration()
+                app.startCalibration(detail: .standard)
                 enter(.calibrationIntro)
             }
 
