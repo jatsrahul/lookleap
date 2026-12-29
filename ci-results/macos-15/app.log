@@ -1,14 +1,12 @@
 Building for production...
 [0/6] Write sources
 [3/6] Write swift-version--79AA4F9932D1E87A.txt
-[5/7] Compiling LookLeapCore Calibration.swift
+[5/7] Compiling LookLeapCore AssistOutput.swift
 [6/8] Compiling LookLeapMac AppCoordinator.swift
-[7/9] Compiling LookLeap main.swift
-[7/9] Write Objects.LinkFileList
-[8/9] Linking LookLeap
-Build of product 'LookLeap' complete! (16.40s)
-build/LookLeap.app: replacing existing signature
-Signed with an ad hoc signature
-Built build/LookLeap.app (version 0.2.0, build 1)
-Non-fat file: build/LookLeap.app/Contents/MacOS/LookLeap is architecture: arm64
-2.0M	build/LookLeap.app
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+479 |                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
+480 |                 }
+481 |                 scene.content = .message(
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+482 |                     title: "Calibration: \(quality.grade.rawValue.capitalized) "
+483 |                         + "(\(Int((quality.accuracy * 100).rounded()))%)",

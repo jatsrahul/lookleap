@@ -1,8 +1,29 @@
-tests: success
-app: success
-selftest: success
-launch: success
-signing: success
-end-to-end: success
-test cases passed: 111
+tests: failure
+app: failure
+selftest: failure
+launch: failure
+signing: failure
+end-to-end: failure
+test cases passed: 0
 test cases failed: 0
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+error: fatalError
+/Users/runner/work/lookleap/lookleap/Sources/LookLeapMac/CalibrationController.swift:481:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
