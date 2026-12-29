@@ -473,7 +473,7 @@ final class BlinkVisionTests: XCTestCase {
             let clip = try XCTUnwrap(blink.clips[name])
             var open: [Double] = [], shut: [Double] = []
             for frame in clip.frames where clip.isOpen(frame) || clip.isClosed(frame) {
-                let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: name, number: frame)))
+                let image = try XCTUnwrap(ReplayFrames.image(at: blink.frameURL(clip: name, number: frame)))
                 guard let value = analyzer.analyze(cgImage: image, time: Double(frame))?.eyeOpenness else { continue }
                 if clip.isOpen(frame) { open.append(value) } else { shut.append(value) }
             }
@@ -493,7 +493,7 @@ final class BlinkVisionTests: XCTestCase {
         var seen = 0
         var time = 0.0
         for frame in clip.frames {
-            let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: "plain", number: frame)))
+            let image = try XCTUnwrap(ReplayFrames.image(at: blink.frameURL(clip: "plain", number: frame)))
             let value = analyzer.analyze(cgImage: image, time: time)?.eyeOpenness
             for _ in 0..<BlinkFootage.deliberateHold {
                 time += 1 / 24.0

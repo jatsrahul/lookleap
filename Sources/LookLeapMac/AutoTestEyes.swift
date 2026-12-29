@@ -362,11 +362,13 @@ final class EyesJourney {
         replay.play(frames, loop: false)
     }
 
-    /// The last frames of the last replayed step over and over: the user goes
-    /// on looking at the display the cursor is on.
+    /// The last frame of the last replayed step over and over: the user goes
+    /// on looking at the display the cursor is on. One frame and not a few:
+    /// going round a few makes the eyes open and shut in a rhythm, which a
+    /// fast enough machine takes for a double blink.
     private func startShortcut() {
         guard let step = scenario.steps.prefix(EyesJourney.replayedSteps).last else { return }
-        let still = Scenario.frameURLs(of: step.stretch, in: replay.folder).suffix(6)
+        let still = Scenario.frameURLs(of: step.stretch, in: replay.folder).suffix(1)
         let frames = still.map { ReplayFrame(url: $0, tag: EyesJourney.shortcutTagBase) }
         replay.onFrameShown = nil
         replay.onFrameHandled = nil
