@@ -478,15 +478,16 @@ public final class CalibrationController {
                 case .fair: advice = "It will work, with an occasional late or missed jump. Better light on your face helps."
                 case .poor: advice = "Try again with more light on your face, or move the camera so it sees you head-on."
                 }
-                scene.content = .message(
-                    title: "Calibration: \(quality.grade.rawValue.capitalized) "
-                        + "(\(Int((quality.accuracy * 100).rounded()))%)",
-                    body: lines.joined(separator: "\n") + "\n\n" + advice
-                        + "\n\n"
-                        + (secondsUntilSaved.map { "Saving in \($0)…  Press Return to save now." }
-                            ?? "Press Return to save it anyway.")
-                        + "  R to try again.  Esc to throw it away."
-                )
+                let percent = Int((quality.accuracy * 100).rounded())
+                let title = "Calibration: \(quality.grade.rawValue.capitalized) (\(percent)%)"
+                var ending = "Press Return to save it anyway."
+                if let left = secondsUntilSaved { ending = "Saving in \(left)…  Press Return to save now." }
+                ending += "  R to try again.  Esc to throw it away."
+                lines.append("")
+                lines.append(advice)
+                lines.append("")
+                lines.append(ending)
+                scene.content = .message(title: title, body: lines.joined(separator: "\n"))
             case .failed(let why):
                 scene.content = .message(
                     title: "Calibration didn't work",
