@@ -1,7 +1,110 @@
 Building for debugging...
 [0/15] /Users/runner/work/lookleap/lookleap/.build/arm64-apple-macosx/debug/LookLeapPackageTests.derived/runner.swift
-[0/15] Write sources
-[0/15] Write LookLeap-entitlement.plist
-[0/15] Write sources
+[1/15] Write sources
+[1/15] Write LookLeap-entitlement.plist
 [8/15] Copying Fixtures
 [9/15] Write swift-version-7974D3F7F03D5E95.txt
+[11/30] Emitting module LookLeapCore
+[12/37] Compiling LookLeapCore AssistOutput.swift
+[13/37] Compiling LookLeapCore BlinkDetector.swift
+[14/37] Compiling LookLeapCore Calibration.swift
+[15/37] Compiling LookLeapCore CalibrationDetail.swift
+[16/37] Compiling LookLeapCore CursorMemory.swift
+[17/37] Compiling LookLeapCore Engine.swift
+[18/37] Compiling LookLeapCore FaceSample.swift
+[19/37] Compiling LookLeapCore PowerPolicy.swift
+[20/37] Compiling LookLeapCore ProfileStore.swift
+[21/37] Compiling LookLeapCore ScrollController.swift
+[22/37] Compiling LookLeapCore Settings.swift
+[23/37] Compiling LookLeapCore SwitchDecider.swift
+[24/37] Compiling LookLeapCore TouchToAppear.swift
+[25/37] Compiling LookLeapCore Updates.swift
+[26/37] Compiling LookLeapCore FollowInside.swift
+[27/37] Compiling LookLeapCore GazeEstimate.swift
+[28/37] Compiling LookLeapCore GazeModel.swift
+[29/37] Compiling LookLeapCore Geometry.swift
+[30/37] Compiling LookLeapCore LookLeapAssistant.swift
+[31/37] Compiling LookLeapCore OneEuroFilter.swift
+[32/37] Compiling LookLeapCore PlaceModel.swift
+[33/66] Compiling LookLeapMac FrameGate.swift
+[34/66] Compiling LookLeapMac HotKey.swift
+[35/66] Compiling LookLeapMac Overlays.swift
+[36/66] Compiling LookLeapMac OwnInput.swift
+[37/66] Compiling LookLeapMac PanelModel.swift
+[38/66] Compiling LookLeapMac PanelText.swift
+[39/66] Compiling LookLeapMac PanelView.swift
+[40/66] Compiling LookLeapMac Platform.swift
+[41/66] Compiling LookLeapMac ReplaySource.swift
+[42/66] Emitting module LookLeapMac
+[43/66] Compiling LookLeapCoreTests AssistGoldenExport.swift
+[44/66] Compiling LookLeapCoreTests AssistSimulationTests.swift
+[45/66] Compiling LookLeapCoreTests AssistSimulator.swift
+[46/66] Compiling LookLeapCoreTests AssistTests.swift
+[47/66] Compiling LookLeapCoreTests CoreTests.swift
+[48/66] Compiling LookLeapCoreTests DeskSimulator.swift
+[49/66] Compiling LookLeapMac CameraManager.swift
+[50/66] Compiling LookLeapMac EyeOpenness.swift
+[51/66] Compiling LookLeapMac FaceAnalyzer.swift
+[56/79] Compiling LookLeapMac SampleFace.swift
+[57/79] Compiling LookLeapMac Scenario.swift
+[58/79] Compiling LookLeapMac ScrollIndicator.swift
+[59/79] Compiling LookLeapMac ScrollPoster.swift
+[60/79] Compiling LookLeapMac SelfTest.swift
+[61/79] Compiling LookLeapMac StatusMenuController.swift
+[62/79] Compiling LookLeapMac TestMode.swift
+[63/79] Compiling LookLeapMac Updater.swift
+[64/79] Compiling LookLeapMac WindowMover.swift
+[65/84] Compiling LookLeap main.swift
+[66/84] Emitting module LookLeap
+[66/84] Write Objects.LinkFileList
+[73/84] Emitting module LookLeapCoreTests
+[74/84] Compiling LookLeapCoreTests LearningStudy.swift
+[75/84] Compiling LookLeapCoreTests LearningTests.swift
+[76/84] Compiling LookLeapCoreTests PolicyTests.swift
+[77/84] Compiling LookLeapCoreTests SimulationTests.swift
+[77/84] Linking LookLeap
+[78/84] Applying LookLeap
+[80/84] Compiling LookLeapMacTests ScenarioTests.swift
+[81/84] Emitting module LookLeapMacTests
+[82/84] Compiling LookLeapMacTests MacTests.swift
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:33: error: generic parameter 'T' could not be inferred
+474 |             var open: [Double] = [], shut: [Double] = []
+475 |             for frame in clip.frames where clip.isOpen(frame) || clip.isClosed(frame) {
+476 |                 let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: name, number: frame)))
+    |                                 `- error: generic parameter 'T' could not be inferred
+477 |                 guard let value = analyzer.analyze(cgImage: image, time: Double(frame))?.eyeOpenness else { continue }
+478 |                 if clip.isOpen(frame) { open.append(value) } else { shut.append(value) }
+
+XCTest.XCTUnwrap:1:13: note: in call to function 'XCTUnwrap(_:_:file:line:)'
+1 | public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  |             `- note: in call to function 'XCTUnwrap(_:_:file:line:)'
+
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:56: error: type 'ReplaySource' has no member 'image'
+474 |             var open: [Double] = [], shut: [Double] = []
+475 |             for frame in clip.frames where clip.isOpen(frame) || clip.isClosed(frame) {
+476 |                 let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: name, number: frame)))
+    |                                                        `- error: type 'ReplaySource' has no member 'image'
+477 |                 guard let value = analyzer.analyze(cgImage: image, time: Double(frame))?.eyeOpenness else { continue }
+478 |                 if clip.isOpen(frame) { open.append(value) } else { shut.append(value) }
+
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:29: error: generic parameter 'T' could not be inferred
+494 |         var time = 0.0
+495 |         for frame in clip.frames {
+496 |             let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: "plain", number: frame)))
+    |                             `- error: generic parameter 'T' could not be inferred
+497 |             let value = analyzer.analyze(cgImage: image, time: time)?.eyeOpenness
+498 |             for _ in 0..<BlinkFootage.deliberateHold {
+
+XCTest.XCTUnwrap:1:13: note: in call to function 'XCTUnwrap(_:_:file:line:)'
+1 | public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  |             `- note: in call to function 'XCTUnwrap(_:_:file:line:)'
+
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:52: error: type 'ReplaySource' has no member 'image'
+494 |         var time = 0.0
+495 |         for frame in clip.frames {
+496 |             let image = try XCTUnwrap(ReplaySource.image(at: blink.frameURL(clip: "plain", number: frame)))
+    |                                                    `- error: type 'ReplaySource' has no member 'image'
+497 |             let value = analyzer.analyze(cgImage: image, time: time)?.eyeOpenness
+498 |             for _ in 0..<BlinkFootage.deliberateHold {
+[83/85] Compiling LookLeapMacTests resource_bundle_accessor.swift
+error: fatalError

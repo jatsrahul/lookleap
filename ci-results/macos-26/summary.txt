@@ -1,8 +1,17 @@
-tests: cancelled
-app: skipped
-selftest: skipped
-launch: skipped
-signing: skipped
-end-to-end: skipped
+tests: failure
+app: success
+selftest: success
+launch: success
+signing: success
+end-to-end: failure
 test cases passed: 0
 test cases failed: 0
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:33: error: generic parameter 'T' could not be inferred
+    |                                 `- error: generic parameter 'T' could not be inferred
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:476:56: error: type 'ReplaySource' has no member 'image'
+    |                                                        `- error: type 'ReplaySource' has no member 'image'
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:29: error: generic parameter 'T' could not be inferred
+    |                             `- error: generic parameter 'T' could not be inferred
+/Users/runner/work/lookleap/lookleap/Tests/LookLeapMacTests/MacTests.swift:496:52: error: type 'ReplaySource' has no member 'image'
+    |                                                    `- error: type 'ReplaySource' has no member 'image'
+error: fatalError
